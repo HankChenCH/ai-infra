@@ -17,6 +17,10 @@
 //
 // git 前置门按 docs/standards/node-test-skip-gate.md：门返回 boolean + 测试体内联
 // return（t.skip 只标注不截断）。
+//
+// 重复 helper（gitAvailable/GIT_ENV/gitRun/runCheck/lineOf/FIXTURE_CONFIG_SH）已收敛
+// test/unit/worktree-fixture.ts 共享单点（票 20261205-ef15 评审建议采纳；commit 身份值
+// 由本文件经 makeGitEnv 传入，共享点收敛机制、参数化数据）。
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,66 +29,21 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  FIXTURE_CONFIG_SH,
+  gitAvailable,
+  lineOf,
+  makeGitEnv,
+  makeGitRun,
+  runCheck,
+} from './worktree-fixture.ts';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LIVE_CHECK = path.join(packageRoot, '.sdlc', 'check.sh');
 
-const gitAvailable = (): boolean => spawnSync('git', ['--version'], { encoding: 'utf8' }).status === 0;
-
-/** commit 身份经环境变量注入，不依赖跑测环境的全局 git 配置（先例：73c7 演练段 GIT_ENV）。 */
-const GIT_ENV: NodeJS.ProcessEnv = {
-  ...process.env,
-  GIT_AUTHOR_NAME: 'wt-ef15',
-  GIT_AUTHOR_EMAIL: 'wt-ef15@example.com',
-  GIT_COMMITTER_NAME: 'wt-ef15',
-  GIT_COMMITTER_EMAIL: 'wt-ef15@example.com',
-};
-
-/** 在 cwd 跑 git 命令；非零退出即断言失败（stderr 进失败信息——失败可直接定位）。 */
-function gitRun(cwd: string, args: string[]): string {
-  const res = spawnSync('git', args, { cwd, encoding: 'utf8', env: GIT_ENV });
-  assert.equal(res.status, 0, `git ${args.join(' ')} 退出码 ${res.status}（期望 0）：${res.stderr}`);
-  return res.stdout;
-}
-
-export interface CheckResult {
-  status: number;
-  out: string;
-}
-
-/** 在 cwd 跑该仓装配的 .sdlc/check.sh 子命令；stdout+stderr 合并（pytest repo.run 同口径）。 */
-function runCheck(cwd: string, args: string[]): CheckResult {
-  const res = spawnSync('bash', [path.join(cwd, '.sdlc', 'check.sh'), ...args], {
-    cwd,
-    encoding: 'utf8',
-    env: process.env,
-  });
-  return { status: res.status ?? -1, out: `${res.stdout}${res.stderr}` };
-}
-
-/** 取输出中含 needle 的那一行（恰一行；按行断子串的定位入口）。 */
-function lineOf(out: string, needle: string, label: string): string {
-  const hits = out.split('\n').filter((line) => line.includes(needle));
-  assert.equal(
-    hits.length,
-    1,
-    `期望恰一行含「${needle}」（${label}），实得 ${hits.length} 行\n输出全文：\n${out}`,
-  );
-  return hits[0];
-}
-
-// 成员仓 config.sh 字面（期望值来源：conftest.py FIXTURE_CONFIG_SH 既有 fixture 手法）。
-const FIXTURE_CONFIG_SH = `TRACKER=local
-TRACKER_REPO=""
-BASE_REF=main
-RUN_ENV=local
-RUN_PREFIX=""
-PKG_MGR=""
-CODE_DIRS=""
-CHECK_LINT=""
-CHECK_TYPE=""
-CHECK_TEST=""
-`;
+/** commit 身份值由本文件传入（共享 helper 不硬编码身份；先例：73c7 演练段 GIT_ENV）。 */
+const GIT_ENV = makeGitEnv({ name: 'wt-ef15', email: 'wt-ef15@example.com' });
+const gitRun = makeGitRun(GIT_ENV);
 
 interface RunFixture {
   ws: string;

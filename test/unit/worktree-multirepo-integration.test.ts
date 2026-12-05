@@ -18,6 +18,10 @@
 //
 // git 前置门按 docs/standards/node-test-skip-gate.md：门返回 boolean + 测试体内联
 // return（t.skip 只标注不截断）。
+//
+// 重复 helper（gitAvailable/GIT_ENV/gitRun/runCheck/lineOf/FIXTURE_CONFIG_SH）已收敛
+// test/unit/worktree-fixture.ts 共享单点（票 20261205-ef15 评审建议采纳；commit 身份值
+// 由本文件经 makeGitEnv 传入，共享点收敛机制、参数化数据）。
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,67 +30,21 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  FIXTURE_CONFIG_SH,
+  gitAvailable,
+  lineOf,
+  makeGitEnv,
+  makeGitRun,
+  runCheck,
+} from './worktree-fixture.ts';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LIVE_CHECK = path.join(packageRoot, '.sdlc', 'check.sh');
 
-const gitAvailable = (): boolean => spawnSync('git', ['--version'], { encoding: 'utf8' }).status === 0;
-
-/** commit 身份经环境变量注入，不依赖跑测环境的全局 git 配置（先例：73c7 演练段 GIT_ENV）。 */
-const GIT_ENV: NodeJS.ProcessEnv = {
-  ...process.env,
-  GIT_AUTHOR_NAME: 'wt-ef15',
-  GIT_AUTHOR_EMAIL: 'wt-ef15@example.com',
-  GIT_COMMITTER_NAME: 'wt-ef15',
-  GIT_COMMITTER_EMAIL: 'wt-ef15@example.com',
-};
-
-/** 在 cwd 跑 git 命令；非零退出即断言失败（stderr 进失败信息——失败可直接定位）。 */
-function gitRun(cwd: string, args: string[]): string {
-  const res = spawnSync('git', args, { cwd, encoding: 'utf8', env: GIT_ENV });
-  assert.equal(res.status, 0, `git ${args.join(' ')} 退出码 ${res.status}（期望 0）：${res.stderr}`);
-  return res.stdout;
-}
-
-export interface CheckResult {
-  status: number;
-  out: string;
-}
-
-/** 在 cwd 跑该仓装配的 .sdlc/check.sh 子命令；stdout+stderr 合并（pytest repo.run 同口径）。 */
-function runCheck(cwd: string, args: string[]): CheckResult {
-  const res = spawnSync('bash', [path.join(cwd, '.sdlc', 'check.sh'), ...args], {
-    cwd,
-    encoding: 'utf8',
-    env: process.env,
-  });
-  return { status: res.status ?? -1, out: `${res.stdout}${res.stderr}` };
-}
-
-/** 取输出中含 needle 的那一行（恰一行；按行断子串的定位入口）。 */
-function lineOf(out: string, needle: string, label: string): string {
-  const hits = out.split('\n').filter((line) => line.includes(needle));
-  assert.equal(
-    hits.length,
-    1,
-    `期望恰一行含「${needle}」（${label}），实得 ${hits.length} 行\n输出全文：\n${out}`,
-  );
-  return hits[0];
-}
-
-// 成员仓 config.sh 字面（期望值来源：conftest.py FIXTURE_CONFIG_SH 既有 fixture 手法；
-// worktree 子命令只读 BASE_REF，其余键照搬既有字面保装配同构）。
-const FIXTURE_CONFIG_SH = `TRACKER=local
-TRACKER_REPO=""
-BASE_REF=main
-RUN_ENV=local
-RUN_PREFIX=""
-PKG_MGR=""
-CODE_DIRS=""
-CHECK_LINT=""
-CHECK_TYPE=""
-CHECK_TEST=""
-`;
+/** commit 身份值由本文件传入（共享 helper 不硬编码身份；先例：73c7 演练段 GIT_ENV）。 */
+const GIT_ENV = makeGitEnv({ name: 'wt-ef15', email: 'wt-ef15@example.com' });
+const gitRun = makeGitRun(GIT_ENV);
 
 /** git 仓最小提交（init -b main + README + 全量首提交；HEAD 有效是 worktree add 前置）。 */
 function initCommittedRepo(parent: string, name: string): string {
@@ -98,17 +56,23 @@ function initCommittedRepo(parent: string, name: string): string {
   return root;
 }
 
-/** 成员仓装配 .sdlc：check.sh 用票 worktree 正源副本（工单约定「可直接复制票 worktree
- * 的 .sdlc」），config.sh 用既有 fixture 字面——worktree 子命令在成员仓读本仓 config.sh
- * （wt_base_ref 对 `$SDL/config.sh`）。装配后一并提交，主树干净（不污染状态信号）。 */
-function makeMemberRepo(parent: string, name: string): string {
-  const root = initCommittedRepo(parent, name);
+/** 仓内装配 .sdlc 并提交：check.sh 用票 worktree 正源副本（工单约定「可直接复制票
+ * worktree 的 .sdlc」），config.sh 用既有 fixture 字面——worktree 子命令在仓内读本仓
+ * config.sh（wt_base_ref 对 `$SDL/config.sh`）。装配后一并提交，主树干净（不污染状态
+ * 信号）。评审建议采纳：装配手法同款用于根仓（工单字面「各自装 .sdlc」咬合）。 */
+function installSdlc(root: string): void {
   const sdlc = path.join(root, '.sdlc');
   fs.mkdirSync(sdlc, { recursive: true });
   fs.copyFileSync(LIVE_CHECK, path.join(sdlc, 'check.sh'));
   fs.writeFileSync(path.join(sdlc, 'config.sh'), FIXTURE_CONFIG_SH);
   gitRun(root, ['add', '-A']);
   gitRun(root, ['commit', '-q', '-m', 'install .sdlc']);
+}
+
+/** 成员仓 = git 仓最小提交 + installSdlc。 */
+function makeMemberRepo(parent: string, name: string): string {
+  const root = initCommittedRepo(parent, name);
+  installSdlc(root);
   return root;
 }
 
@@ -119,7 +83,8 @@ interface MultiRepoWorkspace {
   beta: string;
 }
 
-/** 多仓工作区 fixture（spec 0009 形态）：根目录下平铺根仓 + 两成员仓，互为独立 git 仓。
+/** 多仓工作区 fixture（spec 0009 形态）：根目录下平铺根仓 + 两成员仓，互为独立 git 仓，
+ * 根仓与成员仓各自装 .sdlc（同一 installSdlc 装配手法）。
  * mkdtemp 后立即 realpathSync 归一（macOS /var ↔ /private/var symlink；git 记录路径取
  * 物理形态，归一只消环境表示差异——先例：73c7 演练段）。 */
 function makeMultiRepoWorkspace(): MultiRepoWorkspace {
@@ -127,6 +92,7 @@ function makeMultiRepoWorkspace(): MultiRepoWorkspace {
   const ws = path.join(tmp, 'ws');
   fs.mkdirSync(ws, { recursive: true });
   const rootRepo = initCommittedRepo(ws, 'root-repo');
+  installSdlc(rootRepo);
   const alpha = makeMemberRepo(ws, 'member-alpha');
   const beta = makeMemberRepo(ws, 'member-beta');
   return { ws, rootRepo, alpha, beta };
@@ -197,9 +163,22 @@ test('多仓工作区 list：各成员仓 <子仓>-runs/ 独立推导、归属�
     assert.ok(!betaList.out.includes(alphaSite), `beta list 不得出现 alpha 现场 ${alphaSite}\n输出全文：\n${betaList.out}`);
     assert.ok(!betaList.out.includes('member-alpha-runs'), 'beta list 不得出现 alpha 约定目录');
 
-    // 根仓视角零串扰：根仓的 worktree 清单只含自己，<根仓>-runs/ 未被成员操作凭空造出
-    const rootList = gitRun(rootRepo, ['worktree', 'list']);
-    assert.ok(!rootList.includes(alphaSite) && !rootList.includes(betaSite), '根仓 worktree list 不得含成员仓现场');
+    // 根仓视角零串扰：根仓同款装配了 .sdlc，check.sh list 独立成立——表头推根仓自己的
+    // 约定目录（评审建议采纳的断言面），输出零成员仓现场；根仓的 git worktree 清单只含
+    // 自己，<根仓>-runs/ 未被成员操作凭空造出
+    const rootList = runCheck(rootRepo, ['worktree', 'list']);
+    assert.equal(rootList.status, 0, `根仓 list 应只读放行\n输出全文：\n${rootList.out}`);
+    const rootHeader = lineOf(rootList.out, '约定目录', '根仓表头');
+    assert.ok(
+      rootHeader.includes(`约定目录 ${runsDirOf(rootRepo)}；基准分支 main`),
+      `根仓表头约定目录须为 ${runsDirOf(rootRepo)}\n表头：${rootHeader}`,
+    );
+    assert.ok(
+      !rootList.out.includes(alphaSite) && !rootList.out.includes(betaSite),
+      `根仓 list 不得含成员仓现场\n输出全文：\n${rootList.out}`,
+    );
+    const rootGitList = gitRun(rootRepo, ['worktree', 'list']);
+    assert.ok(!rootGitList.includes(alphaSite) && !rootGitList.includes(betaSite), '根仓 worktree list 不得含成员仓现场');
     assert.ok(!fs.existsSync(runsDirOf(rootRepo)), '根仓 <repo>-runs/ 不得被成员仓操作凭空创建');
     assert.ok(fs.existsSync(ws), '工作区根仍在（fixture 自检）');
   } finally {
