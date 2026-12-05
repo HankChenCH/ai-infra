@@ -857,6 +857,151 @@ cmd_validate() {
   return 0
 }
 
+# ---------- worktree 全生命周期（spec 20261205-f264 FR-3/FR-4，票 20261205-f49e）----------
+# list 只读逐条标注现场（路径/分支/归属/四态信号），末行主工作区状态（主工作区不计入
+# 现场清单）；sweep 白名单安全集合回收——悬空仅 prune、工作树无未提交改动且分支已合并
+# （merge-base 对 BASE_REF）才 worktree remove + branch -d，其余列出不动 exit 0；
+# -D/--force/时间阈值不存在于命令面。run/ 前缀现场同款判别（实现决策 4）；
+# 约定目录 <repo>-runs/ 与主工作区平级（实现决策 5；runs 锚主工作区与
+# wt_main_path 同源，从链接 worktree 调用时锚点不漂）。输出行格式：
+#   [现场] <path> 分支=<b> 归属=<dev-execute|adhoc|未知> 信号=<词…|（无）>
+#   [悬空] <path> …（同构，prunable 计入信号）
+#   [保留] <path>（<信号…>）/ [回收] <path>（动作…）（sweep）
+
+wt_base_ref() {  # 基准分支：BASE_REF（config.sh 必在盘，缺失显式拒绝不静默缺省）
+  local cfg="$SDL/config.sh"
+  [ -f "$cfg" ] || die "缺 $SDL/config.sh——先运行 /setup-workspace"
+  # shellcheck disable=SC1090
+  . "$cfg"
+  printf '%s\n' "${BASE_REF:-main}"
+}
+
+wt_runs_dir() {  # 约定现场目录 <主工作区>-runs/，与主工作区平级（锚 wt_main_path
+  # 同源推导，不锚调用方 ROOT——主仓上下文行为不变，链接树调用锚点不漂）
+  local main
+  main="$(wt_main_path)"
+  printf '%s\n' "$(dirname "$main")/$(basename "$main")-runs"
+}
+
+wt_main_path() {  # 主工作区路径（porcelain 首条；git 保证主工作区列首）
+  git worktree list --porcelain | awk '/^worktree /{print substr($0,10); exit}'
+}
+
+wt_entries() {  # 链接 worktree 三列 TSV：<path><TAB><refs/heads/x 或 -><TAB><prunable 1/空>
+  # 主工作区（porcelain 第一条）不输出；prunable 标记取自 git 自身判定（悬空元数据）
+  git worktree list --porcelain | awk '
+    /^worktree / { path=substr($0, 10); ref="-"; pru=""; next }
+    /^branch /   { ref=substr($0, 8); next }
+    /^detached/  { ref="-"; next }
+    /^prunable/  { pru=1; next }
+    /^$/         { if (path != "") { emit(); path="" }; next }
+    END          { if (path != "") emit() }
+    function emit() { n++; if (n > 1) printf "%s\t%s\t%s\n", path, ref, pru }
+  '
+}
+
+wt_ref_name() {  # refs/heads/x → x（分支短名唯一截取点，parse-normalization 纪律）
+  printf '%s\n' "${1#refs/heads/}"
+}
+
+wt_owner() {  # 归属反推：分支前缀 run/ → dev-execute、adhoc/ → adhoc，其余未知
+  case "$1" in
+    refs/heads/run/*)   printf 'dev-execute' ;;
+    refs/heads/adhoc/*) printf 'adhoc' ;;
+    *)                  printf '未知' ;;
+  esac
+}
+
+wt_signals() {  # PATH REF PRUNABLE BASE RUNS → 信号词（空格分隔；空=无信号）
+  # prunable 取 git 判定；未提交改动按 status --porcelain；未合并按 merge-base
+  # --is-ancestor 对基准分支（detached 无分支可判，与未合并同列——不在安全集合）
+  local p="$1" ref="$2" pru="$3" base="$4" runs="$5" s="" pn
+  [ "$pru" = "1" ] && s="prunable"
+  if [ -d "$p" ]; then
+    pn="$(cd "$p" && pwd -P)" && p="$pn"   # 野位前缀比对按物理路径
+    if [ -n "$(git -C "$p" status --porcelain 2>/dev/null)" ]; then
+      s="${s:+$s }未提交改动"
+    fi
+    if [ "$ref" = "-" ] || ! git merge-base --is-ancestor "$ref" "$base" >/dev/null 2>&1; then
+      s="${s:+$s }未合并提交"
+    fi
+  fi
+  case "$p" in
+    "$runs"/*) ;;                                   # 合规位
+    *) s="${s:+$s }野位" ;;
+  esac
+  printf '%s\n' "$s"
+}
+
+wt_list() {
+  local base runs main_path p ref pru sig who tag bname ms
+  base="$(wt_base_ref)"
+  [ -n "$base" ] || die "缺基准分支——config.sh 装载失败"
+  runs="$(wt_runs_dir)"
+  main_path="$(wt_main_path)"
+  info "worktree 现场（约定目录 ${runs}；基准分支 ${base}）："
+  while IFS=$'\t' read -r p ref pru; do
+    sig="$(wt_signals "$p" "$ref" "$pru" "$base" "$runs")"
+    [ -n "$sig" ] || sig="（无）"
+    if [ "$ref" = "-" ]; then bname="（detached）"; else bname="$(wt_ref_name "$ref")"; fi
+    tag="[现场]"; [ "$pru" = "1" ] && tag="[悬空]"
+    who="$(wt_owner "$ref")"
+    printf '%s %s 分支=%s 归属=%s 信号=%s\n' "$tag" "$p" "$bname" "$who" "$sig"
+  done < <(wt_entries)
+  ms="干净"
+  [ -n "$(git -C "$main_path" status --porcelain 2>/dev/null)" ] && ms="有未提交改动"
+  printf '主工作区 %s：%s\n' "$main_path" "$ms"
+  return 0
+}
+
+wt_sweep() {
+  local base runs p ref pru sig
+  local reclaimed=0 kept=0 pruned=0
+  base="$(wt_base_ref)"
+  [ -n "$base" ] || die "缺基准分支——config.sh 装载失败"
+  runs="$(wt_runs_dir)"
+  while IFS=$'\t' read -r p ref pru; do
+    if [ "$pru" = "1" ]; then pruned=$((pruned+1)); continue; fi
+    sig="$(wt_signals "$p" "$ref" "$pru" "$base" "$runs")"
+    case "$sig" in
+      *未提交改动*|*未合并提交*)
+        kept=$((kept+1))
+        printf '[保留] %s（%s）\n' "$p" "$sig"
+        continue
+        ;;
+    esac
+    # 安全集合：干净且已合并（野位合规不影响判别——位置维度独立于安全维度）
+    if git worktree remove "$p" 2>/dev/null; then
+      reclaimed=$((reclaimed+1))
+      if [ "$ref" != "-" ] && git branch -d "$(wt_ref_name "$ref")" >/dev/null 2>&1; then
+        printf '[回收] %s（worktree remove；分支 %s 已删）\n' "$p" "$(wt_ref_name "$ref")"
+      else
+        printf '[回收] %s（worktree remove；分支删除被 git 拒绝，分支保留）\n' "$p"
+      fi
+    else
+      kept=$((kept+1))
+      printf '[保留] %s（worktree remove 失败；信号=%s）\n' "$p" "${sig:-（无）}"
+    fi
+  done < <(wt_entries)
+  if [ "$pruned" -gt 0 ]; then
+    git worktree prune
+    printf '[回收] 悬空元数据 prune（%d 项）\n' "$pruned"
+  fi
+  if [ "$reclaimed" -eq 0 ] && [ "$kept" -eq 0 ] && [ "$pruned" -eq 0 ]; then
+    info "worktree sweep：安全集合为空，零动作"
+  fi
+  return 0
+}
+
+cmd_worktree() {
+  local action="${1:-}"
+  case "$action" in
+    list)  wt_list ;;
+    sweep) wt_sweep ;;
+    *) die "用法：check.sh worktree list|sweep（list 只读列现场；sweep 回收白名单安全集合）" ;;
+  esac
+}
+
 usage() {
   cat <<'EOF'
 用法：check.sh <子命令> [参数]
@@ -868,6 +1013,9 @@ usage() {
   ticket NNNN           dev-implement 入口校验（ready/重入、阻塞已清、spec approved、多票 spec 须 reviewed 总览）
   all                   全量 lint/typecheck/test（按 .sdlc/config.sh，经 RUN_PREFIX 包裹）
   validate <file>       产物模板完整性与追溯校验（必填节/frontmatter/FR 追溯/依赖环/done 残留扫描）
+  worktree list|sweep   worktree 现场（只读清单：路径/分支/归属/四态信号/末行主工作区）；
+                        sweep 按白名单安全集合回收（悬空 prune、已合并且干净 remove+branch -d，
+                        其余列出不动 exit 0）
   commit-msg <msgfile>  轻门禁：[#NNNN] / [#YYYYMMDD-4hex] 且工单 in-progress/implemented，或 [trivial]；Merge/Revert 信息头机械放行
   pre-push              重门禁：分支上 implemented 工单须被 approved 评审覆盖
   publish <file>        按 TRACKER 发布产物（local=确认在盘）
@@ -885,6 +1033,7 @@ main() {
     ticket)     cmd_ticket "$@" ;;
     all)        cmd_all ;;
   validate)   cmd_validate "$@" ;;
+    worktree)   cmd_worktree "$@" ;;
   commit-msg) cmd_commit_msg "$@" ;;
     pre-push)   cmd_pre_push "$@" ;;
     publish)    cmd_publish "$@" ;;
