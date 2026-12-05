@@ -113,6 +113,7 @@
 ## 修订记录段
 
 - v0.1 / 2026-11-25 / 立骨架：主册七段建立；入口拍板四入口（adoption / maintenance / skills / plugins）；GLOSSARY 项目术语章 55 条迁入本册共享术语节、原章置指针行；AGENTS.md 写入蓝图指针（非哨兵区）。
+- v0.2 / 2026-12-05 / worktree 全生命周期约定落地（spec 20261205-f264）：条文分册 docs/standards/worktree-lifecycle.md 成册 + `.sdlc/` check.sh 新增 worktree 子命令（list 四态标注 / sweep 白名单安全集合回收）+ 集成验收 passed（20261205-4bf6）；共享术语节词条「worktree 全生命周期约定」已登记（定稿同批）。
 
 ## 待回写漂移
 
