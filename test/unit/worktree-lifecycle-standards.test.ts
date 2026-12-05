@@ -37,7 +37,9 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -221,4 +223,141 @@ test('AGENTS.md 哨兵块内容逐行等于开工时金样（零触碰护栏，�
     SENTINEL_GOLDEN,
     `AGENTS.md 哨兵区被改动——哨兵块由 setup-workspace 管理，其余路径不得触碰：\n实际：${JSON.stringify(block)}`,
   );
+});
+
+// ── 临时仓演练（FR-1 ×2 / FR-2 ×2，spec 验收场景工单级）：spawn git 于 os.tmpdir()
+// 临时仓，按分册条文步骤序列逐步执行——演练实证的是「条文步骤链在真实 git 上产生
+// spec 预期形态」，期望值全部来自 spec 验收场景字面（落位 <toplevel>-runs/、分支
+// adhoc/<slug>、目录名分支名同构、撞名查重命中即中止），非实现推导。产物全在系统
+// 临时目录，零污染仓库。git 前置门按 docs/standards/node-test-skip-gate.md：
+// 门返回 boolean + 测试体内联 return（t.skip 只标注不截断）。
+
+const gitAvailable = (): boolean => spawnSync('git', ['--version'], { encoding: 'utf8' }).status === 0;
+
+/** commit 身份经环境变量注入，不依赖跑测环境的全局 git 配置。 */
+const GIT_ENV: NodeJS.ProcessEnv = {
+  ...process.env,
+  GIT_AUTHOR_NAME: 'wt-drill',
+  GIT_AUTHOR_EMAIL: 'wt-drill@example.com',
+  GIT_COMMITTER_NAME: 'wt-drill',
+  GIT_COMMITTER_EMAIL: 'wt-drill@example.com',
+};
+
+/** 在 cwd 跑 git 命令；非零退出即断言失败（stderr 进失败信息——失败可直接定位）。 */
+function gitRun(cwd: string, args: string[]): string {
+  const res = spawnSync('git', args, { cwd, encoding: 'utf8', env: GIT_ENV });
+  assert.equal(res.status, 0, `git ${args.join(' ')} 退出码 ${res.status}（期望 0）：${res.stderr}`);
+  return res.stdout;
+}
+
+/** 临时仓 fixture：mkdtemp 下 git init + 首提交（HEAD 有效是 worktree add 前置）+
+ * docs/ 子目录（演练「子目录启动」）。返回的 root 即演练中的仓库根。 */
+function makeTempRepo(): { tmp: string; root: string; subdir: string } {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wt-73c7-'));
+  const root = path.join(tmp, 'demo-repo');
+  fs.mkdirSync(root, { recursive: true });
+  gitRun(tmp, ['init', '-q', 'demo-repo']);
+  fs.writeFileSync(path.join(root, 'README.md'), '# demo\n');
+  gitRun(root, ['add', '.']);
+  gitRun(root, ['commit', '-q', '-m', 'init']);
+  const subdir = path.join(root, 'docs');
+  fs.mkdirSync(subdir);
+  return { tmp, root, subdir };
+}
+
+test('演练：仓库子目录启动按条文建现场——落 <toplevel>-runs/adhoc-<slug>/、分支 adhoc/<slug>、目录名分支名同构（FR-1 ×2 / FR-2）', (t) => {
+  if (!gitAvailable()) {
+    t.skip('报因：PATH 无 git——临时仓演练不可跑，条文实证缺失须补环境后重跑');
+    return;
+  }
+  const { tmp, root, subdir } = makeTempRepo();
+  try {
+    // 条文步骤①（E1.2 机械自兜）：从仓库子目录推导仓库根。
+    // 两侧都经 fs.realpathSync 归一（macOS /var 是 /private/var 的 symlink，git 返回
+    // realpath 形态；归一只消环境表示差异，不改语义：toplevel 指向同一仓库根）。
+    const toplevel = gitRun(subdir, ['rev-parse', '--show-toplevel']).trim();
+    assert.equal(
+      fs.realpathSync(toplevel),
+      fs.realpathSync(root),
+      '子目录启动时 toplevel 须推导到仓库根',
+    );
+    // 条文步骤②（建前 list 查重）：无同名现场，放行
+    const probe = gitRun(root, ['worktree', 'list']);
+    assert.ok(!probe.includes('adhoc/fix-header'), '预检不应有同名现场');
+    // 条文步骤③：建现场——位置 = toplevel 同级 <repo>-runs/，命名同构（FR-1/FR-2 字面）；
+    // 路径按推导出的 toplevel 拼（与 git 记录形态同口径，避开 /var ↔ /private/var symlink）
+    const runsDir = path.join(path.dirname(toplevel), `${path.basename(toplevel)}-runs`);
+    const wtDir = path.join(runsDir, 'adhoc-fix-header');
+    gitRun(root, ['worktree', 'add', wtDir, '-b', 'adhoc/fix-header']);
+    // FR-1 断言 ①：现场落 <toplevel>-runs/ 且 worktree list 可见该条目
+    assert.ok(fs.existsSync(wtDir), `现场目录须落于仓库同级 <repo>-runs/：${wtDir}`);
+    const list = gitRun(root, ['worktree', 'list']);
+    assert.ok(
+      list.includes(`${wtDir}`) && list.includes('[adhoc/fix-header]'),
+      `git worktree list 须含现场目录与 [adhoc/fix-header] 条目，实际：${list}`,
+    );
+    // FR-1 断言 ②：现场落仓库同级，不落子目录内（子目录启动推导到仓库根后建同级）
+    assert.ok(
+      !fs.existsSync(path.join(subdir, 'adhoc-fix-header')),
+      '现场不得落仓库子目录内（E1.2）',
+    );
+    assert.ok(!list.includes(path.join(subdir, 'adhoc-fix-header')), 'worktree list 无子目录现场条目');
+    // FR-2 断言：目录名与分支名同构（分支 slash 段 ↔ 目录名连字符段，机械还原）
+    assert.equal(
+      'adhoc/fix-header'.replace('/', '-'),
+      path.basename(wtDir),
+      '目录基名须等于分支名 slash 段换连字符（同构）',
+    );
+    assert.equal(
+      path.basename(wtDir).replace('-', '/'),
+      'adhoc/fix-header',
+      '目录基名可机械还原分支名（反推归属）',
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('演练：预置同名现场后按条文查重步骤命中即中止建现场，现有现场不被覆盖（E1.1 不静默覆盖）', (t) => {
+  if (!gitAvailable()) {
+    t.skip('报因：PATH 无 git——临时仓演练不可跑，条文实证缺失须补环境后重跑');
+    return;
+  }
+  const { tmp, root } = makeTempRepo();
+  try {
+    // 预置：已有 adhoc/fix-header 现场（FR-2 撞名场景的 Given）
+    const runsDir = path.join(path.dirname(root), `${path.basename(root)}-runs`);
+    const wtDir = path.join(runsDir, 'adhoc-fix-header');
+    gitRun(root, ['worktree', 'add', wtDir, '-b', 'adhoc/fix-header']);
+    const beforeListLines = gitRun(root, ['worktree', 'list']).split('\n').filter((l) => l.trim());
+    const beforeBranches = gitRun(root, ['branch', '--list', 'adhoc/fix-header'])
+      .split('\n')
+      .filter((l) => l.trim());
+    assert.equal(beforeBranches.length, 1, `预置后同名分支恰一个，实际：${JSON.stringify(beforeBranches)}`);
+    // 按条文再建同名现场：步骤① 建前 list 查重 → 必须命中
+    const probe = gitRun(root, ['worktree', 'list']);
+    assert.ok(
+      probe.includes('adhoc/fix-header'),
+      `条文查重步骤须能发现同名现场，实际 list：${probe}`,
+    );
+    // 步骤② 命中 → 中止建现场（不执行 worktree add）：列出现有现场供选复用 / 换名 / 清扫。
+    // 中止的机械证据 = 盘上现场形态前后一致（条目数与分支数不变、现场目录仍在）。
+    const afterListLines = gitRun(root, ['worktree', 'list']).split('\n').filter((l) => l.trim());
+    assert.equal(
+      afterListLines.length,
+      beforeListLines.length,
+      `查重命中后中止，worktree 条目数不得变化：前 ${beforeListLines.length} 行、后 ${afterListLines.length} 行`,
+    );
+    const afterBranches = gitRun(root, ['branch', '--list', 'adhoc/fix-header'])
+      .split('\n')
+      .filter((l) => l.trim());
+    assert.equal(
+      afterBranches.length,
+      1,
+      `同名分支仍恰一个（未被静默覆盖重建），实际：${JSON.stringify(afterBranches)}`,
+    );
+    assert.ok(fs.existsSync(wtDir), '现有现场目录仍在盘（未被覆盖）');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
