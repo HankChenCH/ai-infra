@@ -164,3 +164,61 @@ test('CODING_STANDARDS.md 索引含分册行，格式同既有索引条目（FR-
     `CODING_STANDARDS.md 索引缺 worktree-lifecycle.md 行（或行不符既有条目格式「- [名](docs/standards/名.md) —— 摘要」），现存条目行：${JSON.stringify(entryLines)}`,
   );
 });
+
+// ── AGENTS.md 常规区指针行与哨兵块零触碰（FR-4）──
+
+/** 提取 AGENTS.md 哨兵块（`<!-- sdlc:begin` 行起、`<!-- sdlc:end -->` 行止，含两端）。
+ * 定位点缺失或哨兵块多份一律抛错，不静默（手法先例：blueprint-wiring-static-guard.test.ts
+ * 双份资产断言的哨兵块提取）。 */
+function sentinelBlock(agentsRaw: string): string[] {
+  const lines = agentsRaw.split('\n');
+  const begins = lines
+    .map((line, i) => (line.trimStart().startsWith('<!-- sdlc:begin') ? i : -1))
+    .filter((i) => i >= 0);
+  const ends = lines
+    .map((line, i) => (line.trim() === '<!-- sdlc:end -->' ? i : -1))
+    .filter((i) => i >= 0);
+  if (begins.length !== 1 || ends.length !== 1) {
+    throw new Error(
+      `AGENTS.md 哨兵块定位失败：begin ${begins.length} 份、end ${ends.length} 份（须恰各一份）`,
+    );
+  }
+  const [begin, end] = [begins[0], ends[0]];
+  if (begin >= end) throw new Error(`AGENTS.md 哨兵块次序颠倒：begin ${begin} ≥ end ${end}`);
+  return lines.slice(begin, end + 1);
+}
+
+// 哨兵块金样 = 开工时盘上哨兵区逐行字面（GLOSSARY「哨兵块」：由 setup-workspace 管理，
+// 本票改动面声明哨兵块 diff 为零）。setup-workspace 正当更新哨兵块时须同批改本数组
+// （文件即契约，同 ci-workflow.test.ts 步骤链先例）。
+const SENTINEL_GOLDEN = [
+  '<!-- sdlc:begin 由 setup-workspace 管理，勿在此块内手改 -->',
+  '## 开发流程（强制，不可协商）',
+  '完整规则见 docs/METHOD.md，术语与状态定义见 GLOSSARY.md。',
+  '- 改动源码前必须存在 status: approved 的 spec 与对应工单；小修走 [trivial] 豁免（retro 审计）。',
+  '- 提交必须通过 .sdlc/check.sh；禁止 --no-verify。',
+  '- 评审标准轴依据 CODING_STANDARDS.md 及其索引的 docs/standards/ 文件。',
+  '- 不确定当前阶段就运行 /sdlc，不要凭记忆推进。',
+  '<!-- sdlc:end -->',
+];
+
+test('AGENTS.md 常规区（哨兵块之前）含指向分册的指针行（FR-4）', () => {
+  const agentsRaw = read('AGENTS.md');
+  const lines = agentsRaw.split('\n');
+  const sentinelStart = lines.findIndex((line) => line.trimStart().startsWith('<!-- sdlc:begin'));
+  assert.ok(sentinelStart >= 0, 'AGENTS.md 哨兵块 begin 缺失——读取面不可信');
+  const regularZone = lines.slice(0, sentinelStart).join('\n');
+  assert.ok(
+    squeeze(regularZone).includes(squeeze('docs/standards/worktree-lifecycle.md')),
+    'AGENTS.md 常规区缺指向 worktree-lifecycle.md 的指针行——非技能驱动的手动会话没有约定入口',
+  );
+});
+
+test('AGENTS.md 哨兵块内容逐行等于开工时金样（零触碰护栏，机械 diff）', () => {
+  const block = sentinelBlock(read('AGENTS.md'));
+  assert.deepEqual(
+    block,
+    SENTINEL_GOLDEN,
+    `AGENTS.md 哨兵区被改动——哨兵块由 setup-workspace 管理，其余路径不得触碰：\n实际：${JSON.stringify(block)}`,
+  );
+});

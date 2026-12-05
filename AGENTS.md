@@ -44,6 +44,7 @@ node .sdlc/check.sh phase|frontier|validate <file>|publish <file>|all   # 流程
 - 流程规则：docs/METHOD.md；术语与状态机：GLOSSARY.md（项目术语章已迁蓝图主册共享术语节）。
 - 改任何技能前先改 docs/sdlc-skills-blueprint.md 对应规格（治理规则「先改文档再改技能」）。
 - 编码标准索引与兜底基线：CODING_STANDARDS.md。
+- worktree 全生命周期约定（凡建 worktree 必落 `<repo>-runs/`、分支前缀分段、建用清扫四步）：docs/standards/worktree-lifecycle.md。
 
 <!-- sdlc:begin 由 setup-workspace 管理，勿在此块内手改 -->
 ## 开发流程（强制，不可协商）
