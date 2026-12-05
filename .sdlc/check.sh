@@ -936,6 +936,7 @@ wt_signals() {  # PATH REF PRUNABLE BASE RUNS → 信号词（空格分隔；空
 wt_list() {
   local base runs main_path p ref pru sig who tag bname ms
   base="$(wt_base_ref)"
+  [ -n "$base" ] || die "缺基准分支——config.sh 装载失败"
   runs="$(wt_runs_dir)"
   main_path="$(wt_main_path)"
   info "worktree 现场（约定目录 ${runs}；基准分支 ${base}）："
@@ -957,6 +958,7 @@ wt_sweep() {
   local base runs p ref pru sig
   local reclaimed=0 kept=0 pruned=0
   base="$(wt_base_ref)"
+  [ -n "$base" ] || die "缺基准分支——config.sh 装载失败"
   runs="$(wt_runs_dir)"
   while IFS=$'\t' read -r p ref pru; do
     if [ "$pru" = "1" ]; then pruned=$((pruned+1)); continue; fi

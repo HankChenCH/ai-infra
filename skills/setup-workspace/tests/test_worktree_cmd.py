@@ -327,3 +327,29 @@ def test_worktree_sweep_keeps_wild_site_listed_when_not_safe(repo):
     ln = _line_of(out, "wt-wild-dirty")
     assert "[保留]" in ln, f"野位现场未标保留\n行：{ln}"
     assert "野位" in ln and "未提交改动" in ln, f"野位与未提交信号未同时标注\n行：{ln}"
+
+
+# ── worktree：config.sh 缺失显式拒绝（评审 20261205-ea8b 残留处置，票 20261205-f49e）──
+
+
+def test_worktree_dies_when_config_sh_missing(repo):
+    """config.sh 缺失时 list/sweep 非零退出而非携空 base 走完 exit 0：wt_base_ref
+    的 die 落在命令替换子壳内不能替主脚本退出，判空上抛必须在 wt_list/wt_sweep
+    调用点——否则 list 打出空基准分支 + 全量「未合并提交」失真信号（评审
+    20261205-ea8b 残留防回归）。sweep 拒绝发生在任何 worktree remove 之前。"""
+    cfg = repo.root / ".sdlc" / "config.sh"
+    away = cfg.with_name("config.sh.away")
+    cfg.rename(away)
+    try:
+        rc_list, out_list = repo.run("check.sh worktree list")
+        rc_sweep, out_sweep = repo.run("check.sh worktree sweep")
+    finally:
+        away.rename(cfg)
+    for desc, rc, out in (("list", rc_list, out_list), ("sweep", rc_sweep, out_sweep)):
+        assert rc != 0, f"config.sh 缺失时 {desc} 应非零退出\n输出全文：\n{out}"
+        assert "缺基准分支——config.sh 装载失败" in out, (
+            f"{desc} 未报调用点判空 die 消息\n输出全文：\n{out}"
+        )
+        assert "[现场]" not in out and "[保留]" not in out and "[回收]" not in out, (
+            f"config.sh 缺失时 {desc} 不应带病产出标注行\n输出全文：\n{out}"
+        )
