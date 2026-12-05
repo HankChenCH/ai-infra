@@ -862,19 +862,25 @@ cmd_validate() {
 # 现场清单）；sweep 白名单安全集合回收——悬空仅 prune、工作树无未提交改动且分支已合并
 # （merge-base 对 BASE_REF）才 worktree remove + branch -d，其余列出不动 exit 0；
 # -D/--force/时间阈值不存在于命令面。run/ 前缀现场同款判别（实现决策 4）；
-# 约定目录 <repo>-runs/ 与仓库根平级（实现决策 5）。输出行格式：
+# 约定目录 <repo>-runs/ 与主工作区平级（实现决策 5；runs 锚主工作区与
+# wt_main_path 同源，从链接 worktree 调用时锚点不漂）。输出行格式：
 #   [现场] <path> 分支=<b> 归属=<dev-execute|adhoc|未知> 信号=<词…|（无）>
 #   [悬空] <path> …（同构，prunable 计入信号）
 #   [保留] <path>（<信号…>）/ [回收] <path>（动作…）（sweep）
 
-wt_base_ref() {  # 基准分支：config.sh 在盘则取 BASE_REF，缺省 main
+wt_base_ref() {  # 基准分支：BASE_REF（config.sh 必在盘，缺失显式拒绝不静默缺省）
   local cfg="$SDL/config.sh"
-  [ -f "$cfg" ] && . "$cfg"
+  [ -f "$cfg" ] || die "缺 $SDL/config.sh——先运行 /setup-workspace"
+  # shellcheck disable=SC1090
+  . "$cfg"
   printf '%s\n' "${BASE_REF:-main}"
 }
 
-wt_runs_dir() {  # 约定现场目录 <repo>-runs/，与仓库根平级
-  printf '%s\n' "$(dirname "$ROOT")/$(basename "$ROOT")-runs"
+wt_runs_dir() {  # 约定现场目录 <主工作区>-runs/，与主工作区平级（锚 wt_main_path
+  # 同源推导，不锚调用方 ROOT——主仓上下文行为不变，链接树调用锚点不漂）
+  local main
+  main="$(wt_main_path)"
+  printf '%s\n' "$(dirname "$main")/$(basename "$main")-runs"
 }
 
 wt_main_path() {  # 主工作区路径（porcelain 首条；git 保证主工作区列首）
@@ -948,7 +954,7 @@ wt_list() {
 }
 
 wt_sweep() {
-  local base runs p ref pru sig bname
+  local base runs p ref pru sig
   local reclaimed=0 kept=0 pruned=0
   base="$(wt_base_ref)"
   runs="$(wt_runs_dir)"

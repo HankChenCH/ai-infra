@@ -170,6 +170,34 @@ def test_worktree_list_last_line_reports_main_dirty_state(repo, four_states):
     assert "有未提交改动" in last, f"主工作区未提交改动未标注\n末行：{last}"
 
 
+# ── worktree list：从链接 worktree 调用（runs 目录锚主工作区，评审阻断防回归）──
+
+
+def test_worktree_list_from_linked_worktree_anchors_runs_dir_at_main(repo):
+    """runs 目录锚主工作区而非调用方 toplevel（评审 20261205-ea8b 阻断防回归）：
+    夹具原恒以主仓 cwd 执行，拦不住锚点错算——从链接树调用时表头打出不存在的
+    约定目录、合规 run/ 现场被系统性标野位。本测试以链接 worktree 为 cwd 复跑
+    list，钉住：表头约定目录 = 主工作区推导值、合规现场不标野位。"""
+    _commit_main_tree(repo)   # 主树先收口：链接树 checkout 才带 .sdlc（config.sh 在盘），信号不被夹具自身污染
+    caller = _add_worktree(repo, "wt-caller", "run/20261205-f264-caller")
+    site = _add_worktree(repo, "wt-site", "adhoc/anchored")
+
+    rc, out = repo.run("check.sh worktree list", cwd=caller)
+
+    assert rc == 0, f"从链接 worktree 调用应正常列出\n输出全文：\n{out}"
+    header = _line_of(out, "约定目录")
+    want = f"约定目录 {_runs_dir(repo)}；"
+    assert want in header, (
+        f"表头约定目录应为主工作区推导值 {_runs_dir(repo)}（链接树 cwd 下不得取"
+        f"调用方 toplevel 推导）\n表头：{header}"
+    )
+    for path in (caller, site):
+        ln = _line_of(out, str(path))
+        assert "野位" not in ln, (
+            f"链接树调用时约定目录内现场被误标野位\n行：{ln}\n输出全文：\n{out}"
+        )
+
+
 # ── help：子命令帮助面 ──
 
 
@@ -200,6 +228,28 @@ def test_worktree_section_is_identical_across_dual_copies():
         "worktree 段双态漂移：.sdlc/check.sh 与 assets/check.sh 不一致\n"
         f"活本段 {len(live)} 字符 / 资产段 {len(asset)} 字符"
     )
+
+
+def _wt_section_commands(path: Path) -> str:
+    """worktree 段的命令面文本 = 去整行注释后的段（静态锚断言的取证口径）。"""
+    lines = [
+        ln
+        for ln in _wt_section(path).splitlines()
+        if not ln.lstrip().startswith("#")
+    ]
+    return "\n".join(lines)
+
+
+def test_worktree_section_command_surface_has_no_force_or_time_thresholds():
+    """spec FR-3 场景 8 与非目标（E4 / D4、D8）的静态锚：`--force`、`branch -D`、
+    时间阈值字样不存在于 worktree 段命令面——头注释声称之外由测试钉死防回归。
+    时间阈值的机械形态唯一候选是 find 的 -mtime/-atime/-ctime，取三字面为锚。"""
+    for path in (LIVE_CHECK, ASSET_CHECK):
+        surface = _wt_section_commands(path)
+        for banned in ("--force", "branch -D", "-mtime", "-atime", "-ctime"):
+            assert banned not in surface, (
+                f"{path} worktree 段命令面出现禁字「{banned}」\n段文本：\n{surface}"
+            )
 
 
 # ── worktree sweep：白名单安全集合（AC2 / FR-3 场景 2、5–7）──
@@ -235,9 +285,7 @@ def test_worktree_sweep_reclaims_only_merged_clean_and_prunes_dangling(
     assert "[保留]" in keep_dirty and "未提交改动" in keep_dirty, (
         f"未提交改动现场未标保留\n行：{keep_dirty}"
     )
-    assert "未合并提交" in _git(repo, "branch", "--list", "adhoc/unmerged") or (
-        _git(repo, "branch", "--list", "adhoc/unmerged").strip()
-    ), "未合并分支被误删"
+    assert _git(repo, "branch", "--list", "adhoc/unmerged").strip(), "未合并分支被误删"
 
 
 def test_worktree_sweep_is_idempotent_when_safety_set_empty(repo, four_states):
