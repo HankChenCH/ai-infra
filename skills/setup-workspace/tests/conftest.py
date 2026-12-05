@@ -112,18 +112,20 @@ class CheckRepo:
 
     # -- 执行与断言（直译 run-tests.sh t/tn/oseq，同一 seam 同一参数面）--
 
-    def run(self, cmd: str) -> tuple[int, str]:
+    def run(self, cmd: str, *, cwd: Path | None = None) -> tuple[int, str]:
         """旧 t/tn 的执行口径：仓库内执行，PATH 前置 .sdlc，stdout+stderr 合并。
 
         $TMP 注入为夹具仓库根：旧套件命令字面里的 "$TMP/..."（撞号 odseq、
         fakebin 前置等）原样执行，断言参数保持旧套件字面量零改写。
+        cwd 缺省夹具主仓根；「从链接 worktree 调用」的用例传链接树路径
+        （.git 与主仓共享，check.sh 的 git 判据照常工作）。
         """
         env = dict(os.environ)
         env["PATH"] = f"{self.root / '.sdlc'}:{env['PATH']}"
         env["TMP"] = str(self.root)
         proc = subprocess.run(
             ["bash", "-c", cmd],
-            cwd=self.root,
+            cwd=cwd or self.root,
             env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
