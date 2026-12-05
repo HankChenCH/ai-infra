@@ -150,3 +150,17 @@ test('分册管形态不管时机句与 dev-execute 交叉引用句在场（need
     'run-mechanics',
   ]);
 });
+
+// ── CODING_STANDARDS.md 索引挂链（FR-4）──
+
+test('CODING_STANDARDS.md 索引含分册行，格式同既有索引条目（FR-4）', () => {
+  const index = read('CODING_STANDARDS.md');
+  // 格式契约 = 既有条目形态：`- [分册名](docs/standards/分册名) —— 一句摘要`
+  const entryLines = index
+    .split('\n')
+    .filter((line) => /^- \[.+?\]\(docs\/standards\/.+?\.md\) —— /.test(line));
+  assert.ok(
+    entryLines.some((line) => line.includes('worktree-lifecycle.md')),
+    `CODING_STANDARDS.md 索引缺 worktree-lifecycle.md 行（或行不符既有条目格式「- [名](docs/standards/名.md) —— 摘要」），现存条目行：${JSON.stringify(entryLines)}`,
+  );
+});
