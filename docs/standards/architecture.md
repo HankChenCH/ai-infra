@@ -12,7 +12,7 @@
 
 1. **依赖单向不成环**：`scripts/`、`test/` → `src/`、`bin/`；`src/` 把 `skills/`、`agents/` 当数据资产消费（文件拷贝，非 import）；`skills/`、`.sdlc/`、`agents/` 零代码依赖。判环：顺 import 箭头走回出发点即环。
 2. **接口归属唯一派发面**：安装器对外唯一接口 = `bin/infra.ts` CLI 命令面（npm bin）；包内 `src/kernel/` 十模块仅供 `src/commands/` 调用，接口与实现同文件但不出包。
-3. **禁止反向依赖与跳层**：`kernel/` 禁 import `commands/` 或 `program.ts`（ADR 20261116-af69 已钉，`test/unit/command-layers.test.ts` 静态守护）；`test/` 走公开面断言——模块公共导出被 unit 测试导入属放行（`src/kernel/` 各模块与其 1:1 unit 白盒单测即此形态），导入模块私有（未导出）内部为违规；grep 可判定：unit 测试对 kernel 模块的 import 行须指向模块入口文件且仅消费其 `export` 声明符号，绕入口路径取内部、消费非导出符号、直拷内部实现三者即违规；agents 插件模块动态 URL import 例外（蓝图已载）。
+3. **禁止反向依赖与跳层**：`kernel/` 禁 import `commands/` 或 `program.ts`（ADR 20261116-af69 已钉，`test/unit/command-layers.test.ts` 静态守护）；`test/` 走公开面断言——模块公共导出被 unit 测试导入属放行（`src/kernel/` 各模块与其 1:1 unit 白盒单测即此形态），导入模块私有（未导出）内部为违规。`grep` 可判定：unit 测试对 kernel 模块的 `import` 行须指向模块入口文件且仅消费其 `export` 声明符号——绕入口路径取内部、消费非导出符号即违规；直拷内部实现不经 `import` 行，同样违规；agents 插件模块动态 URL import 例外（蓝图已载）。
 
 以上逐条指回 ADR 20261206-762b「依赖方向三规则」。
 
@@ -29,7 +29,7 @@
 
 | 模块 | 职责 | 数据所有权 |
 |---|---|---|
-| `skills/` | 35 技能正源，流程规则载体 | 技能文本属主；`docs/skills.md` 是静态清单派生视图须同步；`src/kernel/catalog.ts` 是运行时动态编目（目录扫描派生），随 `skills/` 目录实态枚举、不在静态同步面 |
+| `skills/` | 35 技能正源，流程规则载体 | 技能文本属主；`docs/skills.md` 静态清单派生视图须同步；`src/kernel/catalog.ts` 运行时动态编目（目录扫描派生），不在静态同步面 |
 | `bin/`+`src/` | npm 安装器 CLI | `catalog.ts` 拥有技能编目、`lockfile.ts` 拥有 `.infra-lock.json` |
 | `scripts/` | 发布面五脚本 | tarball 产物清单与对账规则 |
 | `test/` | unit+e2e 全量门 | 测试自身与 fixture |
