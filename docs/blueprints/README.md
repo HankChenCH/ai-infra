@@ -6,7 +6,7 @@
 
 ## 定位与边界
 
-**是什么**：门禁式 SDLC 技能套件（35 个技能，`skills/` 正源）+ 其 npm 安装器 `@hankchen/infra`（`bin/` + `src/`，包根 = 仓库根，`files` 白名单全量随包分发）。套件把单次变更装进七阶段门禁流水线（澄清 → 调研 → 设计 → 规划 → 实现与评审 → 交付 → 沉淀）；安装器把技能与插件资产装进任意目标 git 项目并接 `.sdlc/check.sh` 门禁。
+**是什么**：门禁式 SDLC 技能套件（36 个技能，`skills/` 正源，全量在盘）+ 其 npm 安装器 `@hankchen/infra`（`bin/` + `src/`，包根 = 仓库根，`files` 白名单全量随包分发）。套件把单次变更装进七阶段门禁流水线（澄清 → 调研 → 设计 → 规划 → 实现与评审 → 交付 → 沉淀）；安装器把技能与插件资产装进任意目标 git 项目并接 `.sdlc/check.sh` 门禁。
 
 **不是什么**（边界与非目标）：
 
@@ -21,7 +21,7 @@
 |---|---|---|
 | adoption（接入） | 目标项目维护者：装套件、接门禁、日常用技能 | [adoption/](./adoption/) |
 | maintenance（维护） | 本仓库维护者：改发布面、发版、守护门禁与测试 | [maintenance/](./maintenance/) |
-| skills（技能） | 技能作者与维护者：35 技能正源的设计与规格面 | [skills/](./skills/) |
+| skills（技能） | 技能作者与维护者：36 技能正源的设计与规格面 | [skills/](./skills/) |
 | plugins（插件） | dsh 宿主插件维护者：插件资产的安装与维护 | [plugins/](./plugins/) |
 
 ## 架构分层与模块地图
@@ -30,7 +30,7 @@
 
 | 模块 | 入口归属 | 说明 |
 |---|---|---|
-| `skills/` | skills | 35 技能正源，安装器原样拷入目标项目 |
+| `skills/` | skills | 36 技能正源，安装器原样拷入目标项目 |
 | `agents/` | plugins | 插件资产两级布局（宿主/插件目录），当前 dsh 宿主 |
 | `bin/` + `src/` | adoption | 安装器 CLI（TS ESM 零构建直跑）：program.ts 装配 / commands/ 命令定义 / kernel/ 安装内核十模块 |
 | `scripts/` | maintenance | 发布面：prepack / postpack / verify-pack / verify-bundle / publish-gate |
@@ -46,6 +46,8 @@
 
 - **包根 = 仓库根，零拷贝资产分发**——现状：package.json 置仓库根，`files: [bin, src, skills, agents, scripts]` 直接引用仓库现状目录，`pnpm pack` 产物里的技能即 `skills/` 原文件，发布对账（verify-pack 清单相等）结构性成立。为什么：npm `files` 只收包目录内文件，包放子目录必须引入拷贝/构建步骤，双份资产漂移与「纯 markdown 套件仓库」现状冲突。取舍：仓库根即包根——package.json / lock 入库、node_modules 与 \*.tgz 靠 .gitignore；发布走 tarball 三步 `pnpm pack → pnpm run verify:pack <tgz> → npm publish <tgz>`，目录直发被 prepublishOnly publish-gate 结构性拒绝。发布面 bin 语义被 f650 收窄（行内承载：f143 整册不被取代）。→ [docs/adr/20261115-f143-npm-package-root-repo-root.md](../adr/20261115-f143-npm-package-root-repo-root.md)
 - **TypeScript 双形态：仓库内零构建直跑 + 发布面 prepack 预编译**——现状：src/bin/scripts/test 源码全 .ts 直跑（node 默认剥类型，erasable-only），发布面经 scripts/prepack.ts 显式换载预编译，tarball 含编译 .js 且 bin 指编译产物。为什么：node 拒剥 node_modules 祖先下的 .ts（`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`，官方有意设计、无旗标逃生），npm install / npx 全消费路径在 node_modules 内，发布直发 .ts 结构性不可行。取舍：发布流程引入 prepack/postpack 备份换载还原 + devDeps typescript；编译产物 .gitignore 兜底，仓库树常态零构建、不留 .js 编译产物。→ [docs/adr/20261115-f650-ts-repo-zero-build-publish-precompile.md](../adr/20261115-f650-ts-repo-zero-build-publish-precompile.md)
+- **架构风格 = 模块化单体，依赖方向三规则**——现状：单包单进程、模块内高内聚（commands / kernel / skills 面各自成簇），依赖单向不成环、接口归属独立层或消费方、禁止反向与跳层依赖；权威细则落架构基线分册（docs/standards/architecture.md，arch-baseline 跟随载体）。为什么：个人 + AI 协作的纯 markdown 套件仓库，部署形态单一（npm 包）、团队规模一人，微服务/事件驱动的运维成本无收益。取舍：放弃进程级拆分的隔离收益，换模块边界的走查式守护（arch-review 对照基线审查；机械校验 round 2 预登记 dependency-cruiser 式下沉）。→ [docs/adr/20261206-762b-arch-style-modular-monolith.md](../adr/20261206-762b-arch-style-modular-monolith.md)
+- **目录架构 = 按功能纵切（安装器内部按层横切）+ 七模块边界**——现状：skills/agents/scripts/test/docs 按功能纵切成簇（每簇独立可发布/可门禁），bin+src 安装器内部按层横切（program / commands / kernel）；七模块边界清单与数据所有权落基线分册。为什么：领域复杂度集中在安装器内核，纵切让技能资产与宿主插件资产互不牵连、认知成本最低。取舍：跨簇复用（如 standards 双份副本）靠整文件复制纪律（dual-copy-assets）而非抽共享层，接受受控冗余换解耦。→ [docs/adr/20261206-b93a-arch-directory-boundaries.md](../adr/20261206-b93a-arch-directory-boundaries.md)
 
 入口专属决策在各入口主册（skills：0002 / 0003 / 945d / 4b4a；adoption：af69；plugins：6037 / ad91 / 5606）；superseded 链在册内行内承载。
 
@@ -118,6 +120,7 @@
 - v0.1 / 2026-11-25 / 立骨架：主册七段建立；入口拍板四入口（adoption / maintenance / skills / plugins）；GLOSSARY 项目术语章 55 条迁入本册共享术语节、原章置指针行；AGENTS.md 写入蓝图指针（非哨兵区）。
 - v0.2 / 2026-12-05 / worktree 全生命周期约定落地（spec 20261205-f264）：条文分册 docs/standards/worktree-lifecycle.md 成册 + `.sdlc/` check.sh 新增 worktree 子命令（list 四态标注 / sweep 白名单安全集合回收）+ 集成验收 passed（20261205-4bf6）；共享术语节词条「worktree 全生命周期约定」已登记（定稿同批）。
 - v0.3 / 2026-12-06 / 样张保真两档制规则文本同步（spec 20261205-8685，票 20261205-e0d8，治理先行）：共享术语节「样张」词条对齐保真档位口径（UI 分支预览级、澄清级专属 dev-clarify 边界）、「保真档位」词条文件数 ≤5 转定稿；蓝图侧修订记录见 docs/sdlc-skills-blueprint.md v1.50。
+- v0.4 / 2026-12-06 / arch-* 架构技能族 round 1 蒸馏回写（need 20261206-cba5 / spec 20261206-3707，验收 20261206-bcee passed）：关键决策关联补两行（架构风格模块化单体 + 依赖三规则 → ADR 762b；目录架构纵切+横切 + 七模块边界 → ADR b93a），架构基线分册 docs/standards/architecture.md 为跟随权威载体（arch-baseline / arch-review / dev-accept 走查轴三消费方）；skills 入口册枚举 32→35 已随票 05bf 现状化；蓝图册对照无冲突（验收留痕）。
 
 ## 待回写漂移
 

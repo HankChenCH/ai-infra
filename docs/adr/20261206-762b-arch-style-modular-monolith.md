@@ -25,7 +25,7 @@ ai-infra 是「门禁式 SDLC 技能套件 + npm 安装器」的工具仓：`ski
 
 1. **依赖单向不成环**：模块依赖图无环——`scripts/`、`test/` → `src/`、`bin/`；`src/` 把 `skills/`、`agents/` 当数据资产消费（文件拷贝，非 import）；`skills/`、`.sdlc/`、`agents/` 零代码依赖。判环方法：顺 import 箭头走回出发点即环。
 2. **接口归属消费方或唯一派发面**：安装器对外的唯一接口 = `bin/infra.ts` CLI 命令面（npm bin 派发）；包内 `kernel/` 十模块仅供 `commands/` 调用，接口与实现同文件但不出包。
-3. **禁止反向依赖与跳层**：`kernel/` 禁 import `commands/` 或 `program.ts`（反向，ADR 20261116-af69 已钉、`test/unit/command-layers.test.ts` 静态守护）；`test/` 走公开面断言，除 agents 插件模块动态 URL import（蓝图已载例外）外禁直摸 kernel 私有模块（跳层）。
+3. **禁止反向依赖与跳层**：`kernel/` 禁 import `commands/` 或 `program.ts`（反向，ADR 20261116-af69 已钉、`test/unit/command-layers.test.ts` 静态守护）；`test/` 走公开面断言——模块公共导出被 unit 测试导入属放行；导入模块私有（未导出）内部为违规（跳层；`grep` 可判定，执行口径以基线分册为权威）；agents 插件模块动态 URL import 例外（蓝图已载）。
 
 **反例**（可判）：`skills/*.md` 出现对 `src/` 的代码 import（资产反向依赖代码）；`src/` import `scripts/` 发布逻辑（发布面反向）；`kernel/` 模块 import `commands/`（反向）；`test/` 绕过 CLI 与公开导出直拷 kernel 内部实现（跳层）。
 
