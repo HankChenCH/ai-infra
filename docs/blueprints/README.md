@@ -6,7 +6,7 @@
 
 ## 定位与边界
 
-**是什么**：门禁式 SDLC 技能套件（36 个技能，`skills/` 正源；35 已实现、arch-assess 建设中随 spec 20261206-091d）+ 其 npm 安装器 `@hankchen/infra`（`bin/` + `src/`，包根 = 仓库根，`files` 白名单全量随包分发）。套件把单次变更装进七阶段门禁流水线（澄清 → 调研 → 设计 → 规划 → 实现与评审 → 交付 → 沉淀）；安装器把技能与插件资产装进任意目标 git 项目并接 `.sdlc/check.sh` 门禁。
+**是什么**：门禁式 SDLC 技能套件（36 个技能，`skills/` 正源，全量在盘）+ 其 npm 安装器 `@hankchen/infra`（`bin/` + `src/`，包根 = 仓库根，`files` 白名单全量随包分发）。套件把单次变更装进七阶段门禁流水线（澄清 → 调研 → 设计 → 规划 → 实现与评审 → 交付 → 沉淀）；安装器把技能与插件资产装进任意目标 git 项目并接 `.sdlc/check.sh` 门禁。
 
 **不是什么**（边界与非目标）：
 
@@ -30,7 +30,7 @@
 
 | 模块 | 入口归属 | 说明 |
 |---|---|---|
-| `skills/` | skills | 36 技能正源（35 已实现 + arch-assess 建设中），安装器原样拷入目标项目 |
+| `skills/` | skills | 36 技能正源，安装器原样拷入目标项目 |
 | `agents/` | plugins | 插件资产两级布局（宿主/插件目录），当前 dsh 宿主 |
 | `bin/` + `src/` | adoption | 安装器 CLI（TS ESM 零构建直跑）：program.ts 装配 / commands/ 命令定义 / kernel/ 安装内核十模块 |
 | `scripts/` | maintenance | 发布面：prepack / postpack / verify-pack / verify-bundle / publish-gate |
