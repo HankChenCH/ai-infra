@@ -64,7 +64,7 @@ confirmed: 2026-12-06
 
 残余风险（均瑕疵、不阻塞）：P1 基线「十模块」计数与实态 14 模块失配（docs/standards/architecture.md:14,22 与 ADR 762b:27、b93a:19、蓝图主册 :35 同源残留）；P2 round 2 新交付物 .sdlc/dep-gate.sh 与 config.sh CHECK_LINT 未入基线 §目录结构约定 .sdlc 括注枚举（后续审查引用条款缺锚）；P3 蓝图主册「docs 流程产物九类目录」vs 盘上 12 目录（overviews/retros/sessions 未入枚举，主册模块地图 kernel 计数同 P1 面）。另：基线规则③括注「各模块与其 1:1 unit 白盒单测」与 readiness 无专属单测的措辞精确化（评审 20261207-52e2 范围外备注）可并入同一基线修订轮。
 
-下一轮建议：基线例行修订一轮同批收口 P1/P2（十四模块计数 + dep-gate.sh 入 .sdlc 枚举 + 规则③ 1:1 括注精确化），可作 [trivial] 或并入下轮 spec 基线同批面，ADR 762b/b93a 计数行随批；蓝图回写 P3 经 dev-blueprint 轮次回写链承载（主册待回写漂移节已留标记行）；round 2 已交付四块（arch-assess / 方案评审模式 / 机械门判据① / 基线残余收口），无新功能候选在册——need fulfilled 决策归 fulfilled 门。
+下一轮建议：基线例行修订一轮同批收口 P1/P2（十四模块计数 + dep-gate.sh 入 .sdlc 枚举 + 规则③ 1:1 括注精确化），可作 [trivial] 或并入下轮 spec 基线同批面，ADR 762b/b93a 计数行随批；蓝图回写 P3 经 dev-blueprint 轮次回写链承载（主册待回写漂移节已留标记行）；round 2 已交付四块（arch-assess / 方案评审模式 / 机械门判据① / 基线残余收口），无新功能候选在册——need fulfilled 决策归 fulfilled 门。——**已执行（2026-12-07）**：P1/P2/P3 与 1:1 括注精确化随 [trivial] d9f38a1 一次消解（基线四页 + ADR 762b/b93a 活决策面 + 主册模块地图两行 + AGENTS.md docs 枚举；两漂移标记行转已消解、主册 v0.6 登记），残余风险清单就此清零。
 
 下一轮建议：fix 票 20261206-2066 走 dev-fix 链后基线与 ADR 762b 同批修订；基线例行修订同批处理 catalog 措辞与 docs 枚举两条瑕疵；round 2 按 round 2 候选推进（arch-assess / 架构方案评审深化 / dependency-cruiser 式机械校验下沉）。
 
