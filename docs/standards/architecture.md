@@ -29,7 +29,7 @@
 
 | 模块 | 职责 | 数据所有权 |
 |---|---|---|
-| `skills/` | 35 技能正源，流程规则载体 | 技能文本属主；`docs/skills.md` 静态清单派生视图须同步；`src/kernel/catalog.ts` 运行时动态编目（目录扫描派生），不在静态同步面 |
+| `skills/` | 36 技能正源，流程规则载体 | 技能文本属主；`docs/skills.md` 静态清单派生视图须同步；`src/kernel/catalog.ts` 运行时动态编目（目录扫描派生），不在静态同步面 |
 | `bin/`+`src/` | npm 安装器 CLI | `catalog.ts` 拥有技能编目、`lockfile.ts` 拥有 `.infra-lock.json` |
 | `scripts/` | 发布面五脚本 | tarball 产物清单与对账规则 |
 | `test/` | unit+e2e 全量门 | 测试自身与 fixture |
