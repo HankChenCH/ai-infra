@@ -1,0 +1,271 @@
+// 预览级样张技能文本静态守护（spec 20261205-8685 实现决策「预览级规格分册（FR-1/7）」
+// 「复核纪律（FR-9）」「联动打开（FR-10）」+ 测试决策 seam ①，票 20261205-1a42；
+// 蓝图 §11.26 dev-overview 条目为本票技能文本的规格正源，锚词取 spec 验收场景与
+// 实现决策字面（期望值独立来源）。
+//
+// 守护边界——受守护文件三份：
+// - skills/dev-overview/references/preview-prototype.md（本票新立，预览级规格分册、单一正源）：
+//   九要素（结构级变体 / 切换器 / 状态集 / 高密度假数据 / 组件观感手写仿制 / 文件数 ≤5 /
+//   零外部依赖相对路径离线 / 临时目录用完即弃 / 复核自查口令）+ 对照公平条款 +
+//   挂真路由亮牌支路 + 联动打开条款（工票验收标准 1 字面）。
+// - skills/dev-overview/SKILL.md：样张 UI 分支三支出样次序与降级纪律（一次尝试不重试、
+//   兜底标「样张未经基线背书」、变体呈现为决策卡）、走查节联动打开四支、硬纪律③预览级
+//   口径（禁「引入新范围承诺」保留）、出口门禁复核步骤、分册引用行（工票验收标准 2–3 字面）。
+// - skills/dev-clarify/SKILL.md 与 skills/dev-clarify/references/prototype.md：澄清级零改动
+//   （工票验收标准 4 字面）——sha256 哈希钉法：need D3「澄清级样品规格一字不动」的字面机械
+//   编码，任何字节变更即红；改澄清级必须显式更新哈希并在工票留痕（局限声明：哈希钉法不区分
+//   改动性质，合法演进也须走「更新哈希 + 工票注明」通道，这正是防稀释所要的摩擦）。
+//
+// 比对形态：正向 = 去空白后字面 includes + 恰出现一次（唯一出现钉法——逐处删除红证的机械
+// 前提：锚词多处出现时删一处别处仍在即假绿，故每个正向锚取读取面内独占字面，出现 0 次或
+// 多于 1 次都红）；负向 = 去空白后零命中。正向锚打全文读取面（分册与 SKILL.md 均无修订
+// 记录块，无「规格行 / 修订块分读取面」问题——mock-tier-static-guard 的修订块剔除形态不
+// 适用，先例 blueprint-wiring-static-guard 处理的是蓝图头部修订块，本守护三份文件皆无此结构）。
+//
+// 负向守护面 = dev-overview SKILL.md 全文，五个退役锚（改前各 ≥1 处命中、改后零命中）：
+// 「保真度 JBGE」「≤200 行」「高保真视觉稿」（FR-7 退役三件——章程改写为预览级口径）+
+// 「沿 skills/dev-clarify/references/prototype.md」（旧正源指针退役，预览级分册取代——
+// 手法先例：mock-tier 负向锚「沿 dev-clarify 原型规格」）+「样张给出打开命令」（FR-10 退役，
+// 联动打开取代——命令文案不再是默认交付形态）。
+//
+// dev-clarify 守护面另设负向锚「预览级」：澄清级分册混入预览级措辞 = 档位污染，零命中守护
+// （改前零命中，基线 20261205-e0d8 合回版经 grep 实证）。
+//
+// 红证义务（docs/standards/static-anchor-guard.md 纪律 5）：每个正向锚逐处删除须红、每个
+// 负向锚逐个写回须红、哈希锚任一字节漂移须红——反向审计证据记票 Progress（本测试落盘时的
+// 反向审计在票 20261205-1a42 执行）。
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const read = (rel: string): string => fs.readFileSync(path.join(packageRoot, rel), 'utf8');
+
+/** 读取面：label 进失败信息（哪个文件、哪种读取面），text 是全文。 */
+interface Surface {
+  label: string;
+  text: string;
+}
+
+const booklet = (): Surface => ({
+  label: 'skills/dev-overview/references/preview-prototype.md（预览级规格分册）',
+  text: read(path.join('skills', 'dev-overview', 'references', 'preview-prototype.md')),
+});
+const overviewSkill = (): Surface => ({
+  label: 'skills/dev-overview/SKILL.md',
+  text: read(path.join('skills', 'dev-overview', 'SKILL.md')),
+});
+const clarifySkill = (): Surface => ({
+  label: 'skills/dev-clarify/SKILL.md',
+  text: read(path.join('skills', 'dev-clarify', 'SKILL.md')),
+});
+const clarifyPrototype = (): Surface => ({
+  label: 'skills/dev-clarify/references/prototype.md',
+  text: read(path.join('skills', 'dev-clarify', 'references', 'prototype.md')),
+});
+
+/** 折行处理：去空白后比对——硬折行不在锚词里留痕迹。 */
+const squeeze = (text: string): string => text.replace(/\s/g, '');
+
+/**
+ * 正向：每个读取面都含每个锚词，且恰出现一次（唯一出现钉法——static-anchor-guard 纪律 2
+ * 的机械形式：锚词多处出现时「删一处、别处仍在」会遮蔽回退，逐处删除的红证就立不住，
+ * 故锚词一律取该读取面内独占的字面；出现 0 次或多于 1 次都点名报错）。
+ */
+function assertAnchored(surfaces: readonly Surface[], anchors: readonly string[]): void {
+  const defects = surfaces.flatMap((target) =>
+    anchors.flatMap((anchor) => {
+      const count = squeeze(target.text).split(squeeze(anchor)).length - 1;
+      if (count === 1) return [];
+      return [
+        count === 0
+          ? `${target.label} 缺「${anchor}」`
+          : `${target.label}「${anchor}」出现 ${count} 次（应恰 1 次——唯一出现钉法，多处出现会遮蔽逐处删除红证）`,
+      ];
+    }),
+  );
+  assert.deepEqual(defects, [], `锚词缺失或失唯一——预览级样张技能文本回退或措辞漂移：${defects.join('；')}`);
+}
+
+/** 负向：每个读取面都不含任何退役锚词；命中时逐条点名读取面与锚词。 */
+function assertRetiredAbsent(surfaces: readonly Surface[], anchors: readonly string[]): void {
+  const hits = surfaces.flatMap((target) =>
+    anchors
+      .filter((anchor) => squeeze(target.text).includes(squeeze(anchor)))
+      .map((anchor) => `${target.label} 出现「${anchor}」`),
+  );
+  assert.deepEqual(hits, [], `旧口径回潮或档位污染：${hits.join('；')}`);
+}
+
+// ── 正向：预览级分册九要素（工票验收标准 1，grep 逐项可核）──
+
+test('预览级分册：样张形态五要素在盘（结构级变体过相似重做 / 切换器键盘循环不拦焦点 / 状态集下限三态注明加载态 / 高密度假数据 / 组件观感手写仿制）', () => {
+  assertAnchored([booklet()], [
+    // 变体（spec FR-1 字面「≥2 个结构级变体」+ 工票「过相似重做一条」）
+    '≥2 个结构级变体',
+    '布局 / 信息层级 / 主操作互异，非换色',
+    '过相似重做一条',
+    // 切换器（spec FR-1 字面：按钮 + 键盘 ←/→；输入焦点时不拦截）
+    '切换器（按钮 + 键盘 ←/→ 循环',
+    '输入焦点时不拦截',
+    // 状态集下限（spec 方案段字面：正常/空/错误 + design-ui 四态纪律另加加载态）
+    '状态集下限正常/空/错误',
+    'design-ui 四态纪律另加加载态',
+    // 假数据与观感（spec FR-1 字面）
+    '高密度假数据',
+    '贴合 spec 领域字段',
+    '贴近目标项目组件观感',
+    '手写仿制',
+    '不引组件库',
+  ]);
+});
+
+test('预览级分册：交付约束四要素在盘（行数上限放开改文件数 ≤5 / 零外部依赖相对路径整体离线 / 临时目录用完即弃不进仓库）', () => {
+  assertAnchored([booklet()], [
+    // 文件数（need A1 / spec FR-1 字面：行数上限放开，ls | wc -l 可核）
+    '行数上限放开',
+    '单次样张文件数 ≤5',
+    '`ls | wc -l` 可核',
+    // 零依赖与离线（工票字面：相对路径整体离线可开、零外部依赖）
+    '相对路径整体离线可开',
+    '零外部依赖**：不引 CDN/框架/组件库',
+    // 临时目录（spec FR-1 字面：落系统临时目录、不进仓库、用完即弃）
+    '落系统临时目录、不进仓库、用完即弃',
+  ]);
+});
+
+test('预览级分册：复核自查口令在盘（交互逐项点通 + 无运行期报错，不过修复重验不进走查）', () => {
+  assertAnchored([booklet()], [
+    '自查口令',
+    '复核纪律（交付前置）',
+    '**交互逐项点通**（切换器双向循环、状态集切换、主流程点击）',
+    '无运行期报错',
+    '修复重验',
+  ]);
+});
+
+test('预览级分册：对照公平条款在盘（对照时澄清级一侧不偷用预览级样式）', () => {
+  assertAnchored([booklet()], [
+    '对照公平条款',
+    '不偷用预览级样式',
+  ]);
+});
+
+test('预览级分册：挂真路由亮牌支路在盘（?variant= 切换、无既有页面支路不可用走自含）', () => {
+  assertAnchored([booklet()], [
+    '挂真路由亮牌支路',
+    '`?variant=`',
+    'sub-shape A',
+    '用完即弃不进提交',
+    '支路不可用',
+  ]);
+});
+
+test('预览级分册：联动打开条款在盘（主动打开呈现、命令文案不是默认交付形态）', () => {
+  assertAnchored([booklet()], [
+    '**主动打开**呈现',
+    '命令文案不是默认交付形态',
+  ]);
+});
+
+// ── 正向：dev-overview SKILL.md 三支出样次序（工票验收标准 2 前半）──
+
+test('dev-overview SKILL.md：出样次序三支整句在场（assets 引用优先 / 联动 design-ui 生成 / 自产兜底标「样张未经基线背书」）', () => {
+  // 三支各钉跨箭头整句（static-anchor-guard 纪律 1；字面 = 蓝图 §11.26 出样次序行）
+  assertAnchored([overviewSkill()], [
+    '① design 产物含「界面设计」节 → 样张节直接引用 docs/designs/assets/ 原型路径不自产，走查时就地调 design-deliver 复述设计理念与使用方法',
+    '② 无 assets → 用 Skill 工具就地联动 design-ui 生成（调用携带 spec 编号与样张范围），产出落临时目录后控制权回 overview',
+    '③ 联动被拒或不可用 → overview 自产预览级兜底，差距清单标注「样张未经基线背书」，走查不中断',
+    // 降级纪律（spec R2 字面：一次尝试不重试）
+    '每支联动一次尝试，被拒不重试直落兜底',
+  ]);
+});
+
+test('dev-overview SKILL.md：兜底变体呈现为决策卡与预览级分册单一正源引用行在场', () => {
+  assertAnchored([overviewSkill()], [
+    // 兜底形态（spec FR-4 字面：变体呈现为决策卡，拍板落回 spec/design）
+    '变体呈现为决策卡',
+    // 引用形态先例同构（design-ui 引 dev-clarify 澄清级规格的「沿 <路径> 规格执行」形态）
+    '沿 skills/dev-overview/references/preview-prototype.md',
+    '单一正源',
+  ]);
+});
+
+// ── 正向：dev-overview SKILL.md 联动打开四支（工票验收标准 3）──
+
+test('dev-overview SKILL.md：联动打开四支在场（浏览器能力优先 / open / xdg-open / 失败回退并说明），命令文案不是默认交付形态', () => {
+  assertAnchored([overviewSkill()], [
+    '主动打开',
+    '宿主有浏览器控制能力',
+    'open（macOS）',
+    'xdg-open（Linux）',
+    '回退给打开命令并说明原因',
+    '命令文案不是默认交付形态',
+  ]);
+});
+
+// ── 正向：dev-overview SKILL.md 硬纪律③预览级口径（工票验收标准 2 后半）──
+
+test('dev-overview SKILL.md：硬纪律③改预览级口径（目的是预估实现形态，禁「引入新范围承诺」保留、决策点逐个指回差距清单）', () => {
+  assertAnchored([overviewSkill()], [
+    '样张保真档位（预览级）',
+    '预估实现形态',
+    // 禁「引入新范围承诺」保留（spec FR-7 / §11.26 章程改写字面）
+    '不引入新范围承诺',
+    '样张里未决格子以决策点形式逐个指回差距清单',
+  ]);
+});
+
+// ── 正向：dev-overview SKILL.md 出口门禁复核步骤（FR-9）──
+
+test('dev-overview SKILL.md：出口门禁复核步骤在场（交互逐项点通 + 无运行期报错，不过修复重验不进走查）', () => {
+  assertAnchored([overviewSkill()], [
+    '交互逐项点通',
+    '无运行期报错',
+    '修复重验',
+  ]);
+});
+
+// ── 负向：dev-overview SKILL.md 澄清级旧口径退役（FR-7 + FR-10）──
+
+test('负向：dev-overview SKILL.md 澄清级旧口径五锚零命中（保真度 JBGE / ≤200 行 / 高保真视觉稿 / 旧正源指针 / 样张给出打开命令）', () => {
+  // 五个退役锚改前各 ≥1 处命中（现状文本实证），预览级口径落地后全文零命中：
+  // - 「保真度 JBGE」「≤200 行」「高保真视觉稿」——FR-7 章程改写三件；
+  // - 「沿 skills/dev-clarify/references/prototype.md」——旧正源指针，预览级分册取代；
+  // - 「样张给出打开命令」——FR-10 旧走查句，联动打开取代。
+  assertRetiredAbsent([overviewSkill()], [
+    '保真度 JBGE',
+    '≤200 行',
+    '高保真视觉稿',
+    '沿 skills/dev-clarify/references/prototype.md',
+    '样张给出打开命令',
+  ]);
+});
+
+// ── 负向：dev-clarify 档位污染守护 ──
+
+test('负向：dev-clarify SKILL.md 与澄清级分册零「预览级」字样（档位污染守护）', () => {
+  assertRetiredAbsent([clarifySkill(), clarifyPrototype()], ['预览级']);
+});
+
+// ── 正向：dev-clarify 澄清级规格零改动（工票验收标准 4，sha256 哈希钉法）──
+
+test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.md 对基线哈希逐字节钉死', () => {
+  // 基线 = 票 20261205-1a42 开工版（20261205-e0d8 合回 HEAD，git log 实证 dev-clarify 自
+  // 20261124-b584 起未动、工作树干净）；哈希取开工时 shasum -a 256 实测值。
+  // 任何字节变更（含空白、换行）即红——改澄清级必须显式更新哈希并在工票留痕（need D3
+  // 「澄清级样品规格一字不动」的机械编码；局限声明见文件头注）。
+  const baseline: readonly (readonly [string, string])[] = [
+    ['skills/dev-clarify/SKILL.md', '22ec6132a93edfe542ba1b05cc67931bd096aff0d1de1f34e5c2aebf3e48c8ac'],
+    ['skills/dev-clarify/references/prototype.md', '2fcdfaec1ef16f5fa1ef894e8956f7f44e5fe52d5940f1dbb840f783517e1611'],
+  ];
+  const drifted = baseline.flatMap(([rel, expected]) => {
+    const actual = createHash('sha256').update(read(rel), 'utf8').digest('hex');
+    return actual === expected ? [] : [`${rel} 哈希漂移：期望 ${expected}，实际 ${actual}（澄清级规格一字不动，除非工票显式拍板改澄清级并更新本锚）`];
+  });
+  assert.deepEqual(drifted, [], `澄清级规格被改动（need D3 一字不动）：${drifted.join('；')}`);
+});
