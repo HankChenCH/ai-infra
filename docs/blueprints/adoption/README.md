@@ -1,6 +1,6 @@
 # 接入入口主册（adoption）
 
-> 使用者群体：目标项目维护者——把 `@hankchen/infra` 的资产装进自己的 git 项目、接 `.sdlc/check.sh` 门禁、日常使用 32 技能。
+> 使用者群体：目标项目维护者——把 `@hankchen/infra` 的资产装进自己的 git 项目、接 `.sdlc/check.sh` 门禁、日常使用 35 技能。
 > 安装步骤以使用者文档 [docs/getting-started.md](../../getting-started.md) 为准，本册管设计面与施工装载。
 
 ## 定位与边界（入口范围）

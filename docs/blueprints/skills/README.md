@@ -1,17 +1,17 @@
 # 技能入口主册（skills）
 
-> 使用者群体：技能作者与维护者——32 个技能正源的设计与规格面。
+> 使用者群体：技能作者与维护者——35 个技能正源的设计与规格面。
 > 设计真相源：[docs/sdlc-skills-blueprint.md](../../sdlc-skills-blueprint.md)（治理规则「先改文档再改技能」）；流程规则唯一来源：[docs/METHOD.md](../../METHOD.md)；技能清单：[docs/skills.md](../../skills.md)。
 
 ## 定位与边界（入口范围）
 
-- **是什么**：`skills/` 正源 32 技能（sdlc 总控 / setup-\* / dev-\* 脊柱 / design-\* / ref-\* 参考层），安装器原样拷入目标项目；每技能 SKILL.md + references/ 自含。
+- **是什么**：`skills/` 正源 35 技能（sdlc 总控 / setup-\* / dev-\* 脊柱 / design-\* / arch-\* 架构治理 / ref-\* 参考层），安装器原样拷入目标项目；每技能 SKILL.md + references/ 自含。
 - **不是什么**：不覆盖安装器（→ adoption 入口）、插件资产（→ plugins 入口）；不承载具体项目的轮次产物（need / spec / design / ticket 照旧归 docs/ 各目录）。
 - **双态同步坑**：改 skills/ 内容后 docs/skills.md 技能清单与包内清单须同步，`verify-pack` 对账不过即拒绝发布。
 
 ## 模块面（本入口归属模块）
 
-- `skills/`：32 技能目录（已清点：`ls -d skills/*/ | wc -l` = 32）。
+- `skills/`：35 技能目录（已清点：`ls -d skills/*/ | wc -l` = 35）。
 - `docs/sdlc-skills-blueprint.md`：设计真相源——改任何技能前先改其对应规格。
 - `docs/skills.md`：技能清单，与包内清单由 verify-pack 相等校验守护。
 
