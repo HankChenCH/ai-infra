@@ -51,13 +51,19 @@ confirmed: 2026-12-06
 
 ## 假设与风险
 
-- **A1（不确定度低·代价中）**：走查清单默认条目集为业界通值（风格选型对比维度、目录架构权衡要点），spec 阶段逐项定稿——对标 design-* A3 模式。——**验证通过**（验收 20261206-bcee）：四题候选集与对比维度定稿在盘（arch-design references/walkthrough.md），本轮 dogfood 照册走查四题全程可跑、产物落盘可核。
-- **A2（不确定度低·代价低）**：审查为 agent 自查、无机械门（Q9 确认），漏查依赖 agent 纪律；影响低，不阻塞 round 1，dependency-cruiser 机械校验留 round 2 评估。——**验证通过**（验收 20261206-bcee）：arch-review 无脚本化机械门实跑，agent 自查审出真实偏离 D1 并开 fix 票 20261206-2066，纪律兜底成立；机械校验下沉维持 round 2 候选。
-- **A3（不确定度中·代价低）**：arch-review 报告与既有 spec 评审报告在 docs/reviews/ 共存，靠 slug 形态区分，spec 期定稿命名。——**验证通过**（验收 20261206-bcee）：`arch-20261206-06d2-arch-baseline-audit.md` 与四份 `spec20261206-3707-*` 评审报告同盘共存，arch- 独立前缀区分有效。
+- **A1（不确定度低·代价中）**：走查清单默认条目集为业界通值（风格选型对比维度、目录架构权衡要点），spec 阶段逐项定稿——对标 design-* A3 模式。——**验证通过**（验收 20261206-bcee）：四题候选集与对比维度定稿在盘（arch-design references/walkthrough.md），本轮 dogfood 照册走查四题全程可跑、产物落盘可核。——**验证通过（round 2，验收 20261207-a53a）**：walkthrough 六节在盘，清单可用性由成功标准③实操背书（arch-review 四题与 arch-assess 三态对照实跑通）。
+- **A2（不确定度低·代价低）**：审查为 agent 自查、无机械门（Q9 确认），漏查依赖 agent 纪律；影响低，不阻塞 round 1，dependency-cruiser 机械校验留 round 2 评估。——**验证通过**（验收 20261206-bcee）：arch-review 无脚本化机械门实跑，agent 自查审出真实偏离 D1 并开 fix 票 20261206-2066，纪律兜底成立；机械校验下沉维持 round 2 候选。——**验证通过且 round 2 预登记已兑现**（验收 20261207-a53a）：`.sdlc/dep-gate.sh` 注册 config.sh `CHECK_LINT`（判据①落支，蓝图 §11.29 留档），实跑零违规绿；agent 自查兜底由两份演练报告实操成立。
+- **A3（不确定度中·代价低）**：arch-review 报告与既有 spec 评审报告在 docs/reviews/ 共存，靠 slug 形态区分，spec 期定稿命名。——**验证通过**（验收 20261206-bcee）：`arch-20261206-06d2-arch-baseline-audit.md` 与四份 `spec20261206-3707-*` 评审报告同盘共存，arch- 独立前缀区分有效。——**验证通过（round 2，验收 20261207-a53a）**：`arch-` 前缀 + frontmatter `mode: assess|audit|plan` 三态区分（本轮新增 assess/plan 演练报告各一，与 spec 谱系报告共存无冲突）。
 
 ### round 1 收口折回（蒸馏 ①，验收 20261206-bcee passed）
 
 残余风险：基线依赖规则③后半措辞与既有单测直测内核模块形态冲突（D1，fix 票 20261206-2066 待 dev-fix 链处置，不阻塞）；基线 catalog.ts「静态派生视图」措辞与运行时动态枚举不符（瑕疵，随基线例行修订同批）；基线 docs 九类枚举未含盘上 overviews/retros/sessions（瑕疵，同批）；arch-review 无脚本化机械门靠 agent 自查兜底（A2 已验证，round 2 机械校验预登记）。
+
+### round 2 收口折回（蒸馏 ①，验收 20261207-a53a passed）
+
+残余风险（均瑕疵、不阻塞）：P1 基线「十模块」计数与实态 14 模块失配（docs/standards/architecture.md:14,22 与 ADR 762b:27、b93a:19、蓝图主册 :35 同源残留）；P2 round 2 新交付物 .sdlc/dep-gate.sh 与 config.sh CHECK_LINT 未入基线 §目录结构约定 .sdlc 括注枚举（后续审查引用条款缺锚）；P3 蓝图主册「docs 流程产物九类目录」vs 盘上 12 目录（overviews/retros/sessions 未入枚举，主册模块地图 kernel 计数同 P1 面）。另：基线规则③括注「各模块与其 1:1 unit 白盒单测」与 readiness 无专属单测的措辞精确化（评审 20261207-52e2 范围外备注）可并入同一基线修订轮。
+
+下一轮建议：基线例行修订一轮同批收口 P1/P2（十四模块计数 + dep-gate.sh 入 .sdlc 枚举 + 规则③ 1:1 括注精确化），可作 [trivial] 或并入下轮 spec 基线同批面，ADR 762b/b93a 计数行随批；蓝图回写 P3 经 dev-blueprint 轮次回写链承载（主册待回写漂移节已留标记行）；round 2 已交付四块（arch-assess / 方案评审模式 / 机械门判据① / 基线残余收口），无新功能候选在册——need fulfilled 决策归 fulfilled 门。
 
 下一轮建议：fix 票 20261206-2066 走 dev-fix 链后基线与 ADR 762b 同批修订；基线例行修订同批处理 catalog 措辞与 docs 枚举两条瑕疵；round 2 按 round 2 候选推进（arch-assess / 架构方案评审深化 / dependency-cruiser 式机械校验下沉）。
 
