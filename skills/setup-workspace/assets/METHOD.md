@@ -51,7 +51,7 @@
 
 三条总原则：机器物与人文物分家（`.sdlc/` vs `docs/`）；流程产物按价值是否越过终态分档归置——知识档（need、spec、design、adr、research、standards）进库永久留存，过程档（ticket、review、acceptance、overview）过程中盘上存在、被 `.gitignore` 排除、不进任何提交，验收通过后随蒸馏清扫删除——审计链主承载为 tracker 投影（评审/验收经 spec 名义归属挂对应聚合单评论）与源码提交 `[#NNNN]` 引用（票审计留痕 = commit 引用）；可升级不覆盖（setup 幂等重跑，按所有权表决定覆盖/保留/补缺）。`src/` 或其他源码目录——无论仓库实际布局如何——setup 永不触碰。
 
-**目录懒创建**：setup 只建 `.sdlc/` 与 `docs/`，九个产物目录由第一个产物落盘时创建，不留 `.gitkeep`；`designs/` 产物另含界面原型子目录 `designs/assets/<design-id>/`（design-\* 述标交付落点，知识档进仓库）；`reviews/` 目录另收架构审查报告，文件名 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review 落点，arch- 独立前缀与 spec 谱系前缀 `specNNNN-` 区分，过程档归置同 review）。
+**目录懒创建**：setup 只建 `.sdlc/` 与 `docs/`，九个产物目录由第一个产物落盘时创建，不留 `.gitkeep`；`designs/` 产物另含界面原型子目录 `designs/assets/<design-id>/`（design-\* 述标交付落点，知识档进仓库）；`reviews/` 目录另收架构审查报告，文件名 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review / arch-assess 落点，arch- 独立前缀与 spec 谱系前缀 `specNNNN-` 区分，过程档归置同 review）。
 
 `.git/hooks/commit-msg`、`pre-push` 是 setup 安装的一行转发脚本（指向 `.sdlc/check.sh`），本身不进版本库；换机器克隆后重跑 setup-workspace 即恢复。轻门禁挂 commit-msg 而非 pre-commit：git 在 commit-msg 时点才写入 commit message。L4 的平台侧接线同类：setup 在 ZCode 会话中把 PreToolUse hooks 块合并进 `<repo>/.zcode/config.json`（`enabled: true` 必需，hooks 块归 setup、文件其余内容归用户），不进版本库，判定逻辑全在版本化的 `.sdlc/hooks/l4-guard.sh`。
 
