@@ -25,8 +25,8 @@ fi
 TEST_TREE="${ROOT}/test"
 [ -d "${TEST_TREE}" ] || { echo "✗ dep-gate：目标树无 test/ 目录：${ROOT}" >&2; exit 2; }
 
-WORK="$(mktemp "${TMPDIR:-/tmp}/dep-gate.XXXXXX")"
-trap 'rm -f "${WORK}.imports" "${WORK}.bodies" "${WORK}.names" "${WORK}.cands"' EXIT
+WORK="$(mktemp "${TMPDIR:-/tmp}/dep-gate.XXXXXX")" || { echo "✗ dep-gate：mktemp 失败，无法创建工作文件" >&2; exit 2; }
+trap 'rc=$?; rm -f "${WORK}" "${WORK}.imports" "${WORK}.bodies" "${WORK}.names" "${WORK}.cands"; exit ${rc}' EXIT
 : > "${WORK}.imports"
 
 # ---- 第一步：抽取 test 树全部静态 import 语句（含多行），TSV：
@@ -205,13 +205,13 @@ nsym=0
 while IFS= read -r name; do
   [ -n "${name}" ] || continue
   nsym=$((nsym + 1))
-  grep -rlnw --include='*.ts' -e "${name}" "${TEST_TREE}" 2>/dev/null \
+  grep -rlnw --include='*.ts' -e "${name}" "${TEST_TREE}" \
     | while IFS= read -r cand; do printf '%s\t%s\n' "${name}" "${cand}"; done >> "${WORK}.cands"
 done < "${WORK}.names"
 while IFS=$'\t' read -r name cand; do
   while IFS=$'\t' read -r bname bline; do
     [ "${bname}" = "${name}" ] || continue
-    hit="$(grep -nF -- "${bline}" "${cand}" 2>/dev/null | head -n 1)"
+    hit="$(grep -nF -- "${bline}" "${cand}" | head -n 1)"
     if [ -n "${hit}" ]; then
       c3=$((c3 + 1)); viol=$((viol + 1))
       printf '✗ %s:%d 形态3（直拷内部实现）：kernel 私有实现 `%s` 的实现体行不经 import 行逐字出现于测试 ——规则③：直拷内部实现同样违规\n' "${cand#"${ROOT}"/}" "${hit%%:*}" "${name}"
@@ -225,10 +225,10 @@ nmods=0
 [ -n "${mods}" ] && nmods=$(printf '%s' "${mods}" | tr -cd '|' | wc -c | tr -d ' ')
 nmods=$((nmods / 2))
 if [ "${viol}" -gt 0 ]; then
-  printf '✗ 依赖方向机械门：%d 处违规（形态1×%d 形态2×%d 形态3×%d；扫描 test 树 import 语句 %d 条、kernel 模块 %d 个、私有实现符号 %d 个）——按条款修复后重跑\n' \
+  printf '✗ 依赖方向机械门：%d 处违规（形态1×%d 形态2×%d 形态3×%d；kernel 面 import 语句 %d 条、kernel 模块 %d 个、私有实现符号 %d 个）——按条款修复后重跑\n' \
     "${viol}" "${c1}" "${c2}" "${c3}" "${stmts}" "${nmods}" "${nsym}"
   exit 1
 fi
-printf '✓ 依赖方向机械门：零违规（扫描 test 树 import 语句 %d 条 / kernel 模块 %d 个 / 私有实现符号 %d 个——规则③精确化口径全量放行）\n' \
+printf '✓ 依赖方向机械门：零违规（kernel 面 import 语句 %d 条 / kernel 模块 %d 个 / 私有实现符号 %d 个——规则③精确化口径全量放行）\n' \
   "${stmts}" "${nmods}" "${nsym}"
 exit 0

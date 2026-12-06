@@ -72,12 +72,12 @@ function writeGreenFixtures(root: string): void {
   );
 }
 
-test('全仓零误报：机械门对本仓库 test 树全量放行（14 处 kernel 1:1 直测在扫描面内）', () => {
+test('全仓零误报：机械门对本仓库 test 树全量放行（14 个 kernel 直测文件在扫描面内）', () => {
   const result = runGate(packageRoot);
   assert.equal(
     result.status,
     0,
-    `全仓应零违规（规则③精确化口径下 14 处直测全放行），实际退出 ${result.status}：\n${result.stdout}`,
+    `全仓应零违规（规则③精确化口径下 14 个 kernel 直测文件全放行），实际退出 ${result.status}：\n${result.stdout}`,
   );
   assert.match(result.stdout, /零违规/, '绿面输出带零违规摘要');
   assert.match(result.stdout, /kernel 模块 14 个/, '14 个 kernel 模块全部入扫描面');
@@ -97,8 +97,8 @@ test('三形态拒绝：fixture 红——门红逐条含文件与违反条款，
     );
     assert.match(
       red.stdout,
-      /形态2（消费非导出符号）.*writeAtomicLockfile.*规则③：仅消费模块 export 声明符号/,
-      '形态2 红输出 = 文件 + 私有符号 + 非导出条款',
+      /bad-direct\.test\.ts:2 形态2（消费非导出符号）.*writeAtomicLockfile.*规则③：仅消费模块 export 声明符号/,
+      '形态2 红输出 = 文件:行 + 私有符号 + 非导出条款',
     );
     assert.match(
       red.stdout,
