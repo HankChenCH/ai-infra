@@ -1,7 +1,8 @@
 ---
 id: 20261205-4410
-status: confirmed
+status: fulfilled
 created: 2026-12-05
+fulfilled: 2026-12-05
 confirmed: 2026-12-05
 ---
 # worktree 使用统一流程管理（位置 / 命名 / 清理全生命周期）
