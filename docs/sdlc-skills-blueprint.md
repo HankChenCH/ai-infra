@@ -370,7 +370,7 @@ created: <date>
 ## 7. 三层技能架构与参考层（ref-*）
 
 ```
-L3 流程技能（28 个：dev-* 17、design-* 4、setup-* 3、arch-* 3、sdlc 1）：驱动生命周期、持门禁；串联范围以 §8 决策点全表为准；用户与模型均可调用
+L3 流程技能（29 个：dev-* 17、design-* 4、setup-* 3、arch-* 4、sdlc 1）：驱动生命周期、持门禁；串联范围以 §8 决策点全表为准；用户与模型均可调用
 L2 参考技能 ref-*（7 个）：定义"什么是好"；由流程技能在指定时机用 Skill 工具加载
 L1 基础设施：check.sh + trackers/ + config.sh + METHOD.md + AGENTS.md 块
 ```
@@ -462,7 +462,7 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 
 ## 10. 技能总清单与建设计划
 
-### 10.1 清单（35 个 = 28 流程 + 7 参考）
+### 10.1 清单（36 个 = 29 流程 + 7 参考）
 
 | 技能 | 层 | 一句话职责 |
 |---|---|---|
@@ -494,6 +494,7 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 | arch-design | 流程 | 固定走查清单四题（风格选型 / 目录架构 / 模块边界 / 依赖方向）引导产出架构决策：决策逐条落 ADR，基线草案交 arch-baseline；有基线先读再走查、偏离逐条声明理由（规格即 §11.27） |
 | arch-baseline | 流程 | 架构基线分册（docs/standards/architecture.md 单册 + CODING_STANDARDS.md 索引登记）建立 / 读入 / 跟随，同名分册不覆盖（规格即 §11.28） |
 | arch-review | 流程 | 实施期对照架构基线审查：报告落 docs/reviews/（arch- 前缀形态），结论逐条落模块与证据，偏离项开 dev-fix 票；手动随时触发（规格即 §11.29） |
+| arch-assess | 流程 | 既有代码库架构现状分析：扫描模块清单与依赖方向实录（证据给 文件:行），有基线逐模块对照出偏离预检清单，报告落 docs/reviews/（arch- 前缀形态，assess 模式）；手动随时触发（建设中，规格即 §11.30） |
 | ref-writing | 参考 | 编写人类可理解文档的标准 |
 | ref-implementation | 参考 | 好实现的标准 |
 | ref-testing | 参考 | 好测试的标准（含六类测试参考与场景路由） |
@@ -528,6 +529,8 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 - **批外（1 个，dev-blueprint，need 20261124-a727 / spec 20261124-6c73）治理先行·建设中（2026-11-24，票 20261124-6543）**：蓝图维护技能——docs/blueprints/ 蓝图集五过程（立骨架 / 存量汇合 / 轮次回写 / 拆册与对账 / 施工装载面计算），项目设计真相源：理解入口 + 施工依据，按需服务不进 sdlc next-mode 路由表（dev-research / dev-release / dev-docs 同款定位）。治理先行落盘随本票（spec 实现决策 1「先改文档再改技能」）：新增 §11.25 规格条目（入口亮牌两态 + 用户手动、五过程契约、产物约定、禁止事项）+ §10.1 清单 31 → 32（25 流程 + 7 参考）+ §7 三层块 L3 家族计数 dev-\* 16 → 17 同批 + §5.2 目录总览与所有权表补 docs/blueprints/（轻产物待遇同 retros / migrations）；§11.25 条目句式与 spec 验收场景关键句同字面（锚词纪律，静态守护测试随后续实现票落地）。技能本体（SKILL.md + references/）、四处既有技能薄联动（dev-design 亮牌立骨架 / setup-reconstruct 出口亮牌汇合 / dev-accept 蒸馏第五路回写 / dev-implement 开工装载）、docs/skills.md 清单加行与套件资产编目加行随实现票 20261124-f9e5 及后续票落盘（verify-pack 对账三查随实物同步）；GLOSSARY 零改动（「项目蓝图」词条已在 need 20261124-a727 定稿时登记）。深化修订（v1.49）随票 20261124-58b8（2026-11-24）：§11.25 条目升级——入口层立册（docs/blueprints/<entry-slug>/ 每入口一个子目录、entry_slug 用 ASCII 小写短横线）+ 项目主册节清单五节 → 七段（定位与边界 / 入口索引 / 架构分层与模块地图含入口归属列 / 关键决策关联 / 共享术语节 / 修订记录段 / 待回写漂移标记行区）+ 按入口装载三支 + 漂移检测三处登记 + 标记行区行格式与回写消解留痕 + 单入口退化保留；§5.2 所有权表 dev-blueprint 行措辞随更新；治理先行——本票只动本文档，技能文本深化与三处检测接线随票 20261124-2df8 及后续票落盘。
 
 - **批外（3 个，arch-\* 架构技能族，need 20261206-cba5 / spec 20261206-3707）✅ 2026-12-06（治理先行随票 20261206-3a6f；三技能实现随票 20261206-2a89 / 20261206-991a / 20261206-05bf）**：架构治理套件——「走查定架构 → 基线 → 审查防跑偏」链：arch-design 固定走查清单四题（风格选型 / 目录架构 / 模块边界 / 依赖方向）引导产出架构决策（决策逐条落 ADR、基线草案交 arch-baseline 定稿、有基线先读再走查）、arch-baseline 架构基线分册（docs/standards/architecture.md 单册 + CODING_STANDARDS.md 索引登记）建立 / 读入 / 跟随、arch-review 实施期对照基线审查（报告落 docs/reviews/，arch- 前缀形态，结论逐条落模块与证据，偏离项开 dev-fix 票；手动随时触发）。三技能同构骨架沿管线技能结构（前置工作区校验 / 入口门禁 / 装载上下文 / 纪律 / 出口门禁 / 中断交接 / 禁止事项），description 写宽，中断 = 停前 draft 状态落盘、重入从盘上续接；均手动触发不进 sdlc next-mode 路由表。治理先行落盘随本票（spec 实现决策「规则文本同步」）：新增 §11.27–§11.29 规格条目（各含触发 / 输入 / 出口 / 禁止事项与 FR-9 划界句——功能级技术方案 → 指路 dev-design，arch-\* 管项目级架构）+ §10.1 清单 32 → 35（28 流程 + 7 参考）加三行 + §7 三层块 L3 家族计数 25 → 28 同批 + §5.2 目录总览 reviews 行补 arch- 前缀形态 + METHOD / GLOSSARY 双份与 docs/skills.md / README 规则文本同步（详见 v1.51 修订记录）。脊柱一点接入（FR-6）：dev-accept 使用方走查轴判断依据清单补「架构基线分册（docs/standards/architecture.md，在盘时装载对照，发现偏离写标记行并留痕报告）」——行形态对标既有蓝图对照条款，无基线时按工单验收标准核销并注明「无基线对照」，偏离项开 dev-fix 票；随 dev-accept 实现票同步（对标 design-\* FR-8 接入方式）。check.sh 与 hooks 资产零改动（need Q9）。三技能本体（SKILL.md）已随实现票 20261206-2a89 / 20261206-991a / 20261206-05bf 以本版 §11.27–§11.29 为唯一依据落盘；round 2 预登记（D2 乙）：arch-assess（既有库现状分析）、架构方案评审深化、dependency-cruiser 式机械校验下沉。
+
+- **批外（1 个，arch-assess，need 20261206-cba5 / spec 20261206-091d round 2）治理先行·建设中（2026-12-06，票 20261206-da7d）**：arch-\* round 2 四块交付的治理先行票（spec 实现决策「治理先行」）——§11.30 新立 arch-assess 条目（既有库现状分析：扫描纪律、三态对照、A3 报告落 docs/reviews/ assess 模式）+ §11.29 arch-review 两态深化（审计缺省态逐字不变 + 方案评审态四题走查清单与报告 `mode: audit|plan`）+ 依赖方向机械门三支判据落册（自研 grep 门注册 config.sh CHECK_\* / 探针实证 dependency-cruiser / 降级 arch-review references 自查指引）；§7 家族计数 arch-\* 3 → 4（28 → 29 个）、§10.1 清单 35 → 36（29 流程 + 7 参考）加 arch-assess 行（行注建设中、暂指蓝图条目锚，实现票落地后改指 SKILL.md——round 1 先例）+ 本台账行；docs/skills.md 第四行与 README / 蓝图册各册 / maintainer-guide 计数 35 → 36 同批（AGENTS.md 除外——v1.51 ③ 留置决策同口径）；GLOSSARY / METHOD 双份 reviews 落点枚举补 arch-assess；mock-tier 标题计数锚 35 → 36 与版本行锚 1.52 红绿翻转（红证留票 Progress），SKILL.md 链接数锚保持 35（新行指蓝图锚不计，翻转义务随实现票）。技能本体零落盘——arch-assess SKILL.md 随票 20261206-86b3、arch-review 方案模式随票 20261206-fc74、机械门随票 20261206-badb、基线残余收口随票 20261206-68c4，均以本版对应条目为唯一依据。
 
 批 2/3 技能要点：dev-clarify（想法→need；方法论亮牌五法路由 + references/ 细则；校准阶梯：查证→确认→决策卡→可点 HTML 原型→转假设，配查证过滤闸；开放问题三路归置清零；RUP 双接入——sdlc 里程碑判读层 + 用例骨架）；dev-design（spec→模块划分/数据流/seam/ADR；ADR 三条件：难逆转、无上下文会困惑、真实权衡）；dev-fix（先分诊定级，修复前必须先有失败测试）；dev-research（后台代理、只信一手来源、每条结论带引用）；dev-release（语义化版本 + CHANGELOG + 发布检查单）；dev-docs（面向人的文档，与实际行为一致性优先）；dev-retro（复盘 = 豁免审计 + 改动清单沉淀；结论三态合规/滥用/存疑、只认 diff 证据；报告落 docs/retros/ 轻产物，不进 check.sh 门禁）。
 
