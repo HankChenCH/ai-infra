@@ -7,7 +7,9 @@ RUN_PREFIX=""
 PKG_MGR=
 CODE_DIRS=
 
-CHECK_LINT=""
+# 依赖方向机械门（基线规则③精确化口径 grep 可判定表达式；票 20261206-badb 判据①落支——
+# 三形态拒绝 + 全仓零误报由 test/unit/dep-gate.test.ts 常驻钉住，拒绝形态单测同文件）
+CHECK_LINT=".sdlc/dep-gate.sh"
 # tsc --noEmit（pnpm run typecheck；tsconfig include 覆盖 src/bin/scripts/test/agents）
 CHECK_TYPE="pnpm run typecheck"
 # pytest（setup-workspace 套件）+ node 单测（unit 面；e2e 需 node≥24.9 与 registry，留 CI/regression-gate）。
