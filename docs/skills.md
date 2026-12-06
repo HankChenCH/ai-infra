@@ -18,7 +18,7 @@
 | [dev-clarify](../skills/dev-clarify/SKILL.md) | 想法 → need：方法论亮牌路由 + 校准阶梯，开放问题三路归置清零 |
 | [dev-spec](../skills/dev-spec/SKILL.md) | need/对话 → spec：固定模板，验收场景带 FR 追溯（孤儿报错），round 1 圈风险最大的最小范围 |
 | [dev-plan](../skills/dev-plan/SKILL.md) | spec → 工票：tracer-bullet 垂直切片，`blocked-by` 阻塞边 |
-| [dev-overview](../skills/dev-overview/SKILL.md) | 开工前总览：need/spec/design 与名下工票合成五节总览、走查归置缝隙；名下票 ≥2 的 spec 须 reviewed 总览才准开工（单票豁免） |
+| [dev-overview](../skills/dev-overview/SKILL.md) | 开工前总览：need/spec/design 与名下工票合成五节总览、走查归置缝隙；样张 UI 分支按保真档位预览级出样（三支：assets 引用 / 联动 design-ui 生成 / 自产兜底）并联动打开；名下票 ≥2 的 spec 须 reviewed 总览才准开工（单票豁免） |
 | [dev-implement](../skills/dev-implement/SKILL.md) | 按票实现：入口校验状态与依赖，出口跑全量检查 |
 | [dev-review](../skills/dev-review/SKILL.md) | 双轴评审：标准轴（写得对不对）+ Spec 轴（做的是不是要的），两轴阻断清零才放行 |
 | [dev-ship](../skills/dev-ship/SKILL.md) | 交付：PR 三节模板（Summary / Evidence / Merge Danger）、合并、工票 done |
@@ -51,8 +51,8 @@
 |---|---|
 | [design-brief](../skills/design-brief/SKILL.md) | 使用者角色 → 书面设计约束（信息优先级 / 密度 / 关键操作路径），链起点 |
 | [design-baseline](../skills/design-baseline/SKILL.md) | 建立 / 读取项目设计语言基线（docs/standards/ 按平台分册 + 标准索引登记） |
-| [design-ui](../skills/design-ui/SKILL.md) | 约束与基线下的多平台布局视觉决策：四态完备、Web 必含移动端适配决策、硬指标自查 |
-| [design-deliver](../skills/design-deliver/SKILL.md) | 述标交付：design 产物「界面设计」节四小节 + 可点 HTML 原型落 designs/assets/，approved 门即述标评审门 |
+| [design-ui](../skills/design-ui/SKILL.md) | 约束与基线下的多平台布局视觉决策：原型纪律预览级（结构级变体 + 切换器、文件数 ≤5）、四态完备、Web 必含移动端适配决策、硬指标自查 |
+| [design-deliver](../skills/design-deliver/SKILL.md) | 述标交付：design 产物「界面设计」节四小节 + 预览级原型落 designs/assets/，approved 门即述标评审门；被 dev-overview 联动时只做样张复述（设计理念与使用方法，不建改 design 产物） |
 
 **参考层（内部参考，被流程技能装载，不独立调用）**
 
