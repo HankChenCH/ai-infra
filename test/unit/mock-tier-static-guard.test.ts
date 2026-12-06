@@ -353,7 +353,7 @@ test('docs/skills.md：SKILL.md 链接唯一技能数 = 已实现 35（arch-* �
 
 // ── 正向：README 项目状态行（工票验收标准 5 前半——README 面落点）──
 
-test('README：样张两档制治理先行句在场且技能总数 35（32 已实现 + arch-* 建设中 3）', () => {
+test('README：样张两档制治理先行句在场且技能总数 35（全部已实现）', () => {
   assertAnchored([readme], [
     '样张',
     'spec 20261205-8685',
