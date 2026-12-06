@@ -53,4 +53,4 @@ npx @hankchen/infra plugin ls                     # 列已装插件（按 profil
 
 ## 项目状态
 
-32 个技能（31 已实现、dev-blueprint 蓝图维护技能建设中随 spec 20261124-6c73 在途；含 design-\* 界面设计套件 4 个，spec 0015 交付；dev-quick-implement 快通道随 spec 20261111-1dcd 交付）。
+32 个技能（31 已实现、dev-blueprint 蓝图维护技能建设中随 spec 20261124-6c73 在途；含 design-\* 界面设计套件 4 个，spec 0015 交付；dev-quick-implement 快通道随 spec 20261111-1dcd 交付）。样张保真两档制（dev-overview 样张与 design-\* 原型升预览级、走查联动出样复述）治理先行随 spec 20261205-8685 在途——规则文本已同步（蓝图 v1.50），技能文本随后续实现票落盘。

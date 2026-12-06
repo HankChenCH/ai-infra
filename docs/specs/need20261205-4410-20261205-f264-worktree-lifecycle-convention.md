@@ -1,10 +1,11 @@
 ---
 id: 20261205-f264
-status: approved
+status: done
 need: 20261205-4410
 round: 1
 created: 2026-12-05
 approved: 2026-12-05
+done: 2026-12-05
 ---
 # worktree 全生命周期约定落地（条文分册 + check.sh worktree 子命令）
 
