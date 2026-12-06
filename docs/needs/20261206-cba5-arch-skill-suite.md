@@ -1,6 +1,6 @@
 ---
 id: 20261206-cba5
-status: confirmed
+status: fulfilled
 created: 2026-12-06
 fulfilled: 2026-12-07
 confirmed: 2026-12-06
