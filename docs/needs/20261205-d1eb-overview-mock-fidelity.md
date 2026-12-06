@@ -1,8 +1,9 @@
 ---
 id: 20261205-d1eb
-status: confirmed
+status: fulfilled
 created: 2026-12-05
 confirmed: 2026-12-05
+fulfilled: 2026-12-06
 ---
 # dev-overview 样张升级预览级规格并联动 design-* 出样
 
