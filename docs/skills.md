@@ -1,6 +1,6 @@
-# 技能清单（32 个）
+# 技能清单（35 个）
 
-本清单与仓库 [skills/](../skills/) 目录人工同步（改技能时自查，当前无机器门禁守护清单本身）；32 个技能随 npm 包 `@hankchen/infra` 原样分发。
+本清单与仓库 [skills/](../skills/) 目录人工同步（改技能时自查，当前无机器门禁守护清单本身）；35 个已实现技能随 npm 包 `@hankchen/infra` 原样分发。
 
 **总控与初始化**
 
@@ -53,6 +53,16 @@
 | [design-baseline](../skills/design-baseline/SKILL.md) | 建立 / 读取项目设计语言基线（docs/standards/ 按平台分册 + 标准索引登记） |
 | [design-ui](../skills/design-ui/SKILL.md) | 约束与基线下的多平台布局视觉决策：原型纪律预览级（结构级变体 + 切换器、文件数 ≤5）、四态完备、Web 必含移动端适配决策、硬指标自查 |
 | [design-deliver](../skills/design-deliver/SKILL.md) | 述标交付：design 产物「界面设计」节四小节 + 预览级原型落 designs/assets/，approved 门即述标评审门；被 dev-overview 联动时只做样张复述（设计理念与使用方法，不建改 design 产物） |
+
+**架构治理（arch-\* 套件）**
+
+「走查定架构 → 基线 → 审查防跑偏」链——arch-\* 管项目级架构（跨工单、跟着基线走），功能级技术方案 → dev-design；随 spec 20261206-3707 交付（规格见蓝图 §11.27–§11.29）：
+
+| 技能 | 职责 |
+|---|---|
+| [arch-design](../skills/arch-design/SKILL.md) | 固定走查清单四题（风格选型 / 目录架构 / 模块边界 / 依赖方向）引导产出架构决策：决策逐条落 ADR，基线草案交 arch-baseline；有基线先读再走查、偏离逐条声明理由（规格见蓝图 §11.27） |
+| [arch-baseline](../skills/arch-baseline/SKILL.md) | 架构基线分册（docs/standards/architecture.md 单册 + CODING_STANDARDS.md 索引登记）建立 / 读入 / 跟随，同名分册不覆盖（规格见蓝图 §11.28） |
+| [arch-review](../skills/arch-review/SKILL.md) | 实施期对照架构基线审查：报告落 docs/reviews/（arch- 前缀形态），结论逐条落模块与证据，偏离项开 dev-fix 票；手动随时触发（规格见蓝图 §11.29） |
 
 **参考层（内部参考，被流程技能装载，不独立调用）**
 

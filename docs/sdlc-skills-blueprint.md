@@ -7,7 +7,7 @@
 
 # SDLC 技能集设计蓝图
 
-> 版本 1.50 · 2026-12-06（初版 1.0 · 2026-10-25）· 本文档是这套技能集的唯一设计真相源。
+> 版本 1.51 · 2026-12-06（初版 1.0 · 2026-10-25）· 本文档是这套技能集的唯一设计真相源。
 >
 > **v1.1 修订记录（setup-workspace 实现前定稿）**：§5.2 新增 docs/standards/，升级 GLOSSARY.md 与 CODING_STANDARDS.md 语义；§5.3 哨兵块文本更新（去 src/ 假定，增 GLOSSARY 与标准索引引用）；§5.4 ticket 允许 in-progress 重入、all 增加零检查命令行为与 RUN_PREFIX 包裹、publish 适配器缺失行为；§5.5 config.sh 新增 BASE_REF / RUN_ENV / RUN_PREFIX / PKG_MGR / CODE_DIRS；§6.1 增列表字段单行注记；§11.1 setup-workspace 规格全面细化（智能体识别、单仓/monorepo、环境探测、标准导入、按需加载）；§13.1 附件分 assets/ 与 references/ 两类；§14 starters 定稿落点与新增待定项。实现期间补记：轻门禁由 pre-commit 修正为 **commit-msg** hook（git 时点事实：pre-commit 阶段消息未写入，机械校验无从执行）。
 >
@@ -72,6 +72,9 @@
 >
 > **v1.49 修订记录（dev-blueprint §11.25 深化修订——入口层立册、主册七段、按入口装载三支、漂移信号持久载体与检测三处，2026-11-24，need 20261124-e5b8 / spec 20261124-7e10 / 票 20261124-58b8）**：治理先行票（spec 实现决策 1「先改文档再改技能」）——本版只动本文档（版本行 / §5.2 / §10.2 / §11.25），技能文本深化随票 20261124-2df8 及后续票落盘；v1.47 条目历史记录不回改，其两处陈旧标记随本轮修订从 §11.25 规则正文消解（多入口目录结构、广谱漂移检测、漂移信号持久标记载体均进本轮规格）。① 入口层立册：判定拍板为多入口 → docs/blueprints/<entry-slug>/ 每入口一个子目录，入口主册 + 入口级分册（模块册 / 术语分册）落子目录，项目主册与项目级分册（跨入口共享模块册 / 全局册）留顶层；entry_slug 用 ASCII 小写短横线（对齐 claim slug 惯例）；book_type 扩入口主册；入口判定纪律不变——亮牌列候选 + 用户拍板 + 禁止代挑。② 项目主册节清单五节 → 七段：定位与边界 / 入口索引（入口 slug → 使用者群体一句 → 子目录指针）/ 架构分层与模块地图（模块清单每行带入口归属 + 共享模块清单行——装载命中判定载体升级，共享模块行标「共享」）/ 关键决策关联（跨入口共享决策）/ 共享术语节（跨入口共享概念）/ 修订记录段 / 待回写漂移标记行区；入口主册六类内容自治（含入口专属术语节），跨入口共享内容归项目主册或项目级分册、不重复；单入口退化保留——不建入口层，主册仍含标记行区，入口索引节标「单入口退化」。③ 按入口装载三支（五过程之 ⑤ 升级）：命中恰一入口装项目主册 + 该入口主册 + 命中模块册；命中多入口（跨入口改动）装项目主册 + 各命中入口主册 + 命中模块册；未命中只装项目主册 + 亮牌建议补登记不拦截开工；dev-review / dev-accept 按需装载同口径（多入口时按需 = 命中入口主册）。④ 检测三处：dev-implement 装载对照发现即写行（装载的蓝图册与最新轮次产物冲突——模块地图与实际改动面失配、决策被新 ADR 取代等 → 写标记行 + 亮牌告知）；dev-accept 使用方走查轴材料扩蓝图对照（验收代理装载对照发现即写标记行并留痕报告）；dev-blueprint 回写自查——每次回写收尾核对标记行区，未消解行集中亮牌逐行处置（need E3）。⑤ 漂移信号持久载体：主册「待回写漂移」标记行区 = 仪表盘语义——检测者（装载 / 走查会话）发现即写行不经本技能转手；标记行是元数据不是蓝图内容，册内容写者纪律不变（叙述与决策关联仍只由 dev-blueprint 与蒸馏第五路动笔）；行格式 = `- [待回写] <发现点> → <冲突对象引用>（<日期>）`，回写消解后改 `- [已消解 <日期>] <原行内容>` 留痕 + 主册修订记录段追加一行；权威序不变（蓝图与最新轮次产物冲突以轮次产物为准）。⑥ 随批登记：§5.2 所有权表 dev-blueprint 行措辞随更新（写入者补标记行区元数据写入语义、落盘形态补多入口子目录）；§10.2 台账行内追加本轮深化记录；§10.1 清单计数不变（32 维持，无新技能）。⑦ 零改动与续接声明：GLOSSARY 双份（「漂移信号」词条新增、「使用方走查轴」词条扩围）、dev-blueprint / dev-implement / dev-accept / dev-clarify 技能文本、setup-workspace assets AGENTS 模板指针行现状化、docs/skills.md dev-blueprint 行描述升级、静态守护测试扩围按 spec 实现决策 1 顺序随票 20261124-2df8 及后续票落盘；check.sh、METHOD、sdlc next-mode 路由表零改动（spec 20261124-7e10 实现决策 11）。静态锚定口径：本条目与 §11.25 正文句式同 spec 20261124-7e10 验收场景关键句字面（正向锚打规格行、负向反转句全文零命中，docs/standards/static-anchor-guard.md）。
 > **v1.50 修订记录（样张保真两档制治理先行——dev-overview 样张与 design-\* 原型升预览级并联动出样复述，2026-12-06，need 20261205-d1eb / spec 20261205-8685 / 票 20261205-e0d8）**：治理先行票（spec 实现决策「规则文本同步（R1 + 同步面）」，先改文档再改技能）——本版只动规则文档层（本文档、项目主册共享术语节、GLOSSARY 双份、README、docs/skills.md），技能文本（dev-overview / design-ui / design-deliver 三技能 SKILL.md 与预览级规格分册）随后续实现票落盘。① §8 决策点表 dev-overview 出口 cell 改联动出样契约：样张 UI 分支按三支出样次序出样（assets 引用 / 就地联动 design-ui 生成 / 自产预览级兜底）并在样张落盘后联动打开，就地联动 design-deliver 复述——「design-\* 出口只指路不自动串联」约定就 overview 样张链路有意变更，变更范围仅限样张 UI 分支的三支联动与 design-deliver 复述形态，design-\* 各技能常规出口与手动形态仍只指路不自动串联（本版）。② 新立 §11.26 dev-overview 条目（样张预览级规格、三支出样次序、联动打开、章程改写）——spec 20261205-8685 原文写「§11.5 dev-overview 条目」节号引用错位勘误：蓝图 §11.5 是 dev-plan 条目，dev-overview 从无 §11.x 规格条目（规格性内容散见 §6.1 / §8 / §10.1 / §10.2），本版尾追加 §11.26 收拢成条目（先例：v1.47 尾追加 §11.25 不重排既有节号）；§10.2 dev-overview 批外条目补「规格即 §11.26（v1.50 起）」交叉引用（本版）。③ §11.22 design-ui 条目：原型纪律升预览级（保真档位「预览级」口径；原型规格以独立 references 分册承载、单一正源，本技能与 dev-overview 引用之；行数上限删除改文件数 ≤5；零外部依赖与四态纪律不变）+ 联动形态入口（被 dev-overview 联动调用时约束输入取 spec 实现决策 + need FR + 用户走查原话——即「用户等价说明」口径，产出预览级样张与决策要点清单后控制权交还 overview，联动模式不触发常规出口的 design-deliver 定稿指路；手动形态行为不变）+ 出口样张复核步（与 dev-overview 同口径）（本版）。④ §11.23 design-deliver 条目：新增复述形态——被 dev-overview 联动调用时只做复述（样张的设计理念与使用方法：打开命令、点哪、看什么、决策点怎么读），不建改 design 产物、不定稿述标（手动形态职责不变）；原型正源指针随预览级分册改写（本版）。⑤ §6.5 design 行 assets 原型口径改文件数上限（预览级：文件数 ≤5、零外部依赖），旧单文件口径退役；§10.1 清单 design-ui / design-deliver 两行「四态原型」措辞随预览级升级（本版）。⑥ 项目主册共享术语节「样张」词条对齐保真档位（UI 分支预览级口径、澄清级专属 dev-clarify 边界）、「保真档位」词条文件数 ≤5 由暂拟转定稿口径；GLOSSARY 双份 overview 词条样张节补保真两档制指路括注（assets 整文件复制同步）；METHOD grep 实证无样张口径行零改动；README 项目状态行与 docs/skills.md 三技能描述同步（技能总数不变仍 32）（本版）。零改动声明：check.sh、hooks、sdlc next-mode 路由表、§6.1 状态机、METHOD 门禁语义、dev-clarify 澄清级口径（§11.13 与其 prototype 细则）均不动（spec 非目标）。静态锚定口径：正向锚打规格行与节级读取面（剔除头部修订块，test/unit/mock-tier-static-guard.test.ts），负向退役子串打全文——本记录不复述退役子串字面。
+> **v1.51 修订记录（arch-\* 架构技能族治理先行——蓝图三技能条目与规则文本同步，2026-12-06，need 20261206-cba5 / spec 20261206-3707 / 票 20261206-3a6f）**：治理先行票（治理规则「先改文档再改技能」）——round 1 新增三技能构成「走查定架构 → 基线 → 审查防跑偏」链：arch-design（固定走查清单四题：风格选型 / 目录架构 / 模块边界 / 依赖方向，各含候选集与对比维度；每题结论经用户确认才落，沉默不算确认；决策逐条落 docs/adr/，基线草案交 arch-baseline 定稿；有基线先读再走查、偏离逐条声明理由）、arch-baseline（docs/standards/architecture.md 单册建立 / 读入 / 跟随 + CODING_STANDARDS.md 索引登记，最低内容集六项，同名分册不覆盖，对标 design-baseline 机制）、arch-review（实施期对照基线审查，报告落 docs/reviews/，slug = `arch-<YYYYMMDD-4hex>-<slug>.md`——arch- 独立前缀与 spec 谱系前缀 `specNNNN-` 区分，结论逐条落模块与证据，偏离项开 dev-fix 票；手动随时触发）。① 新增 §11.27–§11.29 三条目（尾追加不重排既有节号，v1.47 / v1.50 先例），各含触发 / 输入 / 出口 / 禁止事项与 FR-9 划界句——功能级技术方案 → 指路 dev-design，arch-\* 管项目级架构（跨工单、跟着基线走）；三技能同构骨架沿管线技能结构，description 写宽（何时使用 + 何时会拒绝），中断纪律同构 = 停前 draft 状态落盘、重入从盘上续接；适用性亮牌：单功能技术方案 → dev-design、既有库现状分析 → round 2 arch-assess（本轮直接拒绝）、任务与架构无关 → 指路拒绝。② §7 三层块 L3 行家族计数 25 → 28（dev-\* 17、design-\* 4、setup-\* 3、arch-\* 3、sdlc 1，v1.36 / v1.47 枚举同批先例）；§10.1 清单 32 → 35（28 流程 + 7 参考）加三行（行注建设中、行暂指蓝图条目，实现票落地后改指 SKILL.md——票 0032 / dev-quick-implement 先例）；§10.2 台账加批外行（治理先行·建设中态）；脊柱一点接入（FR-6：dev-accept 使用方走查轴判断依据清单补架构基线对照条款）随 dev-accept 实现票同步，不进本轮条目出口。③ 规则文本同步：METHOD（根 + assets 双份，整文件复制同步）产物目录说明 reviews 行补 arch- 前缀形态；GLOSSARY（根 + assets 双份，整文件复制同步）review 词条补 docs/reviews/ 架构审查报告形态——流程章技能族枚举经 grep 实测无独立枚举点（族枚举单点在本蓝图 §7 / §10.1，已同批改），随补落 review 词条；docs/skills.md 加架构治理节三行（「arch-\* 管项目级架构、功能级技术方案 → dev-design」划界句随节引同批）；README 项目状态行技能总数 32 → 35（32 已实现、arch-\* 三技能建设中）——dev-blueprint 已随票 20261124-2df8 落盘，状态行既有「31 已实现、dev-blueprint 建设中」陈旧表述随本版一并现状化。AGENTS.md（根与 assets 模板）按 spec 备注零改动（32 计数与族枚举留 [trivial] 或后续票）。④ 清单对账静态锚随枚举变更同批更新：mock-tier-static-guard（docs/skills.md 标题计数 35、README「35 个技能」、蓝图版本行 1.51）、run-mechanics-gate-discipline 与 codeup-projection-sync（蓝图版本行 1.51）——spec 验收「静态锚守护测试不受影响」预期与实物冲突（枚举变更必命中既有锚），按 dual-copy-assets #5 / #6 枚举同批纪律处置（先观察红再收口，红证留票 Progress）。⑤ 零改动声明：check.sh 与 hooks 资产零改动（FR-8：审查为 agent 自查口径，无脚本化机械门）；skills/ 与 src/ 零改动（后续三实现票以本版 §11.27–§11.29 为唯一依据）；sdlc next-mode 路由表零改动（三技能均手动触发）；docs/blueprints/ 项目主册与四入口册零改动（「架构基线」「架构审查」词条已在 need 20261206-cba5 定稿时登记共享术语节；主册与 skills 入口册「32 技能」描述 skills/ 现状实物，随实现票落盘同批升 35）；§6 状态机与产物规范零改动（三技能产物 = ADR / standards 分册 / reviews 报告，均既有产物形态与既有归置——reviews 报告过程档待遇同 review）。round 2 预登记（D2 乙）：arch-assess（既有库现状分析）、架构方案评审深化、dependency-cruiser 式机械校验下沉。
+> **v1.51 补记（arch-design 评审回环机械修复——引用矩阵补行与亮牌门径修正登记，2026-12-06，票 20261206-2a89，无人值守）**：arch-design 实现票评审回环两条机械阻断的同批登记（头部版本行不升——引用矩阵补行为规格补登记非语义变更，版本行锚 1.51 不动）。① §7.2 引用矩阵补 `| arch-design | ref-writing | 落盘 ADR 与基线草案时 |`（行形态对齐既有行；skill-reference-mounting 双落点纪律——SKILL.md §4.1 正文装载句与 description 挂载语两落点齐备，先例 v1.9 dev-design / v1.13 dev-release ref-writing 行）。② §11.27 适用性亮牌句修正（技能 SKILL.md §1.3 同步）：三支亮牌（单功能技术方案 → dev-design、既有库现状分析 → arch-assess round 2 本轮拒绝、任务与架构无关 → 指路拒绝）全是职责外任务、无「坚持→做」的合法通道，原句「用户坚持才做」与首段「一律拒绝」自相矛盾——改「用户坚持也不做（照 design-baseline §1.3 先例），亮牌记录留进出口报告」。评审报告四条建议项（FR-7/A1 括注清理、ADR 三条件表述统一、草稿/草案措辞、通值→通用）不入本批，在案归后续择机吸收。
+> **v1.51 补记（arch-baseline 装载关系矩阵登记——票 20261206-991a 评审回环机械修复，2026-12-06）**：991a 实现按本版 §11.28「机制对标 design-baseline」口径在 arch-baseline SKILL.md 双落点纳入 ref-writing 装载（frontmatter description 发现面 + 出口门禁执行面），评审标准轴阻断指出装载关系未落 §7.2 矩阵——skill-reference-mounting #2「装载关系落 §7.2 矩阵行，作为全库装载关系的成文单点；同批登记」。本批两处（先改文档再改技能的回补登记，技能文本零改动）：① §7.2 引用矩阵补行 arch-baseline × ref-writing，时机 = 分册落盘前（行形态对齐既有行，置于 design 家族块后）；② §11.28 arch-baseline 条目门禁节补句「落盘前装载 ref-writing（对标 design-baseline 出口门禁同款）」，条文与技能文本对齐。版本行不升版：本批为补记形态挂 v1.51 节（v1.1「实现期间补记」先例），非新修订——头部版本行 1.51 钉点（mock-tier-static-guard / run-mechanics-gate-discipline / codeup-projection-sync 三测试）随补记不动，测试零改动；ref-writing 为既有参考技能，无家族枚举值新增，dual-copy-assets #5 枚举同步不适用；边界只动本文档一个文件（评审回环指令）。（合回注：本补记与上一条 arch-design 补记在合回时于本节相邻追加冲突，无人值守按序并留两条，处置留痕运行摘要与票 Progress。）
 > **用法**：在新会话中实现某个技能时，将本文档（至少 §2–§8 通用规范、目标技能的规格节、§12 文风基准）作为输入提供给 AI。实现过程中发现设计缺陷：**先改本文档，再改技能**，保证文档与实物不漂移。
 
 ## 1. 背景与目标
@@ -159,7 +162,7 @@
 │   ├── designs/                # 技术方案     NNNN-slug.md
 │   ├── tickets/                # 工单（feature 与 fix 同池编号）【过程档】
 │   ├── overviews/              # 开工前总览   NNNN-slug.md【过程档】
-│   ├── reviews/                # 评审报告     NNNN-slug.md【过程档】
+│   ├── reviews/                # 评审报告     NNNN-slug.md；架构审查 arch-<YYYYMMDD-4hex>-<slug>.md【过程档】
 │   ├── acceptance/             # 验收报告     NNNN-slug.md【过程档】
 │   ├── retros/                 # 复盘报告     NNNN-slug.md（轻产物，不进 check.sh 门禁）
 │   ├── migrations/             # 迁移对账清单 NNNN-slug.md（轻产物，不进 check.sh 门禁）
@@ -366,7 +369,7 @@ created: <date>
 ## 7. 三层技能架构与参考层（ref-*）
 
 ```
-L3 流程技能（25 个：dev-* 17、design-* 4、setup-* 3、sdlc 1）：驱动生命周期、持门禁；串联范围以 §8 决策点全表为准；用户与模型均可调用
+L3 流程技能（28 个：dev-* 17、design-* 4、setup-* 3、arch-* 3、sdlc 1）：驱动生命周期、持门禁；串联范围以 §8 决策点全表为准；用户与模型均可调用
 L2 参考技能 ref-*（7 个）：定义"什么是好"；由流程技能在指定时机用 Skill 工具加载
 L1 基础设施：check.sh + trackers/ + config.sh + METHOD.md + AGENTS.md 块
 ```
@@ -385,9 +388,11 @@ L1 基础设施：check.sh + trackers/ + config.sh + METHOD.md + AGENTS.md 块
 
 | 流程技能 | 加载哪个参考 | 时机 |
 |---|---|---|
+| arch-design | ref-writing | 落盘 ADR 与基线草案时 |
 | design-baseline / design-ui | ref-refactoring-ui | design-baseline 建立与跟随基线时装载；design-ui 出布局与视觉决策时装载——按其任务路由表读对应分册，一次只载一个 |
 | design-brief | ref-b-side-design | B 端项目做功能归类与信息架构相关的约束采集时装载——按其任务路由表读对应分册，一次只载一个 |
 | design-ui | ref-b-side-design | 出数字大屏、组件化、权限模块等 B 端结构层决策时装载——按其任务路由表读对应分册，一次只载一个 |
+| arch-baseline | ref-writing | 分册落盘前 |
 | dev-clarify / dev-spec / dev-design / dev-research / dev-docs / dev-blueprint | ref-writing | 落盘前 |
 | dev-implement | ref-implementation + ref-testing + ref-git-commit | 开工装载；写测试前重读 ref-testing |
 | dev-execute | ref-implementation + ref-testing + ref-git-commit | 开工装载；收口 PR 正文与合并信息按 ref-git-commit |
@@ -456,7 +461,7 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 
 ## 10. 技能总清单与建设计划
 
-### 10.1 清单（32 个 = 25 流程 + 7 参考）
+### 10.1 清单（35 个 = 28 流程 + 7 参考）
 
 | 技能 | 层 | 一句话职责 |
 |---|---|---|
@@ -485,6 +490,9 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 | design-baseline | 流程 | 建立/读取/跟随项目设计基线（docs/standards/ 按平台分册 + CODING_STANDARDS.md 索引登记） |
 | design-ui | 流程 | 约束与基线下的多平台布局视觉决策：预览级原型（四态）、Web 必含移动端适配决策、硬指标自查 |
 | design-deliver | 流程 | 述标交付：design「界面设计」节四小节 + 预览级原型落 designs/assets/，approved 门即述标评审门 |
+| arch-design | 流程 | 固定走查清单四题（风格选型 / 目录架构 / 模块边界 / 依赖方向）引导产出架构决策：决策逐条落 ADR，基线草案交 arch-baseline；有基线先读再走查、偏离逐条声明理由（规格即 §11.27） |
+| arch-baseline | 流程 | 架构基线分册（docs/standards/architecture.md 单册 + CODING_STANDARDS.md 索引登记）建立 / 读入 / 跟随，同名分册不覆盖（规格即 §11.28） |
+| arch-review | 流程 | 实施期对照架构基线审查：报告落 docs/reviews/（arch- 前缀形态），结论逐条落模块与证据，偏离项开 dev-fix 票；手动随时触发（规格即 §11.29） |
 | ref-writing | 参考 | 编写人类可理解文档的标准 |
 | ref-implementation | 参考 | 好实现的标准 |
 | ref-testing | 参考 | 好测试的标准（含六类测试参考与场景路由） |
@@ -517,6 +525,8 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 - **批外（1 个，dev-execute，need 0004 / spec 0006）✅ 2026-10-28**：整 spec 编排运行技能（工票 0012–0015；后续修订随票 0013、0019、0025、20261107-66c5，v1.17–v1.25，交付记录散见各版修订记录行故本交付行迟至 v1.29 补录）。收口自动串联改造（2026-11-08，spec 20261108-2fe1 / 票 20261108-641e，v1.29）：§13.2 自测——grep 六点（自动串联义务句、旧"指路手动"句移除、边界与禁止事项反转、值守分档、fulfilled 留人、出口报告契约 = 运行摘要 + 验收报告编号）全数命中，"沉默不算"句保留；本票为纯条文反转，产物校验不适用；无人值守自动串联与档 1 图内验收随下次真实编排运行首验（集成级）。收口链重排演练实录（2026-11-10，spec 20261110-b2fc / 票 20261110-bad9；验 v1.35 收口链（票 20261110-a013 交付），实录注记随本票落）：演练仓库整链预演（/tmp/devx-bad9-drill/records/，mock spec 9400/9500、真 `.sdlc/check.sh` 门禁 + 真 git worktree/hook）——合并候选验收前置链五场景（集成级 9–13）全数预演出证据，另演练事件 1 起（⑥）：①验收在运行 worktree 运行分支上执行（当前分支 = run/9400 实录，报告「场景结果」节首行形态行载明"承载 = 合并候选（运行分支 run/9400，非 BASE_REF）"——盘上报告第 10 行实测，与 §6.5"首行验收形态声明"同口径）；②首轮 rejected → 自动 fix 票入图（ticket 门 + commit-msg 真 hook 合回）→ 重验新报告（重验 = 第 2 轮（前轮 20261110-5d30））→ passed 进 PR 与合并门（两报告盘上并存、旧报告不回改）；③二轮 rejected（Run Y）→ 待判断停点：`git merge-base --is-ancestor run/9500 main` 假 + 运行分支领先 6 提交未合并 + 交付物未落地主线 + worktree/分支完整保留、不清理；④三续接态判读各走一遍（R2 draft 重验在办——并实证 draft 只落运行 worktree 时主工作区会误判无报告；二轮 rejected 待判断；passed 停合并门）；⑤合并后时序：done/清理/收口序列/fulfilled 门呈现全在合并提交之后，出口报告载最终轮次终态与承载；⑥演练事件 1 起：操作员漏执行 §8.6 前置步骤（评审报告同步）致 worktree 删除连带丢报告、由会话正本恢复——与 v1.32 折回实录同构，实证前置步骤是丢失唯一防线（执行疏漏非条文缺口）。无人值守串联与档 1 图内链仍随下次真实编排运行首验（集成级）。
 
 - **批外（1 个，dev-blueprint，need 20261124-a727 / spec 20261124-6c73）治理先行·建设中（2026-11-24，票 20261124-6543）**：蓝图维护技能——docs/blueprints/ 蓝图集五过程（立骨架 / 存量汇合 / 轮次回写 / 拆册与对账 / 施工装载面计算），项目设计真相源：理解入口 + 施工依据，按需服务不进 sdlc next-mode 路由表（dev-research / dev-release / dev-docs 同款定位）。治理先行落盘随本票（spec 实现决策 1「先改文档再改技能」）：新增 §11.25 规格条目（入口亮牌两态 + 用户手动、五过程契约、产物约定、禁止事项）+ §10.1 清单 31 → 32（25 流程 + 7 参考）+ §7 三层块 L3 家族计数 dev-\* 16 → 17 同批 + §5.2 目录总览与所有权表补 docs/blueprints/（轻产物待遇同 retros / migrations）；§11.25 条目句式与 spec 验收场景关键句同字面（锚词纪律，静态守护测试随后续实现票落地）。技能本体（SKILL.md + references/）、四处既有技能薄联动（dev-design 亮牌立骨架 / setup-reconstruct 出口亮牌汇合 / dev-accept 蒸馏第五路回写 / dev-implement 开工装载）、docs/skills.md 清单加行与套件资产编目加行随实现票 20261124-f9e5 及后续票落盘（verify-pack 对账三查随实物同步）；GLOSSARY 零改动（「项目蓝图」词条已在 need 20261124-a727 定稿时登记）。深化修订（v1.49）随票 20261124-58b8（2026-11-24）：§11.25 条目升级——入口层立册（docs/blueprints/<entry-slug>/ 每入口一个子目录、entry_slug 用 ASCII 小写短横线）+ 项目主册节清单五节 → 七段（定位与边界 / 入口索引 / 架构分层与模块地图含入口归属列 / 关键决策关联 / 共享术语节 / 修订记录段 / 待回写漂移标记行区）+ 按入口装载三支 + 漂移检测三处登记 + 标记行区行格式与回写消解留痕 + 单入口退化保留；§5.2 所有权表 dev-blueprint 行措辞随更新；治理先行——本票只动本文档，技能文本深化与三处检测接线随票 20261124-2df8 及后续票落盘。
+
+- **批外（3 个，arch-\* 架构技能族，need 20261206-cba5 / spec 20261206-3707）✅ 2026-12-06（治理先行随票 20261206-3a6f；三技能实现随票 20261206-2a89 / 20261206-991a / 20261206-05bf）**：架构治理套件——「走查定架构 → 基线 → 审查防跑偏」链：arch-design 固定走查清单四题（风格选型 / 目录架构 / 模块边界 / 依赖方向）引导产出架构决策（决策逐条落 ADR、基线草案交 arch-baseline 定稿、有基线先读再走查）、arch-baseline 架构基线分册（docs/standards/architecture.md 单册 + CODING_STANDARDS.md 索引登记）建立 / 读入 / 跟随、arch-review 实施期对照基线审查（报告落 docs/reviews/，arch- 前缀形态，结论逐条落模块与证据，偏离项开 dev-fix 票；手动随时触发）。三技能同构骨架沿管线技能结构（前置工作区校验 / 入口门禁 / 装载上下文 / 纪律 / 出口门禁 / 中断交接 / 禁止事项），description 写宽，中断 = 停前 draft 状态落盘、重入从盘上续接；均手动触发不进 sdlc next-mode 路由表。治理先行落盘随本票（spec 实现决策「规则文本同步」）：新增 §11.27–§11.29 规格条目（各含触发 / 输入 / 出口 / 禁止事项与 FR-9 划界句——功能级技术方案 → 指路 dev-design，arch-\* 管项目级架构）+ §10.1 清单 32 → 35（28 流程 + 7 参考）加三行 + §7 三层块 L3 家族计数 25 → 28 同批 + §5.2 目录总览 reviews 行补 arch- 前缀形态 + METHOD / GLOSSARY 双份与 docs/skills.md / README 规则文本同步（详见 v1.51 修订记录）。脊柱一点接入（FR-6）：dev-accept 使用方走查轴判断依据清单补「架构基线分册（docs/standards/architecture.md，在盘时装载对照，发现偏离写标记行并留痕报告）」——行形态对标既有蓝图对照条款，无基线时按工单验收标准核销并注明「无基线对照」，偏离项开 dev-fix 票；随 dev-accept 实现票同步（对标 design-\* FR-8 接入方式）。check.sh 与 hooks 资产零改动（need Q9）。三技能本体（SKILL.md）已随实现票 20261206-2a89 / 20261206-991a / 20261206-05bf 以本版 §11.27–§11.29 为唯一依据落盘；round 2 预登记（D2 乙）：arch-assess（既有库现状分析）、架构方案评审深化、dependency-cruiser 式机械校验下沉。
 
 批 2/3 技能要点：dev-clarify（想法→need；方法论亮牌五法路由 + references/ 细则；校准阶梯：查证→确认→决策卡→可点 HTML 原型→转假设，配查证过滤闸；开放问题三路归置清零；RUP 双接入——sdlc 里程碑判读层 + 用例骨架）；dev-design（spec→模块划分/数据流/seam/ADR；ADR 三条件：难逆转、无上下文会困惑、真实权衡）；dev-fix（先分诊定级，修复前必须先有失败测试）；dev-research（后台代理、只信一手来源、每条结论带引用）；dev-release（语义化版本 + CHANGELOG + 发布检查单）；dev-docs（面向人的文档，与实际行为一致性优先）；dev-retro（复盘 = 豁免审计 + 改动清单沉淀；结论三态合规/滥用/存疑、只认 diff 证据；报告落 docs/retros/ 轻产物，不进 check.sh 门禁）。
 
@@ -819,6 +829,41 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 - **出口**：置 reviewed 后停，指路 /dev-implement；回路：缺 FR 场景回 /dev-spec、缺票回 /dev-plan；不自动串联。
 - **重入**：既有 draft → 从走查续接；既有 reviewed 且矩阵-票集核对指不回新票 → 不重新合成、回置 draft（注明补票回置缘由）从走查续接，差距清零后经显式确认重新置 reviewed（回置期间开工门禁照旧拦）；既有 reviewed 且全覆盖 → 总览不动。
 - **禁止事项**：替用户拍板缝隙归置；沉默当走查确认；样张未过复核进走查；样张自产时错用澄清级规格（保真档位错档——澄清级是提问工具，预览级是走查样张）；以命令文案替代联动打开动作。
+
+### 11.27 arch-design
+
+- **触发**：用户手动（"给新项目定架构""选个架构风格""理一下目录结构与模块边界"）；新起项目描述或架构相关对话原话（新起项目常无 spec，不要求 spec 编号）。不进 sdlc next-mode 路由表（手动触发）。
+- **划界（FR-9）**：功能级技术方案（给单个功能做技术方案）→ 指路 dev-design——dev-design 管 spec 语境内功能级技术方案（单次、跟着工单走），arch-\* 管项目级架构（跨工单、跟着基线走）。适用性亮牌三支拒绝路径：单功能技术方案 → 指路 dev-design；分析既有代码库现状 → round 2 arch-assess（本轮直接拒绝）；任务与架构无关 → 指路拒绝。
+- **输入**：项目描述或对话原话；既有架构基线（docs/standards/architecture.md，有则先读再走查）。
+- **做什么**：固定走查清单四题逐题过（A1 定稿——业界通值，各含候选集与对比维度）：① 风格选型——候选集 = 分层 / 管道 / 微服务 / 模块化单体 / 事件驱动，对比维度 = 团队规模与运维能力、部署与伸缩形态、变更频率与发布节奏、数据一致性需求；② 目录架构——候选集 = MVC / DDD 分层 / 六边形 / 按功能纵切 / 按层横切，对比维度 = 领域复杂度、领域稳定性、团队认知成本、测试可达性；③ 模块边界——判定依据 = 变更聚簇（常一起改的归一模块）、数据所有权（一数一主）、团队 / 工作边界；④ 依赖方向——规则 = 依赖单向不成环、接口归属独立层或消费方、禁止反向依赖与跳层依赖。有基线时先读基线再走查，新决策偏离基线逐条声明理由（FR-4 前半）。
+- **产物**：决策逐条落 docs/adr/（合并或拆张由决策粒度定）；基线草案（规则与反例 + ADR 索引行指回论证）交 arch-baseline 定稿。
+- **出口门禁（FR-7）**：走查清单任一题无结论不出口——拦停补齐后才准出口；四题齐但用户未逐题确认，不落基线草案。每题结论经用户确认才落，沉默不算确认。出口 → 指路 arch-baseline；不自动串联。
+- **中断**：停前以 draft 状态落盘（走查进度与已确认结论），重入从盘上续接（三技能同构）。
+- **禁止事项**：替用户拍板架构决策（每题结论须用户确认）；跳题出口或任一题无结论放行；有基线不先读径直走查；把功能级技术方案当架构走查（→ dev-design）；沉默当逐题确认落基线草案。
+
+### 11.28 arch-baseline
+
+- **触发**：用户手动（"立架构基线""把架构决策沉淀成规范"）；arch-design 出口指路。不进 sdlc next-mode 路由表（手动触发）。
+- **划界（FR-9）**：功能级技术方案 → 指路 dev-design，arch-\* 管项目级架构；与设计基线分域——设计基线归 design-baseline（docs/standards/ 设计分册），架构基线归本技能（docs/standards/architecture.md 单册），机制对标 design-baseline（同名不覆盖 / 现场产出）。
+- **输入**：arch-design 基线草案（或用户对话口径）；docs/adr/ 既有架构决策；docs/standards/ 既有分册。
+- **做什么**：先查 docs/standards/architecture.md——无 → 经用户确认引导产出分册，最低内容集六项 = 架构风格决策摘要 / 分层与依赖方向规则 / 目录结构约定 / 模块边界清单 / ADR 索引 / 反例，并在 CODING_STANDARDS.md 索引登记；有 → 读入并给跟随纪律（arch-design 走查前置读物、arch-review 对照物）。分册由本技能现场产出，setup 不生成。
+- **门禁**：新建分册最低内容集六项齐备且 CODING_STANDARDS.md 索引行落盘；新建须经用户确认（沉默不算确认）；同名分册不覆盖（setup-workspace 同名不覆盖先例）；落盘前装载 ref-writing（对标 design-baseline 出口门禁同款）。
+- **出口**：报告基线状态（新建 / 既有读入）→ 指路 arch-review（实施期对照）与 arch-design（后续决策先读）；不自动串联。
+- **脊柱一点接入（FR-6，随 dev-accept 实现票同步，不进本条目出口）**：dev-accept 使用方走查轴判断依据清单补「架构基线分册（docs/standards/architecture.md，在盘时装载对照，发现偏离写标记行并留痕报告）」——行形态对标既有蓝图对照条款；无基线时按工单验收标准核销并在验收报告注明"无基线对照"；偏离项开 dev-fix 票。
+- **中断**：停前以 draft 状态落盘（分册草案），重入从盘上续接（三技能同构）。
+- **禁止事项**：未经用户确认建立基线；覆盖既有分册；跳过 CODING_STANDARDS.md 索引登记；把基线写成实现代码或模块手册。
+
+### 11.29 arch-review
+
+- **触发**：用户手动，实施期随时（"对照基线查一下架构跑偏没""新功能是不是暗改了架构"）；手动随时触发，不进 sdlc next-mode 路由表。
+- **划界（FR-9）**：功能级技术方案 → 指路 dev-design，arch-\* 管项目级架构——本技能审项目级架构对基线的漂移（实施跑偏、新功能悄悄带来架构变动），不是工单 diff 评审（→ dev-review）。
+- **输入**：架构基线分册（对照物）+ 代码现状与近期变更；无基线时对话口径。
+- **入口校验**：基线不存在 → 亮牌"无基线可对照"，指路 arch-design → arch-baseline；用户坚持 → 按对话口径审查并在报告注明"无基线对照"。
+- **做什么**：对照基线逐模块审查，结论逐条落模块与证据（模块名 / 文件或目录证据 / 基线条款引用）；偏离项开 dev-fix 票回实现链。
+- **产物（A3 定稿）**：报告落 docs/reviews/，slug 形态 = `arch-<YYYYMMDD-4hex>-<slug>.md`（arch- 独立前缀，与 spec 谱系前缀 `specNNNN-` 区分；过程档归置同 review）。
+- **出口**：报告落盘，偏离项 fix 票在盘（dev-fix 链承接）；不自动串联。
+- **中断**：停前以 draft 状态落盘（审查进度与已形成结论），重入从盘上续接（三技能同构）。
+- **禁止事项**：无基线不亮牌径直审查；结论不落模块与证据（"整体没问题"式空结论）；偏离项不开 dev-fix 票只口头记录；报告混用 spec 谱系取号形态。
 
 ## 12. dev-implement 范文（文风与浓度基准，全文照此实现）
 

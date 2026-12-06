@@ -1,0 +1,86 @@
+---
+id: 20261206-cba5
+status: confirmed
+created: 2026-12-06
+confirmed: 2026-12-06
+---
+# arch-* 架构设计与审查技能族
+
+## 背景与业务目标
+
+用户原话：与 design-* 套件技能一样，现在开 arch-* 技能，旨在辅助我在项目中进行架构设计与审查。
+
+当前痛点（用户亲历，Q1 原话）：
+
+1. 新起项目面对需求时，软件架构风格（pipeline / 分层 / 微服务等）与项目目录架构（MVC / DDD / 六边形等）的选择无章法可循。
+2. 架构决策（选型理由、依赖规则）缺少统一留痕处。
+3. 项目实施过程中缺对照物——实施跑偏、新功能悄悄带来架构变动时，无审查机制兜住。
+
+业务目标（成功标准，Q4 用户拍板）：产出项目级架构决策与基线，实施期审查有据可依。三条可核销标准：
+
+1. 架构审查结论能逐条落到具体模块与证据。
+2. 架构决策全部有 ADR 留痕。
+3. 新项目定架构有一套固定走查清单。
+
+## 干系人与用户
+
+| 角色 | 要完成什么 | 成功标准 |
+|---|---|---|
+| 调用方（目标仓库的智能体会话） | 新起项目时调 arch-design 定架构、arch-baseline 立基线；实施中手动触发 arch-review 或经 dev-accept 建议对照核销 | 想定架构、立基线、做审查时知道调哪个、怎么串 |
+| 项目架构负责人（用户本人） | 走查定风格与目录架构、审定基线分册、批审查结论 | 决策全有 ADR；审查结论逐条带模块与证据；基线分册未经确认不落定稿 |
+| dev-accept 技能（脊柱接入点） | 验收时对照架构基线核销 | 偏离项能开 dev-fix 票回实现链 |
+
+## 系统能力需求
+
+- **FR-1 固定走查清单定架构（arch-design）**：新起项目时按固定走查清单引导产出架构风格决策（pipeline / 分层 / 微服务等候选对比）与目录架构决策（MVC / DDD / 六边形等候选对比）；清单覆盖四题——风格选型 / 目录结构 / 模块边界 / 依赖方向，逐项有结论才出口。（源：Q1 原话、Q4 成功标准 3、D1 甲）
+- **FR-2 架构决策 ADR 留痕（arch-design）**：架构决策逐条落 docs/adr/（复用既有活跃目录），论证全文在 ADR；基线分册只放规则与反例 + ADR 索引行指回。（源：Q10 拍板、Q4 成功标准 2）
+- **FR-3 架构基线分册（arch-baseline）**：无基线时经用户确认引导产出 `docs/standards/architecture.md` 单册（最低内容集：架构风格决策摘要 / 分层与依赖方向规则 / 目录结构约定 / 模块边界清单 / ADR 索引 / 反例）并登记 CODING_STANDARDS.md 索引；有基线时读入并给跟随纪律。（源：Q7 拍板）
+- **FR-4 跟随与偏离声明**：基线存在时，arch-design 的架构决策先读基线再走查；arch-review 与 dev-accept 对照基线审查，发现偏离（实施跑偏、新功能带来架构变动）逐条落模块与证据。（源：Q1 原话、Q4 成功标准 1）
+- **FR-5 实施中架构审查（arch-review）**：手动随时触发；审查报告落 docs/reviews/（slug 与 spec 评审报告区分）；结论逐条落模块与证据；偏离项开 dev-fix 票回实现链。（源：Q8、Q10 拍板）
+- **FR-6 dev-accept 脊柱接入**：验收时对照架构基线核销，结论进验收报告既有形态，偏离项开 dev-fix 票；接入随 dev-accept 实现票同步（对标 design-* FR-8 的脊柱接入方式）。（源：Q8、Q10 拍板）
+- **FR-7 出口自查门（arch-design 出口）**：走查清单四题逐项有结论记录才出口；未经用户确认不定稿、不落基线草案。（源：Q4 成功标准 3）
+- **FR-8 agent 自查口径**：round 1 审查为 agent 对照基线自查，无脚本化机械门、零 check.sh 改造；dependency-cruiser 式依赖方向机械校验留 round 2 评估。（源：Q9 确认）
+- **FR-9 与 dev-design 分工**：dev-design 管 spec 语境内功能级技术方案（单次、跟着工单走）；arch-* 管项目级架构（跨工单、跟着基线走）；消歧由技能 description 划界承载。（源：Q3、Q11 拍板）
+
+## 场景
+
+- **场景 1（主流程·新项目定架构）**：Given 新项目无架构基线 / When 用户触发 arch-design 走查 → arch-baseline 立册 / Then 走查清单四题逐项有结论、架构决策逐条落 ADR、基线分册落 docs/standards/architecture.md 且登记 CODING_STANDARDS.md 索引。
+- **场景 2（主流程·有基线的实施审查）**：Given 基线存在 / When 用户手动触发 arch-review / Then 审查报告落 docs/reviews/、结论逐条落模块与证据；发现偏离项则开 dev-fix 票回实现链。
+- **场景 3（脊柱接入·验收对照）**：Given 基线存在、工单进入验收 / When dev-accept 验收 / Then 对照基线核销、结论进验收报告既有形态；实现偏离基线（如依赖方向规则被新功能打破）则开 dev-fix 票。
+- **场景 4（异常流·无基线触发审查）**：Given 无基线 / When 触发 arch-review / Then 亮牌"无基线可对照"，指路 arch-design → arch-baseline 先立基线；用户坚持则仅按对话口径审查并在报告注明"无基线对照"（对标 design-* 场景 3 的无述标处置）。
+
+## 假设与风险
+
+- **A1（不确定度低·代价中）**：走查清单默认条目集为业界通值（风格选型对比维度、目录架构权衡要点），spec 阶段逐项定稿——对标 design-* A3 模式。
+- **A2（不确定度低·代价低）**：审查为 agent 自查、无机械门（Q9 确认），漏查依赖 agent 纪律；影响低，不阻塞 round 1，dependency-cruiser 机械校验留 round 2 评估。
+- **A3（不确定度中·代价低）**：arch-review 报告与既有 spec 评审报告在 docs/reviews/ 共存，靠 slug 形态区分，spec 期定稿命名。
+
+### round 2 候选（依据 D2 乙）
+
+- arch-assess 技能：既有代码库架构现状分析（D1 甲第四技能，参照 improve-codebase-architecture 的扫描报告形态）。
+- c 场景深化：架构方案文档评审的独立走查口径。
+- 依赖方向机械校验下沉（dependency-cruiser 式，参照 setup-ts-deep-modules）。
+
+## 范围与非目标
+
+范围（round 1，D2 乙）：arch-design / arch-baseline / arch-review 三技能；技能族按 D1 甲定四技能命名（arch-assess 为 round 2 预登记）；基线落 docs/standards/architecture.md（Q7）；产物零新目录——docs/adr/、docs/standards/、docs/reviews/、docs/acceptance/ 全复用（Q10）；脊柱两点 = dev-accept + 手动随时触发（Q8）。
+
+参照素材（design-* 先例同款，只参考、不依赖）：Matt Pocock 套件架构相关技能——codebase-design（深模块/seam 设计词汇）、domain-modeling（ADR 记录制度）、improve-codebase-architecture（扫描报告形态，round 2 assess 参照）、setup-ts-deep-modules（dependency-cruiser 机械守护参照）。
+
+非目标（全部来自显式拍板）：
+
+1. 不新立产物目录（Q10）。
+2. round 1 不做脚本化机械门、不改 check.sh（Q9）。
+3. 不接 dev-spec 出口、dev-implement、dev-review 点位（Q8 未选）。
+4. round 1 不做 arch-assess 既有库分析与架构方案评审深化（D2 乙）。
+5. 不动蓝图体系——蓝图汇合现状（理解入口），基线立执行规范（约束），语义分工（Q7）。
+
+## 开放问题
+
+- ~~D1 技能划分~~ → 拍板甲：4 技能族 arch-design / arch-baseline / arch-review / arch-assess（去向：FR-1–FR-9、范围节）。
+- ~~D2 round 1 靶心~~ → 拍板乙：round 1 三技能，assess 与方案评审深化留 round 2（去向：范围节、假设与风险 round 2 候选）。
+- ~~Q7 基线载体~~ → 拍板：docs/standards/architecture.md 单册起步 + CODING_STANDARDS.md 索引登记；不进蓝图体系（去向：FR-3、非目标 5）。
+- ~~Q8 审查点位~~ → 拍板：dev-accept 验收对照 + 手动随时触发（去向：FR-5/FR-6、非目标 3）。
+- ~~Q9 机械面~~ → 拍板：agent 自查，机械校验 round 2（去向：FR-8、A2）。
+- ~~Q10 产物落点~~ → 拍板：零新目录，ADR / standards / reviews / acceptance 复用（去向：FR-2/3/5/6）。
+- ~~Q11 命名~~ → 拍板：接受 arch-design / arch-review 命名，description 划界 dev-* 功能级 vs arch-* 项目级（去向：FR-9）。

@@ -1,10 +1,11 @@
 ---
 id: 20261205-8685
-status: approved
+status: done
 need: 20261205-d1eb
 round: 1
 created: 2026-12-05
 approved: 2026-12-05
+done: 2026-12-06
 ---
 # 样张保真两档制：dev-overview 样张与 design-* 原型升预览级并联动出样复述
 
