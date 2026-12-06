@@ -12,7 +12,7 @@
 
 1. **依赖单向不成环**：`scripts/`、`test/` → `src/`、`bin/`；`src/` 把 `skills/`、`agents/` 当数据资产消费（文件拷贝，非 import）；`skills/`、`.sdlc/`、`agents/` 零代码依赖。判环：顺 import 箭头走回出发点即环。
 2. **接口归属唯一派发面**：安装器对外唯一接口 = `bin/infra.ts` CLI 命令面（npm bin）；包内 `src/kernel/` 十模块仅供 `src/commands/` 调用，接口与实现同文件但不出包。
-3. **禁止反向依赖与跳层**：`kernel/` 禁 import `commands/` 或 `program.ts`（ADR 20261116-af69 已钉，`test/unit/command-layers.test.ts` 静态守护）；`test/` 走公开面断言，除 agents 插件模块动态 URL import（蓝图已载例外）外禁直摸 kernel 私有模块。
+3. **禁止反向依赖与跳层**：`kernel/` 禁 import `commands/` 或 `program.ts`（ADR 20261116-af69 已钉，`test/unit/command-layers.test.ts` 静态守护）；`test/` 走公开面断言——模块公共导出被 unit 测试导入属放行（`src/kernel/` 各模块与其 1:1 unit 白盒单测即此形态），导入模块私有（未导出）内部为违规。`grep` 可判定：unit 测试对 kernel 模块的 `import` 行须指向模块入口文件且仅消费其 `export` 声明符号——绕入口路径取内部、消费非导出符号即违规；直拷内部实现不经 `import` 行，同样违规；agents 插件模块动态 URL import 例外（蓝图已载）。
 
 以上逐条指回 ADR 20261206-762b「依赖方向三规则」。
 
@@ -22,20 +22,20 @@
 - 安装器行为 → `bin/` + `src/`：子命令加 `src/commands/<命令>/` + `program.ts` 注册一处；内核能力进 `src/kernel/`（十模块）；禁新建与 commands/kernel 并列的第三类顶层目录。
 - 门禁规则 → `.sdlc/`（check.sh / config.sh / hooks / trackers 适配器），规则变更与守护测试同批。
 - 发布流程 → `scripts/`（prepack / postpack / verify-pack / verify-bundle / publish-gate）。
-- 流程产物 → `docs/` 九类目录（need / specs / designs / tickets / reviews / acceptance / adr / research / standards）+ `docs/blueprints/` 蓝图册。
+- 流程产物 → `docs/` 流程产物目录全集（needs / specs / designs / tickets / reviews / acceptance / adr / research / standards / overviews / retros / sessions）+ `docs/blueprints/` 蓝图册。
 - 插件资产 → `agents/<host>/plugins/` 两级布局。
 
 ## 模块边界清单
 
 | 模块 | 职责 | 数据所有权 |
 |---|---|---|
-| `skills/` | 35 技能正源，流程规则载体 | 技能文本属主；`docs/skills.md` 与 `src/kernel/catalog.ts` 是派生视图须同步 |
+| `skills/` | 36 技能正源，流程规则载体 | 技能文本属主；`docs/skills.md` 静态清单派生视图须同步；`src/kernel/catalog.ts` 运行时动态编目（目录扫描派生），不在静态同步面 |
 | `bin/`+`src/` | npm 安装器 CLI | `catalog.ts` 拥有技能编目、`lockfile.ts` 拥有 `.infra-lock.json` |
 | `scripts/` | 发布面五脚本 | tarball 产物清单与对账规则 |
 | `test/` | unit+e2e 全量门 | 测试自身与 fixture |
 | `.sdlc/` | 本仓自宿主门禁 | 门禁判定逻辑与流程状态机读面 |
 | `agents/` | 插件资产两级布局（dsh 宿主） | 插件 bundle 清单 |
-| `docs/` | 流程产物九类 + standards + METHOD | 各产物目录属主唯一（knowledge/process 分层归 ADR 0002） |
+| `docs/` | 流程产物目录全集 + METHOD | 各产物目录属主唯一（knowledge/process 分层归 ADR 0002） |
 
 三判定依据命中详情指回 ADR 20261206-b93a 边界清单表。
 
@@ -53,7 +53,7 @@
 - `kernel/` 模块 import `commands/` 或 `program.ts`（反向依赖）。
 - `test/` 绕过 CLI 与公开导出直拷 kernel 内部实现（跳层；agents 插件模块动态 URL import 例外）。
 - `src/` 内新建与 `commands/`、`kernel/` 并列的第三类顶层目录（破坏三层）。
-- 新增技能只落 `skills/` 不同步 `docs/skills.md` / `catalog.ts` / 静态锚（双态漂移）。
+- 新增技能只落 `skills/` 不同步 `docs/skills.md` / 静态锚（双态漂移；`catalog.ts` 运行时动态编目不在同步面）。
 
 ## 假设
 

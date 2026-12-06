@@ -13,7 +13,7 @@
 | design | 技术方案与系统分析：分析段产三视图系统分析（流程 / 对象 / 数据模型 + 缺口与矛盾），方案段产模块划分、数据流、seam（测试边界）。配合 ADR 记录架构决策。 |
 | ticket | 工单：一张可独立开工、可独立验收的实现单元，分 feature / fix 两类，同池编号。 |
 | overview | 总览：开工前对单张 spec 名下产物的纯读合成文档，固定五节（全景一行、全景矩阵、黄金场景走查、样张、差距清单）；样张 UI 分支按保真两档制走预览级（口径见蓝图主册共享术语节）；过程档归置，详见项目术语章。 |
-| review | 评审报告：双轴（标准轴 + Spec 轴）findings 汇总，`tickets: []` 声明覆盖面。docs/reviews/ 另收架构审查报告 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review 落点，arch- 独立前缀与 spec 谱系前缀区分）。 |
+| review | 评审报告：双轴（标准轴 + Spec 轴）findings 汇总，`tickets: []` 声明覆盖面。docs/reviews/ 另收架构审查报告 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review / arch-assess 落点，arch- 独立前缀与 spec 谱系前缀区分）。 |
 | acceptance | 验收报告：集成后逐条运行集成级场景、逐 FR 核销、风险复审的结果。 |
 | adr | 架构决策记录：难逆转、无上下文会困惑、真实权衡的决策，accepted → superseded。 |
 | research | 调研报告：带来源引用的参考资料，无状态机。 |
