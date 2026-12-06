@@ -62,7 +62,7 @@
 |---|---|
 | [arch-design](../skills/arch-design/SKILL.md) | 固定走查清单四题（风格选型 / 目录架构 / 模块边界 / 依赖方向）引导产出架构决策：决策逐条落 ADR，基线草案交 arch-baseline；有基线先读再走查、偏离逐条声明理由（规格见蓝图 §11.27） |
 | [arch-baseline](../skills/arch-baseline/SKILL.md) | 架构基线分册（docs/standards/architecture.md 单册 + CODING_STANDARDS.md 索引登记）建立 / 读入 / 跟随，同名分册不覆盖（规格见蓝图 §11.28） |
-| [arch-review](../skills/arch-review/SKILL.md) | 实施期对照架构基线审查：报告落 docs/reviews/（arch- 前缀形态），结论逐条落模块与证据，偏离项开 dev-fix 票；手动随时触发（规格见蓝图 §11.29） |
+| [arch-review](../skills/arch-review/SKILL.md) | 实施期对照架构基线审查（审计态，缺省）+ 架构方案文档评审（方案态，四题走查；报告 frontmatter 标注 `mode: audit\|plan`，audit 缺省兼容）：报告落 docs/reviews/（arch- 前缀形态），结论逐条落模块与证据，偏离项开 dev-fix 票两模式同款；手动随时触发（规格见蓝图 §11.29） |
 | [arch-assess](../skills/arch-assess/SKILL.md) | 既有代码库架构现状分析：扫描模块清单与依赖方向实录（证据给 文件:行），有基线逐模块对照出偏离预检清单，报告落 docs/reviews/（arch- 前缀形态，assess 模式）；手动随时触发（规格见蓝图 §11.30） |
 
 **参考层（内部参考，被流程技能装载，不独立调用）**
