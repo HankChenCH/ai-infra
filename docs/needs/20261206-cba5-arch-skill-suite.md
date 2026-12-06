@@ -51,9 +51,15 @@ confirmed: 2026-12-06
 
 ## 假设与风险
 
-- **A1（不确定度低·代价中）**：走查清单默认条目集为业界通值（风格选型对比维度、目录架构权衡要点），spec 阶段逐项定稿——对标 design-* A3 模式。
-- **A2（不确定度低·代价低）**：审查为 agent 自查、无机械门（Q9 确认），漏查依赖 agent 纪律；影响低，不阻塞 round 1，dependency-cruiser 机械校验留 round 2 评估。
-- **A3（不确定度中·代价低）**：arch-review 报告与既有 spec 评审报告在 docs/reviews/ 共存，靠 slug 形态区分，spec 期定稿命名。
+- **A1（不确定度低·代价中）**：走查清单默认条目集为业界通值（风格选型对比维度、目录架构权衡要点），spec 阶段逐项定稿——对标 design-* A3 模式。——**验证通过**（验收 20261206-bcee）：四题候选集与对比维度定稿在盘（arch-design references/walkthrough.md），本轮 dogfood 照册走查四题全程可跑、产物落盘可核。
+- **A2（不确定度低·代价低）**：审查为 agent 自查、无机械门（Q9 确认），漏查依赖 agent 纪律；影响低，不阻塞 round 1，dependency-cruiser 机械校验留 round 2 评估。——**验证通过**（验收 20261206-bcee）：arch-review 无脚本化机械门实跑，agent 自查审出真实偏离 D1 并开 fix 票 20261206-2066，纪律兜底成立；机械校验下沉维持 round 2 候选。
+- **A3（不确定度中·代价低）**：arch-review 报告与既有 spec 评审报告在 docs/reviews/ 共存，靠 slug 形态区分，spec 期定稿命名。——**验证通过**（验收 20261206-bcee）：`arch-20261206-06d2-arch-baseline-audit.md` 与四份 `spec20261206-3707-*` 评审报告同盘共存，arch- 独立前缀区分有效。
+
+### round 1 收口折回（蒸馏 ①，验收 20261206-bcee passed）
+
+残余风险：基线依赖规则③后半措辞与既有单测直测内核模块形态冲突（D1，fix 票 20261206-2066 待 dev-fix 链处置，不阻塞）；基线 catalog.ts「静态派生视图」措辞与运行时动态枚举不符（瑕疵，随基线例行修订同批）；基线 docs 九类枚举未含盘上 overviews/retros/sessions（瑕疵，同批）；arch-review 无脚本化机械门靠 agent 自查兜底（A2 已验证，round 2 机械校验预登记）。
+
+下一轮建议：fix 票 20261206-2066 走 dev-fix 链后基线与 ADR 762b 同批修订；基线例行修订同批处理 catalog 措辞与 docs 枚举两条瑕疵；round 2 按 round 2 候选推进（arch-assess / 架构方案评审深化 / dependency-cruiser 式机械校验下沉）。
 
 ### round 2 候选（依据 D2 乙）
 
