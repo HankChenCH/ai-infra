@@ -2,7 +2,7 @@
 
 **门禁式 SDLC 技能套件 + 其 npm 安装器 `@hankchen/infra`。**
 
-把「团队 + AI 协作开发」的流程规矩变成机器门禁：36 个技能（35 已实现、arch-assess 建设中，随 npm 包 `@hankchen/infra` 原样分发）驱动一条脊柱流水线，九类落盘产物承载全部流程状态，`.sdlc/check.sh` 把规矩变成机器判断。一次软件变更从想法送到验收，全程可中断、可审计、可续接：
+把「团队 + AI 协作开发」的流程规矩变成机器门禁：36 个技能（35 已实现随 npm 包 `@hankchen/infra` 原样分发，arch-assess 建设中）驱动一条脊柱流水线，九类落盘产物承载全部流程状态，`.sdlc/check.sh` 把规矩变成机器判断。一次软件变更从想法送到验收，全程可中断、可审计、可续接：
 
 ```
 need（澄清）→ spec（规格）→ plan（拆票）→ implement（实现）→ review（评审）→ ship（交付）→ accept（验收）
