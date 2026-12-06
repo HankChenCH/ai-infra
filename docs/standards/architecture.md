@@ -11,16 +11,16 @@
 ## 分层与依赖方向规则
 
 1. **依赖单向不成环**：`scripts/`、`test/` → `src/`、`bin/`；`src/` 把 `skills/`、`agents/` 当数据资产消费（文件拷贝，非 import）；`skills/`、`.sdlc/`、`agents/` 零代码依赖。判环：顺 import 箭头走回出发点即环。
-2. **接口归属唯一派发面**：安装器对外唯一接口 = `bin/infra.ts` CLI 命令面（npm bin）；包内 `src/kernel/` 十模块仅供 `src/commands/` 调用，接口与实现同文件但不出包。
-3. **禁止反向依赖与跳层**：`kernel/` 禁 import `commands/` 或 `program.ts`（ADR 20261116-af69 已钉，`test/unit/command-layers.test.ts` 静态守护）；`test/` 走公开面断言——模块公共导出被 unit 测试导入属放行（`src/kernel/` 各模块与其 1:1 unit 白盒单测即此形态），导入模块私有（未导出）内部为违规。`grep` 可判定：unit 测试对 kernel 模块的 `import` 行须指向模块入口文件且仅消费其 `export` 声明符号——绕入口路径取内部、消费非导出符号即违规；直拷内部实现不经 `import` 行，同样违规；agents 插件模块动态 URL import 例外（蓝图已载）。
+2. **接口归属唯一派发面**：安装器对外唯一接口 = `bin/infra.ts` CLI 命令面（npm bin）；包内 `src/kernel/` 十四模块仅供 `src/commands/` 调用，接口与实现同文件但不出包。
+3. **禁止反向依赖与跳层**：`kernel/` 禁 import `commands/` 或 `program.ts`（ADR 20261116-af69 已钉，`test/unit/command-layers.test.ts` 静态守护）；`test/` 走公开面断言——模块公共导出被 unit 测试导入属放行（`src/kernel/` 十四模块中 13 个各具专属 1:1 unit 白盒单测、readiness 经 plugin-install / command-layers 单测顺带 import，均此形态），导入模块私有（未导出）内部为违规。`grep` 可判定：unit 测试对 kernel 模块的 `import` 行须指向模块入口文件且仅消费其 `export` 声明符号——绕入口路径取内部、消费非导出符号即违规；直拷内部实现不经 `import` 行，同样违规；agents 插件模块动态 URL import 例外（蓝图已载）。
 
 以上逐条指回 ADR 20261206-762b「依赖方向三规则」。
 
 ## 目录结构约定
 
 - 流程规则文本 → `skills/<技能名>/`（SKILL.md + references/ 自含；先改蓝图再改技能）。
-- 安装器行为 → `bin/` + `src/`：子命令加 `src/commands/<命令>/` + `program.ts` 注册一处；内核能力进 `src/kernel/`（十模块）；禁新建与 commands/kernel 并列的第三类顶层目录。
-- 门禁规则 → `.sdlc/`（check.sh / config.sh / hooks / trackers 适配器），规则变更与守护测试同批。
+- 安装器行为 → `bin/` + `src/`：子命令加 `src/commands/<命令>/` + `program.ts` 注册一处；内核能力进 `src/kernel/`（十四模块）；禁新建与 commands/kernel 并列的第三类顶层目录。
+- 门禁规则 → `.sdlc/`（check.sh / config.sh / hooks / trackers 适配器 / dep-gate.sh 依赖机械门脚本），规则变更与守护测试同批。
 - 发布流程 → `scripts/`（prepack / postpack / verify-pack / verify-bundle / publish-gate）。
 - 流程产物 → `docs/` 流程产物目录全集（needs / specs / designs / tickets / reviews / acceptance / adr / research / standards / overviews / retros / sessions）+ `docs/blueprints/` 蓝图册。
 - 插件资产 → `agents/<host>/plugins/` 两级布局。

@@ -16,7 +16,7 @@ ADR 20261206-762b 已定主风格为模块化单体，目录架构与模块边�
 | 候选 | 判定 | 依据（真实事实） |
 |---|---|---|
 | 按功能纵切 | **选定（仓库级）** | 技能目录自含（每技能 `SKILL.md` + `references/`，安装器原样拷入）；找资产按技能名找即得；功能内端到端近，e2e 按命令场景直达 |
-| 按层横切 | **选定（仅安装器内部）** | `bin/` 装配壳 → `src/commands/` 命令定义 → `src/kernel/` 安装内核十模块，层结构稳定与领域变化解耦；既有 `test/unit/command-layers.test.ts` 静态守护在位 |
+| 按层横切 | **选定（仅安装器内部）** | `bin/` 装配壳 → `src/commands/` 命令定义 → `src/kernel/` 安装内核十四模块，层结构稳定与领域变化解耦；既有 `test/unit/command-layers.test.ts` 静态守护在位 |
 | 六边形 | 放弃 | 安装器是文件操作型工具，端口/适配器抽象收益低；资产类型可替换面已由 `asset-map.ts` 表驱动承载（加行不改流程代码） |
 | DDD 分层 | 放弃 | 领域复杂度中（规则多无复杂业务逻辑），战术模式学习成本高于收益，杀鸡牛刀 |
 | MVC | 放弃 | 无视图/控制器形态，非 Web 应用 |
@@ -31,7 +31,7 @@ ADR 20261206-762b 已定主风格为模块化单体，目录架构与模块边�
 | `test/` | unit+e2e 全量门 | 命中：守护测试与被测源同批改 | 命中：测试自身与 fixture |
 | `.sdlc/` | 本仓自宿主门禁（check.sh、config.sh、hooks、trackers 适配器） | 命中：门禁规则变更同批 | 命中：门禁判定逻辑与流程状态机读面 |
 | `agents/` | 插件资产两级布局（dsh 宿主） | 命中：插件资产变更同批 | 命中：插件 bundle 清单 |
-| `docs/` | 流程产物九类 + standards 分册 + METHOD | 部分命中：一轮产物按类型各自成簇 | 命中：各产物目录属主唯一（knowledge/process 分层归 ADR 0002） |
+| `docs/` | 流程产物目录全集（needs / specs / designs / tickets / reviews / acceptance / adr / research / standards / overviews / retros / sessions）+ METHOD | 部分命中：一轮产物按类型各自成簇 | 命中：各产物目录属主唯一（knowledge/process 分层归 ADR 0002） |
 
 可疑模块检查：七模块各命中变更聚簇或数据所有权至少一条，无三依据全不命中的模块。
 

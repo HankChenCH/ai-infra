@@ -32,12 +32,12 @@
 |---|---|---|
 | `skills/` | skills | 36 技能正源，安装器原样拷入目标项目 |
 | `agents/` | plugins | 插件资产两级布局（宿主/插件目录），当前 dsh 宿主 |
-| `bin/` + `src/` | adoption | 安装器 CLI（TS ESM 零构建直跑）：program.ts 装配 / commands/ 命令定义 / kernel/ 安装内核十模块 |
+| `bin/` + `src/` | adoption | 安装器 CLI（TS ESM 零构建直跑）：program.ts 装配 / commands/ 命令定义 / kernel/ 安装内核十四模块 |
 | `scripts/` | maintenance | 发布面：prepack / postpack / verify-pack / verify-bundle / publish-gate |
 | `test/`（unit / e2e） | maintenance | node:test 全量门（`pnpm test`） |
 | `.sdlc/` | maintenance | 本仓库自宿主门禁：check.sh、config.sh、hooks、trackers 适配器 |
 | `package.json` / `tsconfig.json` | maintenance | 包清单与编译拍板（tsconfig 头注释是拍板权威记录） |
-| `docs/` | 共享 | 流程产物九类目录 + standards/ 分册 + METHOD.md（流程规则唯一来源） |
+| `docs/` | 共享 | 流程产物目录全集（12 流程目录，overviews / retros / sessions 含内）+ standards/ 分册 + METHOD.md（流程规则唯一来源） |
 | `GLOSSARY.md` / `AGENTS.md` / `CODING_STANDARDS.md` | 共享 | 术语表、哨兵块与门禁入口说明、编码标准索引 |
 
 ## 关键决策关联
@@ -122,10 +122,11 @@
 - v0.3 / 2026-12-06 / 样张保真两档制规则文本同步（spec 20261205-8685，票 20261205-e0d8，治理先行）：共享术语节「样张」词条对齐保真档位口径（UI 分支预览级、澄清级专属 dev-clarify 边界）、「保真档位」词条文件数 ≤5 转定稿；蓝图侧修订记录见 docs/sdlc-skills-blueprint.md v1.50。
 - v0.4 / 2026-12-06 / arch-* 架构技能族 round 1 蒸馏回写（need 20261206-cba5 / spec 20261206-3707，验收 20261206-bcee passed）：关键决策关联补两行（架构风格模块化单体 + 依赖三规则 → ADR 762b；目录架构纵切+横切 + 七模块边界 → ADR b93a），架构基线分册 docs/standards/architecture.md 为跟随权威载体（arch-baseline / arch-review / dev-accept 走查轴三消费方）；skills 入口册枚举 32→35 已随票 05bf 现状化；蓝图册对照无冲突（验收留痕）。
 - v0.5 / 2026-12-07 / arch-* 架构技能族 round 2 蒸馏回写（need 20261206-cba5 / spec 20261206-091d，验收 20261207-a53a passed）：round 2 四块交付已随蓝图 v1.52 落册（§11.30 arch-assess 条目 / §11.29 arch-review 两态深化与机械门判据①落支留档 / §7·§10 清单台账 36 同批）；skills 入口册枚举 35→36 已随票 20261206-86b3 现状化（含主册计数行）；验收漂移标记行两行入「待回写漂移」节（P1 十四模块计数面 / P3 docs 九类→目录全集——消解归 dev-blueprint 轮次回写）。
+- v0.6 / 2026-12-07 / round 2 残余风险 P1/P3 消解（fulfilled 门接受残余风险后的基线例行修订批，[trivial]）：模块地图 kernel 行「安装内核十模块」→ 十四模块（实态 `ls src/kernel/` = 14）、docs 行「九类目录」→ 流程产物目录全集（12 流程目录，overviews/retros/sessions 含内）；基线分册 docs/standards/architecture.md 同批（规则②/目录约定计数、规则③ 1:1 括注精确化——13 模块专属 + readiness 顺带、.sdlc 括注补 dep-gate.sh）与 ADR 762b/b93a 活决策面计数行随批（762b:10 与 b93a:10 背景叙述面按历史时点实录保留）；AGENTS.md docs 枚举行同批转全集口径。
 
 ## 待回写漂移
 
 标记行区（元数据区，非蓝图内容）：检测者（dev-implement 开工装载对照 / dev-accept 使用方走查对照 / 本技能回写自查）发现蓝图与最新轮次产物冲突即写行，格式 `- [待回写] <发现点> → <冲突对象引用>（<日期>）`；消解后该行改 `- [已消解 <日期>] <原行内容>` 留痕 + 修订记录段追加一行。权威序不变：冲突以轮次产物为准。
 
-- [待回写] kernel 实态 14 模块 vs 本册模块地图「安装内核十模块」计数 → docs/blueprints/README.md 模块地图行（2026-12-07，验收 20261207-a53a 漂移标记）
-- [待回写] docs「流程产物九类目录」vs 盘上 12 流程目录（overviews/retros/sessions 未入枚举）→ 本册模块地图 docs 行（2026-12-07，验收 20261207-a53a 漂移标记）
+- [已消解 2026-12-07] kernel 实态 14 模块 vs 本册模块地图「安装内核十模块」计数 → docs/blueprints/README.md 模块地图行（2026-12-07，验收 20261207-a53a 漂移标记；随 fulfilled 门后基线例行修订批消解，修订记录 v0.6）
+- [已消解 2026-12-07] docs「流程产物九类目录」vs 盘上 12 流程目录（overviews/retros/sessions 未入枚举）→ 本册模块地图 docs 行（2026-12-07，验收 20261207-a53a 漂移标记；随 fulfilled 门后基线例行修订批消解，修订记录 v0.6）

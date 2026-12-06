@@ -9,7 +9,7 @@
 - **src/ + bin/infra.ts** —— 安装器 CLI 源码（TypeScript ESM，**仓库内零构建直跑**：node 直接执行 .ts）。核心是表驱动：`asset-map.ts`（资产类型→安装机制，新增资产类型=加行不改流程代码）、`catalog.ts`（包内编目）、`installer.ts`（技能拷贝+软链+锁文件）、`plugin-install.ts`（经官方 `dsh plugin` 命令装插件）、`reconcile.ts`（安装后对账）、`lockfile.ts`（.infra-lock.json 记账）。
 - **scripts/** —— 发布面：`prepack.ts`/`postpack.ts`（打包前把 src/bin 编译为同路径 .js 进 tarball、打包后还原仓库树）、`verify-pack.ts`（发布对账门）、`verify-bundle.ts`（插件 bundle 清单校验）。
 - **test/unit、test/e2e** —— node:test（含 expect 驱动的交互 e2e）。
-- **docs/** —— `METHOD.md`（流程规则唯一来源）、`sdlc-skills-blueprint.md`（设计真相源，**治理规则：先改文档再改技能**）、`plugin-assets.md`、`concepts.md`、`standards/`（编码标准分册）、needs/specs/designs/tickets/reviews/acceptance/adr/research（九类流程产物）。
+- **docs/** —— `METHOD.md`（流程规则唯一来源）、`sdlc-skills-blueprint.md`（设计真相源，**治理规则：先改文档再改技能**）、`plugin-assets.md`、`concepts.md`、`standards/`（编码标准分册）、needs/specs/designs/tickets/reviews/acceptance/adr/research/overviews/retros/sessions（流程产物目录全集）。
 - **.sdlc/** —— check.sh 门禁脚本、config.sh、hooks、trackers 适配器。
 
 ## 常用命令
