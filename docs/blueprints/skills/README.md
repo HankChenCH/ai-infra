@@ -5,13 +5,13 @@
 
 ## 定位与边界（入口范围）
 
-- **是什么**：`skills/` 正源 36 技能（sdlc 总控 / setup-\* / dev-\* 脊柱 / design-\* / arch-\* 架构治理 / ref-\* 参考层；35 已实现在盘，arch-assess 建设中随 spec 20261206-091d），安装器原样拷入目标项目；每技能 SKILL.md + references/ 自含。
+- **是什么**：`skills/` 正源 36 技能（sdlc 总控 / setup-\* / dev-\* 脊柱 / design-\* / arch-\* 架构治理 / ref-\* 参考层），安装器原样拷入目标项目；每技能 SKILL.md + references/ 自含。
 - **不是什么**：不覆盖安装器（→ adoption 入口）、插件资产（→ plugins 入口）；不承载具体项目的轮次产物（need / spec / design / ticket 照旧归 docs/ 各目录）。
 - **双态同步坑**：改 skills/ 内容后 docs/skills.md 技能清单与包内清单须同步，`verify-pack` 对账不过即拒绝发布。
 
 ## 模块面（本入口归属模块）
 
-- `skills/`：36 技能正源目录（已清点 35 已实现在盘：`ls -d skills/*/ | wc -l` = 35；arch-assess 建设中，SKILL.md 随实现票落盘）。
+- `skills/`：36 技能目录（已清点：`ls -d skills/*/ | wc -l` = 36）。
 - `docs/sdlc-skills-blueprint.md`：设计真相源——改任何技能前先改其对应规格。
 - `docs/skills.md`：技能清单，与包内清单由 verify-pack 相等校验守护。
 

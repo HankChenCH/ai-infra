@@ -25,7 +25,7 @@ ADR 20261206-762b 已定主风格为模块化单体，目录架构与模块边�
 
 | 模块 | 职责 | 变更聚簇 | 数据所有权 |
 |---|---|---|---|
-| `skills/` | 35 技能正源，流程规则载体 | 命中：一轮 spec 常同批改技能+蓝图+清单 | 命中：技能文本属主；`docs/skills.md` 清单与 `src/kernel/catalog.ts` 编目是派生视图须同步 |
+| `skills/` | 36 技能正源，流程规则载体 | 命中：一轮 spec 常同批改技能+蓝图+清单 | 命中：技能文本属主；`docs/skills.md` 清单与 `src/kernel/catalog.ts` 编目是派生视图须同步 |
 | `bin/`+`src/` | npm 安装器 CLI | 命中：安装器需求同批动 commands+kernel | 命中：`catalog.ts` 拥有技能编目数据、`lockfile.ts` 拥有 `.infra-lock.json` 记账 |
 | `scripts/` | 发布面（prepack/postpack/verify-pack/verify-bundle/publish-gate） | 命中：发布流程变更同批 | 命中：tarball 产物清单与对账规则 |
 | `test/` | unit+e2e 全量门 | 命中：守护测试与被测源同批改 | 命中：测试自身与 fixture |
