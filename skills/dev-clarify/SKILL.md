@@ -18,6 +18,11 @@ description: 把用户的想法澄清成 docs/needs/ 的 need 纪要——开发
 
 1. **重入判定先行**：docs/needs/ 已有 `status: draft` 的 need → 澄清进行中：
    列出候选（编号、标题、开放问题几条）请用户点名续接，禁止代挑、禁止新建（见 §5）。
+   使用者点名 confirmed need 编号 + 修订意图 → 修订重入：该 need `status` 改回
+   `draft` 续澄清，点名要补正的点记入「开放问题」节，补正后重走 §4 定稿（validate +
+   publish、重新 confirmed）——本支仅在「点名 confirmed 编号 + 修订意图」时命中；
+   draft need 点名续接走上一句、confirmed need 未点名修订不动（不转 draft）、新想法
+   仍走值得做亮牌支，三支互不吞并。
 2. **值得做亮牌（可拒绝）**：想法一句话能复述、无歧义、无未知 → 亮牌"这不需要
    澄清：直接 /dev-spec 从对话综合（spec 备注注明来源），或属 [trivial] 小修"。
    用户坚持才建 need——need 是思考工具，不是流程税。
