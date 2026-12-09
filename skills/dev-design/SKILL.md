@@ -107,7 +107,8 @@ design 产物两段续写，中间态 `analyzed`，终态 `approved`。两形态
 - **确认后即取号落盘**：分析形态用 `claim design <slug> need <need-ID>`
   （文件名带 need 谱系前缀，frontmatter `need` 填父 need 的 ID 段）；方案
   形态用 `claim design <slug> spec <spec-ID>`（文件名带 spec 谱系前缀）；
-  analyzed design 续写方案段的不取号——沿既有文件补方案段。取号后随即落
+  重入续接的不取号（文件已在盘）——draft 续走沿既有文件续写，analyzed
+  design 续写方案段沿既有文件补方案段。取号后随即落
   draft 骨架：frontmatter + 标题 + 「共同拍板记录」节（P1 = 定视图 /
   定节拍板：所选清单 + 一句理由）+ 所选视图节标题（分析形态，待画）/
   方案段节标题（方案形态，待写）+ 「缺口与矛盾」节。提交留痕用
@@ -140,7 +141,7 @@ design 产物两段续写，中间态 `analyzed`，终态 `approved`。两形态
 ### 3.4 走查当场问（分析形态）
 
 - need `## 场景` 节逐条 Given/When/Then 在**所选视图**上走一遍（规程
-  references/walkthrough.md——走查面 = 所选视图，不是三视图全集），
+  references/walkthrough.md——走查面 = 所选视图，不是视图池全集），
   逐条留走查记录（走通 / 走不通、卡在哪）。
 - **走不通当场问人，二分处置**：
   - **设计层可解**（图上补元素 / 换画法能走通）→ 当场给 ≥2 具体选项请
@@ -151,7 +152,9 @@ design 产物两段续写，中间态 `analyzed`，终态 `approved`。两形态
     （补正走 dev-clarify 修订动线——使用者点名 confirmed need 编号要求
     修订 → 该 need 转 draft 续澄清，补正后重走定稿，不是设计现场改
     need）。
-  - 两种处置均留痕「缺口与矛盾」节：缺口描述 + 卡在哪张图 + 处置去向。
+  - 两支均不命中（图上补不了、也不属 need 场景缺陷）→ 当场亮牌说明、
+    留缺口节，出口归置由 §6.1 第 4 条承接（随 /dev-spec 归置）。
+  - 三种处置均留痕「缺口与矛盾」节：缺口描述 + 卡在哪张图 + 处置去向。
 
 ### 3.5 当场呈现（两形态）
 
