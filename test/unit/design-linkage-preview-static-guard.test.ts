@@ -244,8 +244,10 @@ test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.m
   // 基线 = 票 20261205-1a42 开工版（20261205-e0d8 合回 HEAD）实测值，本票开工时 shasum
   // 复核一致（FR-7 字面「dev-clarify 对基线零 diff」）。任何字节变更即红——改澄清级必须
   // 显式更新哈希并在工票留痕（need D3「澄清级样品规格一字不动」的机械编码）。
+  // SKILL.md 哈希随票 20261209-5b3d 显式拍板更新（spec 20261209-4ad3 实现决策「修订重入
+  // 增量」：§1 重入判定新增修订支一处行级增量，工票留痕）；prototype.md 基线未动。
   const baseline: readonly (readonly [string, string])[] = [
-    ['skills/dev-clarify/SKILL.md', '22ec6132a93edfe542ba1b05cc67931bd096aff0d1de1f34e5c2aebf3e48c8ac'],
+    ['skills/dev-clarify/SKILL.md', 'fdc716c657759f59734b8315813da74ae69cf2ca4828e8c0405de492af3c7765'],
     ['skills/dev-clarify/references/prototype.md', '2fcdfaec1ef16f5fa1ef894e8956f7f44e5fe52d5940f1dbb840f783517e1611'],
   ];
   const drifted = baseline.flatMap(([rel, expected]) => {

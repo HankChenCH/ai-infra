@@ -37,7 +37,7 @@
 
 | 技能 | 职责 |
 |---|---|
-| [dev-design](../skills/dev-design/SKILL.md) | 双形态（spec 20261120-fedf，规格见蓝图 §11.12）：分析形态 confirmed need → 信号清单亮牌点名 → mermaid 三视图系统分析 + 缺口与矛盾节，走查批准置 analyzed 指路 dev-spec；方案形态 approved spec → 模块划分 / 数据流 / seam / ADR，批准置 approved 指路 dev-plan；design 为可选产物 |
+| [dev-design](../skills/dev-design/SKILL.md) | 共同设计动线（spec 20261209-4ad3，规格见蓝图 §11.12）：定视图亮牌（按 need 场景从候选视图池增删确认，确认后才画）→ 概念层分批拍板 → 画所选视图 → 走查当场问 → 当场呈现 → 终确认；分析形态 confirmed need 经信号清单亮牌点名，走查批准置 analyzed 指路 dev-spec；方案形态 approved spec → 模块划分 / seam 清单固定、数据流 / ADR 索引可点名裁剪，批准置 approved 指路 dev-plan；design 为可选产物 |
 | [dev-research](../skills/dev-research/SKILL.md) | 技术调研 → 带一手来源引用的调研报告 |
 | [dev-release](../skills/dev-release/SKILL.md) | 语义化版本 + CHANGELOG + 发布检查单（tag 与推送是单向门，必须问人） |
 | [dev-docs](../skills/dev-docs/SKILL.md) | 面向人的文档维护：每条行为断言先核验后落笔 |
