@@ -3,6 +3,26 @@
 本项目的所有显著变更记录于此。
 格式遵循 Keep a Changelog（https://keepachangelog.com），版本遵循语义化版本。
 
+## [v0.7.0] - 2026-12-09
+
+### Added
+
+- 项目蓝图体系 round 1（spec 20261124-6c73 + 深化 20261124-7e10，PR #349，票 20261124-6543/f9e5/cfa8/7ce8/6366/6891 与 58b8/2df8/d86f/b584/2800）：新增 dev-blueprint 技能（skills/dev-blueprint/，五过程：立骨架 / 存量汇合 / 轮次回写 / 拆册与对账 / 施工装载面计算，单入口退化形态全链）；docs/blueprints/ 蓝图集落盘——项目主册（七段：定位与边界 / 入口索引 / 架构分层与模块地图 / 关键决策关联 / 共享术语节 / 修订记录段 / 待回写漂移标记行区）+ adoption/maintenance/skills/plugins 四入口册；GLOSSARY 项目术语章迁蓝图主册共享术语节（原章替换为指针行）；AGENTS.md「改动前必读」改从蓝图主册入、docs 目录全集口径补 overviews/retros/sessions；既有技能三处接线（dev-design 亮牌立骨架、setup-reconstruct 出口亮牌汇合、dev-implement 开工按入口装载）；深化（spec 20261124-7e10）：多入口立册、广谱漂移检测三处登记与漂移信号持久载体；守护测试 test/unit/blueprint-wiring-static-guard.test.ts。
+
+- arch-* 架构技能族 round 1 + round 2（spec 20261206-3707 / 20261206-091d，PR #355/#356；round 1 票 20261206-3a6f 治理先行 / 2a89 arch-design / 991a arch-baseline / 05bf arch-review；round 2 票 68c4 依赖规则③精确化 / da7d arch-assess 落册 / 86b3 arch-assess 技能 / fc74 arch-review 两态）：四新技能——skills/arch-design/（走查清单四题定架构与 ADR 留痕）、skills/arch-baseline/（架构基线分册建立/读入/跟随）、skills/arch-review/（架构基线对照审查与方案评审两态模式：入口对象判定 + 方案评审四题清单，dev-accept 走查轴接线）、skills/arch-assess/（既有库架构现状分析七段骨架）；dogfood 交付物：docs/standards/architecture.md（架构基线分册，十四模块计数）、ADR 20261206-762b（模块单体风格）/ 20261206-b93a（目录边界）、CODING_STANDARDS 索引行；全库枚举面 35→36 同批翻转；round 2 折回（need 20261206-cba5，验收 20261207-a53a passed）补基线十四模块计数、dep-gate 入 .sdlc 枚举、docs 目录全集口径三项。
+
+- 依赖方向机械门（票 20261206-badb，提交 a709743，spec 20261206-091d 判据①落支）：新增 .sdlc/dep-gate.sh，按 grep 可判定口径对架构基线依赖规则③做三形态拒绝，注册 .sdlc/config.sh `CHECK_LINT` 进 lint 面（check.sh all 即含）；全仓零误报与拒绝形态由 test/unit/dep-gate.test.ts 常驻钉住。
+
+- 调研归位 round 1（spec 20261122-c702，PR #346，票 20261123-9492/e5b2；验收 20261124-a369 passed）：dev-clarify 调研驱动法就地联动 dev-research——研究问题三要素规整 → 问题清单经用户确认 → Skill 工具就地触发检索出报告 → 结论回填 need 后才定稿（报告先于 spec，报告取号带 need 谱系前缀）；逃生舱退役——「转调研」不再是绕过查证过滤闸的通道，用户拒绝联动或 dev-research 不可用即条目标注「未经系统调研」；调研分两态归置（背景调研入 need、正式调研出报告落 docs/research/）；纯调研 need 直达 fulfilled 支出口以 ADR 20261124-4b4a 留痕；守护测试 test/unit/research-linkage-static-guard.test.ts。
+
+- worktree 全生命周期约定落地（spec 20261205-f264，PR #351，票 20261205-73c7/f49e/ef15；need 20261205-4410；验收 20261205-4bf6 passed）：条文分册 docs/standards/worktree-lifecycle.md（凡建 worktree 必落 `<repo>-runs/`、分支前缀分段、建用清扫四步）；check.sh 新增 worktree 子命令（`list` 只读列现场；`sweep` 仅回收已合回 BASE_REF 的白名单安全集合——merge-base 判据，未合并的列出不动 exit 0，从链接 worktree 调用时锚点不漂，票 20261205-f49e）；setup-workspace 同批 tests/test_worktree_cmd.py（355 用例行）；守护 test/unit/worktree-lifecycle-standards.test.ts 与 worktree-multirepo / worktree-run-residue 集成用例。
+
+- 样张保真两档制（spec 20261205-8685，PR #353，票 20261205-294c/1a42/e0d8；need 20261205-d1eb；验收 20261206-4643 passed）：dev-overview 样张与 design-* 原型升预览级（preview tier）并联动出样复述，新增 skills/dev-overview/references/preview-prototype.md；守护测试 test/unit/overview-preview-tier-static-guard.test.ts / design-linkage-preview-static-guard.test.ts / mock-tier-static-guard.test.ts（mock/preview 两档保真口径钉住）。
+
+### Changed
+
+- tracker 投影聚合化（spec 20261122-cda7，投影 issue #343；验收 20261122-39cc passed）：github/gitlab 适配器投影形态从逐产物建单改为聚合单——need 建聚合单，知识档与评审/验收/总览以评论进单，票不再单独投影；github.map 记账行随投影落盘（评论形态新口径首条 = 评审 20261122-5912，聚合单 #342）；双态资产整文件 cp 同步（.sdlc/trackers/ 与 skills/setup-workspace/assets/trackers/ 逐字一致）；替身测试 test/unit/github-adapter-stub.test.ts / gitlab-adapter-stub.test.ts 钉住调用面。
+
 ## [v0.6.0] - 2026-11-22
 
 ### Added
