@@ -10,7 +10,7 @@
 |---|---|
 | need | 需求纪要：业务目标、干系人、系统能力需求（FR-N）、场景、假设与风险。一轮迭代的最上层依据。 |
 | spec | 规格：用户视角的问题陈述、方案、用户故事、实现与测试决策、验收场景。改源码前的必要产物。 |
-| design | 技术方案与系统分析：分析段产三视图系统分析（流程 / 对象 / 数据模型 + 缺口与矛盾），方案段产模块划分、数据流、seam（测试边界）。配合 ADR 记录架构决策。 |
+| design | 技术方案与系统分析：分析段按 need 场景从候选视图池（流程模型 / 对象模型 / 数据模型 / 状态机图；时序图入池声明、分册待增补）选视图产系统分析，固定带「缺口与矛盾」「共同拍板记录」两节；方案段产模块划分、seam 清单（数据流、ADR 索引可点名裁剪）。配合 ADR 记录架构决策。 |
 | ticket | 工单：一张可独立开工、可独立验收的实现单元，分 feature / fix 两类，同池编号。 |
 | overview | 总览：开工前对单张 spec 名下产物的纯读合成文档，固定五节（全景一行、全景矩阵、黄金场景走查、样张、差距清单）；样张 UI 分支按保真两档制走预览级（口径见蓝图主册共享术语节）；过程档归置，详见项目术语章。 |
 | review | 评审报告：双轴（标准轴 + Spec 轴）findings 汇总，`tickets: []` 声明覆盖面。docs/reviews/ 另收架构审查报告 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review / arch-assess 落点，arch- 独立前缀与 spec 谱系前缀区分）。 |
@@ -24,7 +24,7 @@
 | 产物.状态 | 含义 | 谁推进 |
 |---|---|---|
 | need.draft | 需求澄清中，开放问题未清零 | dev-clarify |
-| need.confirmed | 澄清完成，可作为 spec 输入 | dev-clarify |
+| need.confirmed | 澄清完成，可作为 spec 输入；使用者点名要求修订时经 dev-clarify 修订重入转 draft 续澄清（修订回边：confirmed → draft），补正后重走定稿重新 confirmed | dev-clarify |
 | need.fulfilled | 成功标准全部核销、无未接受风险（终态） | dev-accept 收口序列，或纯调研支经用户通读拍板记账置位（记账出口：手动形态 dev-research 出口、就地联动形态 dev-clarify 出口） |
 | need.reconstructed | 逆向扫描 / 迁移沉淀的 need 落盘即置：不进正向待办流（frontier 不受理），phase 照常显示 | setup-reconstruct / setup-migrate |
 | spec.draft | 规格起草中 | dev-spec |
