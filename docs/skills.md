@@ -21,7 +21,7 @@
 | [dev-overview](../skills/dev-overview/SKILL.md) | 开工前总览：need/spec/design 与名下工票合成五节总览、走查归置缝隙；样张 UI 分支按保真档位预览级出样（三支：assets 引用 / 联动 design-ui 生成 / 自产兜底）并联动打开；名下票 ≥2 的 spec 须 reviewed 总览才准开工（单票豁免） |
 | [dev-implement](../skills/dev-implement/SKILL.md) | 按票实现：入口校验状态与依赖，出口跑全量检查 |
 | [dev-review](../skills/dev-review/SKILL.md) | 双轴评审：标准轴（写得对不对）+ Spec 轴（做的是不是要的），两轴阻断清零才放行 |
-| [dev-ship](../skills/dev-ship/SKILL.md) | 交付：PR 三节模板（Summary / Evidence / Merge Danger）、合并、工票 done |
+| [dev-ship](../skills/dev-ship/SKILL.md) | 交付：合并候选验收前置（调 dev-accept，passed 才卡合并门，rejected 指路 dev-fix）、PR 三节模板（Summary / Evidence / Merge Danger）、合并、工票 done、passed 收口序列承载 |
 | [dev-accept](../skills/dev-accept/SKILL.md) | 集成验收：逐条运行集成级场景、核销 FR 与业务成功标准，need 终态 fulfilled |
 
 **编排与循环**
