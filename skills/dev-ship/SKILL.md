@@ -19,7 +19,9 @@ description: 把已通过评审（review approved）的分支交付出去——�
 1. **重入判定先行**（按 docs/acceptance/ 盘上报告与合并状态判在途态）：
    - 当前 HEAD 已合入 BASE_REF（`git merge-base --is-ancestor` HEAD <BASE_REF>）→
      合并已完成，跳到 §4.3 收尾：工单没标 done 就补标，已全部 done 就走衔接出口
-     （报告已 passed → 承载收口序列与 fulfilled 门；无报告 → 补验收入口，见 §4.3）。
+     （报告已 passed → 承载收口序列与 fulfilled 门；报告 rejected → 缺陷指路
+     /dev-fix，重开归 dev-accept 重验判据，本技能不承载；无报告 → 补验收入口，
+     见 §4.3）。
    - 未合并而 docs/acceptance/ 已有本 spec 报告：`status: draft` → 续接验收，从没有
      结论的场景继续（§3.2）；`status: rejected`（终态）→ 停，指路 /dev-fix——修复合回
      （fix 票 approved 合回）后重入，带重验声明走 §3.2 重验；`status: passed` → 验收段
@@ -118,8 +120,8 @@ TRACKER 指向平台且 PR 已建 → 按确认的方式在平台合并；否则
    蒸馏五路（need 假设验证与残余风险折回 → spec「验收场景」修订 → ADR →
    standards/ → 蓝图回写）→ 清扫（删除该 spec 名下全部过程档与验收报告）→
    spec 置 done（frontmatter 改 `done`、追加 `done: <今日>`，validate 必须过、
-   publish 照旧）→ 恰一个 `[trivial]` 原子提交（蒸馏编辑 + 置 done 合为一次提交，
-   不产生中间态提交；流程状态落盘，不是绕门禁——dev-retro 可审计）。
+   publish 照旧）→ 恰一个 `[trivial]` 原子提交（蒸馏编辑 + 清扫删除 + 置 done
+   合为一次提交，不产生中间态提交；流程状态落盘，不是绕门禁——dev-retro 可审计）。
 3. 序列完成后处理 need（有 need 时）——**fulfilled 门（停点留人，沉默不算接受
    残余风险）**：成功标准逐条核销，残余风险为空或逐条经用户显式接受 → need
    `status` 改 `fulfilled`、追加 `fulfilled: <今日>`；存在未核销标准或未接受
