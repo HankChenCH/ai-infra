@@ -36,7 +36,8 @@ description: SDLC 开发流程总控（只读调度）：盘点全库流程产�
      IOC（每轮验收通过，可运行增量检查点）→ PR（need fulfilled，发布退出）。
      按所处阶段给一句建议措辞：初始期重心 clarify、细化期 spec+design、
      构造期 implement/review（design 默认跳过，除非新 ADR 级决策）、
-     交付期 ship/accept。纯判读层，不新增状态、不设阶段门禁。
+     交付期 accept/ship（合并候选验收前置——验收 passed 才卡合并门）。
+     纯判读层，不新增状态、不设阶段门禁。
 3. 全程只读，报告完即停，等用户指令。
 
 ## 2. next 模式：自动推进

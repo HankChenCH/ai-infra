@@ -1,10 +1,11 @@
 ---
 id: 20261209-4ad3
-status: approved
+status: done
 need: 20261209-a641
 round: 1
 created: 2026-12-09
 approved: 2026-12-09
+done: 2026-12-10
 ---
 # dev-design 共同设计化：按需选视图 + 概念层共同拍板 + 回复内当场呈现
 
@@ -62,7 +63,7 @@ dev-design 动线重写为**共同设计式**（分析形态与方案形态同�
 - [FR-1 | 工单级] Given need 场景偏状态流转，When 定视图亮牌，Then 候选含状态机图；Given 使用者选中无分册图种（时序），Then 亮牌声明兜底方式（SKILL 主文 + 既有分册纪律类比）。
 - [FR-2 | 工单级] Given 定视图确认，When 概念层拍板，Then 分批 3–5 问、陈述句确认优先、能查证不问人；ADR 级取舍以 ≥2 具体选项呈现。
 - [FR-3 | 工单级] Given 分析段完成，When 发出最终回复，Then 回复内嵌全部所选视图 mermaid 图 + 方案要点 + 逐图设计说明 + 走查与缺口结论；使用者不打开盘上文档即可判断。
-- [FR-4 | 工单级] Given 走查走不通且属设计层可解，When 当场问人，Then 以 ≥2 选项拍板续画并留痕缺口节；Given 属 need 场景漏写 / 写错，Then 指路 dev-clarify、本轮暂停续走、缺口留痕、need 本体不回改。
+- [FR-4 | 工单级] Given 走查走不通且属设计层可解，When 当场问人，Then 以 ≥2 选项拍板续画并留痕缺口节；Given 属 need 场景漏写 / 写错，Then 指路 dev-clarify、本轮暂停续走、缺口留痕、need 本体不回改。两支均不命中（卡点在设计层与需求层之外，如表达粒度取舍）→ 当场亮牌、留缺口节，出口归置由 /dev-spec 承接（实现落地为三态缺口行格式，边界行为按验收 20261210-0833 实测修订）。
 - [FR-4 | 工单级] Given 使用者点名 confirmed need 要求修订，When dev-clarify 重入判定，Then 该 need 转 draft 续澄清，补正后重走定稿（validate + publish + 重新 confirmed）。
 - [FR-5 | 工单级] Given 拍板完成且最终呈现已发出，When 终确认，Then 使用者显式批准才置 analyzed / approved；沉默不算批准。
 - [FR-6 | 工单级] Given 每批拍板，When 落盘，Then 「共同拍板记录」节逐条留痕（拍板点 + 结论 + 一句理由）；Given 会话中断后重入，Then 从盘上续接、已拍板项不重问。

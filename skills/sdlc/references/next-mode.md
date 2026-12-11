@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 1 | 存在 in-progress 工单 | dev-implement <NNNN>（重入，续接其 ## Progress） | 无决策点，出口自动进 dev-review |
 | 2 | 存在 implemented 工单，且没有任何 approved review 覆盖它 | dev-review | 阻断项修复策略 |
-| 3 | 存在 implemented 工单，且已被某张 approved review 覆盖 | dev-ship | **合并确认**（单向门） |
+| 3 | 存在 implemented 工单，且已被某张 approved review 覆盖 | dev-ship | **合并候选验收 rejected 停点（指路 /dev-fix）+ 合并确认（单向门）** |
 | 4 | frontier 多张可开工票同属一张 approved spec | 问询：整 spec 编排（默认，调 dev-execute <spec-id>）/ 单票（按"多张 ready 工单"原语义） | **编排 or 单票**；选单票且仍多张 → 再按默认最小编号问 |
 | 5 | frontier 非空（存在 ready 工单） | dev-implement；多张时先问用户（默认最小编号） | 单张无决策点；多张在总控问 |
 | 6 | 存在 spec approved 且它名下还没有任何工单 | dev-plan | 拆分粒度确认 |
