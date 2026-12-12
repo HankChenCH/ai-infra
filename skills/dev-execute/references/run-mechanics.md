@@ -523,8 +523,10 @@ fix 票合回——预演失败既有机制同款），顺序**"修复 → 评�
   - `## Evidence`：§8.1 收口门禁输出 + 逐票评审报告编号（docs/reviews/）+
     **验收报告编号、终态 passed 与硬伤/瑕疵结论摘要（docs/acceptance/，含重验
     轮次）**。
-  - `## Merge Danger`：单向门判定（合入 BASE_REF 后运行分支与票分支即清理，
-    不可逆）+ 影响半径（spec 名下全部票 + BASE_REF 消费方）。
+  - `## Merge Danger`：单向门 / 双向门判定 + 影响半径（spec 名下全部票 +
+    BASE_REF 消费方）。判定对象是**改动本身的功能可逆性**——合入 BASE_REF 后
+    回滚的路径与代价（revert 即净 / 需数据迁移或对外接口回滚 / 需下游配置联动）；
+    运行分支与票分支清理是流程惯例，不作判定依据（判据恒真即判定失义）。
 - 落点跟 TRACKER（dev-ship §3 同款）：github / gitlab → push 运行分支，`gh pr
   create` / `glab mr create`，CLI 未认证 → 抛决策问题，默认建议回落本地合并，
   不静默降级；local / codeup → 正文作为合并清单在会话中完整呈现。
