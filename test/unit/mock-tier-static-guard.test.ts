@@ -15,9 +15,9 @@
 //   assets 原型口径改文件数上限（工票验收标准 2 字面）。
 // - docs/blueprints/README.md 共享术语节：「样张」词条含保真档位口径、「保真档位」词条文件数 ≤5
 //   定稿口径（工票验收标准 3 字面）；修订记录段 v0.3 行注明 spec 20261205-8685。
-// - docs/skills.md（三技能描述 + 计数锚：标题总数 36、SKILL.md 链接数 = 已实现 36——arch-assess
-//   行随票 20261206-86b3 落盘改指 SKILL.md 同批翻转升档，红证留票 Progress）、
-//   README.md（项目状态行样张两档制句与 36 总数）、GLOSSARY.md 与
+// - docs/skills.md（三技能描述 + 计数锚：标题总数 42、SKILL.md 链接数 = 已实现 36——test-* 六技能
+//   治理先行建设中行暂指蓝图条目锚无 SKILL.md 链接，六实现票落地后随票翻转升 42、红证留票 Progress）、
+//   README.md（项目状态行样张两档制句与 42 总数）、GLOSSARY.md 与
 //   skills/setup-workspace/assets/GLOSSARY.md（overview 词条样张口径行，工票验收标准 4–5 字面）。
 //
 // 比对形态：正向 = 去空白后字面 includes（受守护 Markdown 有硬折行，全文与锚词两侧同规去空白）；
@@ -171,9 +171,9 @@ test('蓝图修订块：v1.50 版本行注明 spec 20261205-8685，§11.26 落�
   ]);
 });
 
-test('蓝图版本行随最新修订升至 1.56', () => {
-  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.56，[trivial] Merge Danger 判定口径修正——判功能可逆性不判流程清理）
-  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.56']);
+test('蓝图版本行随最新修订升至 1.57', () => {
+  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.57，test-* 测试技能族治理先行——蓝图六技能条目与术语登记）
+  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.57']);
 });
 
 // ── 正向：蓝图 §8 dev-overview 出口 cell（工票验收标准 1——联动出样契约与变更范围注记）──
@@ -342,23 +342,23 @@ test('docs/skills.md design-deliver 行：复述形态词在场', () => {
   assertAnchored([rowSkillsDeliver], ['复述']);
 });
 
-test('docs/skills.md：SKILL.md 链接唯一技能数 = 已实现 36（arch-assess 随票 20261206-86b3 落盘改指 SKILL.md 同批翻转），标题计数 36', () => {
+test('docs/skills.md：SKILL.md 链接唯一技能数 = 已实现 36（test-* 六技能治理先行建设中行暂指蓝图锚，实现票落地后随票翻转升 42），标题计数 42', () => {
   const names = [...skillsList.text.matchAll(/skills\/([a-z-]+)\/SKILL\.md/g)].map((m) => m[1]);
   assert.equal(
     new Set(names).size,
     36,
-    `docs/skills.md SKILL.md 链接唯一技能数应为 36（已实现随包技能全量在册；36 = 35 round 1 已实现 + arch-assess 票 20261206-86b3 落盘），实际 ${new Set(names).size}`,
+    `docs/skills.md SKILL.md 链接唯一技能数应为 36（已实现随包技能全量在册；test-* 六技能建设中行暂指蓝图条目锚、无 SKILL.md 链接，六实现票落地后随票翻转升 42），实际 ${new Set(names).size}`,
   );
-  assert.equal(skillsList.text.includes('技能清单（36 个）'), true, 'docs/skills.md 标题计数应保持「技能清单（36 个）」（36 = 35 round 1 已实现 + arch-assess）');
+  assert.equal(skillsList.text.includes('技能清单（42 个）'), true, 'docs/skills.md 标题计数应保持「技能清单（42 个）」（42 = 36 已实现 + test-* 六技能治理先行建设中）');
 });
 
 // ── 正向：README 项目状态行（工票验收标准 5 前半——README 面落点）──
 
-test('README：样张两档制交付句在场且技能总数 36（全量已实现在盘）', () => {
+test('README：样张两档制交付句在场且技能总数 42（36 已实现 + test-* 六技能治理先行建设中）', () => {
   assertAnchored([readme], [
     '样张',
     'spec 20261205-8685',
-    '36 个技能',
+    '42 个技能',
   ]);
 });
 
