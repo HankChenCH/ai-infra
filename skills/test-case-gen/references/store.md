@@ -30,7 +30,7 @@
 | 状态 | 判定依据（机械可复现） |
 |---|---|
 | 留存 | 用例存在于库（TestHub 库目录在册 / `docs/test/cases/` 文件在盘） |
-| 执行轮次 | TestHub 测试计划（`提测验收 <需求标识> <日期>`，逐用例 `update_test_result`：PASS / FAILURE / POSTPONE）或本地 `docs/test/runs/<轮次>.md` 台账同构记录 |
+| 执行轮次 | TestHub 测试计划（`提测验收 <需求标识> <日期>`，逐用例 `update_test_result`：PASS / FAILURE / POSTPONE）或本地 `docs/test/runs/<需求标识>-<轮次>.md` 台账同构记录 |
 | 稳定 | 连续 N 轮执行 PASS（**N=2 本轮拍板值**）；环境阻塞轮（POSTPONE）不计入、不打断连续计数 |
 | 已转化 | `test/smoke/` 下存在头注 `// TC-<NNN>` 的脚本（头注缺失即对号断链 = 视为未转化） |
 
@@ -44,9 +44,9 @@
 | 查用例 | TC 编号无直查端点：先 `search_testcases` 按标题命中取条目 id，再 `get_testcase` 读详情 | 读 `cases/*.md` |
 | 改用例 | 删旧建新（`delete_testcase` + `create_testcase`），标题不变 | 直接编辑文件 |
 | 删用例 | `delete_testcase` | 删文件 |
-| 记轮次 | 建测试计划 + 逐用例 `update_test_result` | `docs/test/runs/<轮次>.md` 台账 |
+| 记轮次 | **宿主无建测试计划端点（实测）** → 亮牌提示后即转本地台账继续执行（不停等，零人工红线）；有在册计划时逐用例 `update_test_result` | `docs/test/runs/<需求标识>-<轮次>.md` 台账 |
 
-- 已实测宿主工具面事实：无 TestHub 建库端点、无用例更新原语、建用例负责人必填、建用例目录 id 必填（根不可直接落）、无目录删除原语、TC 编号无按 id 直查端点（先按标题检索取 id）。
+- 已实测宿主工具面事实：无 TestHub 建库端点、无建测试计划端点、无用例更新原语、建用例负责人必填、建用例目录 id 必填（根不可直接落）、无目录删除原语、TC 编号无按 id 直查端点（先按标题检索取 id）；测试计划读取与逐用例 update_test_result 端点在册可用。
 - 无 TestHub 环境（宿主无云效工具或用户选本地）：全量走本地路径，口径上表右列。
 
 ## 4. 修订纪律
