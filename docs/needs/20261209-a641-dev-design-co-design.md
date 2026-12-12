@@ -1,8 +1,9 @@
 ---
 id: 20261209-a641
-status: confirmed
+status: fulfilled
 created: 2026-12-09
 confirmed: 2026-12-09
+fulfilled: 2026-12-10
 ---
 # dev-design 共同设计化改造：按需选视图 + 概念层共同拍板 + 回复内当场呈现
 

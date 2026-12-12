@@ -1,17 +1,17 @@
 # 技能入口主册（skills）
 
-> 使用者群体：技能作者与维护者——36 个技能正源的设计与规格面。
+> 使用者群体：技能作者与维护者——42 个技能正源的设计与规格面（36 已实现、test-\* 六技能治理先行建设中）。
 > 设计真相源：[docs/sdlc-skills-blueprint.md](../../sdlc-skills-blueprint.md)（治理规则「先改文档再改技能」）；流程规则唯一来源：[docs/METHOD.md](../../METHOD.md)；技能清单：[docs/skills.md](../../skills.md)。
 
 ## 定位与边界（入口范围）
 
-- **是什么**：`skills/` 正源 36 技能（sdlc 总控 / setup-\* / dev-\* 脊柱 / design-\* / arch-\* 架构治理 / ref-\* 参考层），安装器原样拷入目标项目；每技能 SKILL.md + references/ 自含。
+- **是什么**：`skills/` 正源 42 技能（36 已实现、test-\* 六技能治理先行建设中；sdlc 总控 / setup-\* / dev-\* 脊柱 / design-\* / arch-\* 架构治理 / test-\* 测试 / ref-\* 参考层），安装器原样拷入目标项目；每技能 SKILL.md + references/ 自含。
 - **不是什么**：不覆盖安装器（→ adoption 入口）、插件资产（→ plugins 入口）；不承载具体项目的轮次产物（need / spec / design / ticket 照旧归 docs/ 各目录）。
 - **双态同步坑**：改 skills/ 内容后 docs/skills.md 技能清单与包内清单须同步，`verify-pack` 对账不过即拒绝发布。
 
 ## 模块面（本入口归属模块）
 
-- `skills/`：36 技能目录（已清点：`ls -d skills/*/ | wc -l` = 36）。
+- `skills/`：42 技能清单面（36 已实现目录在盘已清点：`ls -d skills/*/ | wc -l` = 36；test-\* 六目录随实现票落地）。
 - `docs/sdlc-skills-blueprint.md`：设计真相源——改任何技能前先改其对应规格。
 - `docs/skills.md`：技能清单，与包内清单由 verify-pack 相等校验守护。
 
@@ -26,8 +26,13 @@
 
 ## 入口专属术语节
 
-（暂无——见[项目主册共享术语节](../README.md#共享术语节)。）
+- **测试用例库** —— test-\* 技能族的需求级测试资产库：按 TC 编号组织的用例集（标题 `TC-<NNN>：<标题>` 查重递增，介质与覆盖类别标签、来源行、审核留痕行），双后端存储（云效 TestHub MCP 读写 / 本地 docs/test/cases/ markdown 兜底），生命周期状态全部派生不存储——留存 = 在库、稳定 = 连续 N 轮执行 PASS（N=2 本轮拍板值，环境阻塞轮不计入不打断）、已转化 = 冒烟脚本头注对号；共享约定 store.md 整文件五份拷贝随消费技能（首次出现：need 20261212-c05e）。
+- **环境档案** —— test-\* 技能族的项目级测试上下文档案，分档存储：非敏感段（项目背景、环境地址、角色与业务规则要点）存共享后端（TestHub 用例库「环境档案」目录，无 TestHub 时本地 docs/test/env.md），敏感段（操作端账号密码）存本地 docs/test/env.secret.local.md（gitignore）以 `${键名}` 引用，解析缺键即停不拿空值硬跑；档案条目更新 = 删旧建新标题不变对号（TestHub 无用例更新原语）（首次出现：need 20261212-c05e）。
+- **提测验收门** —— test-accept 承载的独立验收门：测试人员触发后零人工逐用例端对端执行并自动判定三态（PASS / FAILURE / 环境阻塞单列 POSTPONE），轮次结果落 TestHub 测试计划（每轮一个计划 + update_test_result 原生写路径）或本地 runs 台账，报告落 docs/test/reports/ 自证；与 dev-accept 的使用方/消费方视角验收互为独立新门，不串联 dev-\* 链（首次出现：need 20261212-c05e）。
+- **冒烟脚本** —— 由已稳定用例转化的自足自动化脚本：Web → playwright、小程序 → miniprogram-automator 双介质形态（头注引用 TC 编号），落目标项目 test/smoke/<介质>/，无智能体依赖可 CI 直跑；转化时机 = 连续 2 轮 PASS 提示 + 人确认（首次出现：need 20261212-c05e）。
+- **归因三分** —— test-triage 的回归失败分流判据：真缺陷（功能行为不符预期、脚本操作正确）→ 经 tracker 投影体系开缺陷单（标题 `[TC-NNN]`，`.sdlc/trackers/<tracker>.map` 台账幂等防重）；脚本问题（选择器失效、等待不足、脚本自身缺陷）→ 修脚本不自动 git 提交；环境 / 数据类（账号失效、数据被改）→ 处置建议修档案补数据，不开缺陷单不误修脚本（首次出现：need 20261212-c05e）。
 
 ## 修订记录段
 
 - v0.1 / 2026-11-25 / 立骨架：随四入口拍板首建。
+- v0.2 / 2026-12-12 / test-\* 测试技能族治理先行（need 20261212-c05e / spec 20261212-f428 / 票 20261212-fd04，蓝图 v1.57 同批）：入口专属术语节登记五词条（测试用例库 / 环境档案 / 提测验收门 / 冒烟脚本 / 归因三分）；定位行 / 模块面行计数 36 → 42（36 已实现、test-\* 六技能治理先行建设中）。

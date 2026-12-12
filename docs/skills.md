@@ -1,6 +1,6 @@
-# 技能清单（36 个）
+# 技能清单（42 个）
 
-本清单与仓库 [skills/](../skills/) 目录人工同步（改技能时自查，当前无机器门禁守护清单本身）；36 个已实现技能随 npm 包 `@hankchen/infra` 原样分发。
+本清单与仓库 [skills/](../skills/) 目录人工同步（改技能时自查，当前无机器门禁守护清单本身）；42 个技能中 36 个已实现随 npm 包 `@hankchen/infra` 原样分发，test-\* 六技能治理先行建设中（暂指蓝图条目锚，实现票落地后改指 SKILL.md）。
 
 **总控与初始化**
 
@@ -64,6 +64,19 @@
 | [arch-baseline](../skills/arch-baseline/SKILL.md) | 架构基线分册（docs/standards/architecture.md 单册 + CODING_STANDARDS.md 索引登记）建立 / 读入 / 跟随，同名分册不覆盖（规格见蓝图 §11.28） |
 | [arch-review](../skills/arch-review/SKILL.md) | 实施期对照架构基线审查（审计态，缺省）+ 架构方案文档评审（方案态，四题走查；报告 frontmatter 标注 `mode: audit\|plan`，audit 缺省兼容）：报告落 docs/reviews/（arch- 前缀形态），结论逐条落模块与证据，偏离项开 dev-fix 票两模式同款；手动随时触发（规格见蓝图 §11.29） |
 | [arch-assess](../skills/arch-assess/SKILL.md) | 既有代码库架构现状分析：扫描模块清单与依赖方向实录（证据给 文件:行），有基线逐模块对照出偏离预检清单，报告落 docs/reviews/（arch- 前缀形态，assess 模式）；手动随时触发（规格见蓝图 §11.30） |
+
+**测试（test-\* 套件）**
+
+面向目标项目测试人员的独立测试技能族：测试人员独立管理、手动触发，与 dev-\* 链零串联（提测验收门与 dev-accept 的消费方视角验收互为独立新门）；测试产物落目标项目 docs/test/ 与 test/smoke/。六技能治理先行建设中（行暂指蓝图条目锚，实现票落地后改指 SKILL.md）。
+
+| 技能 | 职责 |
+|---|---|
+| [test-env](./sdlc-skills-blueprint.md#1131-test-env) | 环境档案分档建档与维护：非敏感段（背景 / 地址 / 角色 / 业务规则要点）存共享后端（TestHub「环境档案」目录）、敏感段（操作端账号）存本地 gitignore 文件以 `${键名}` 引用，缺键即停；无 TestHub 全本地兜底（规格见蓝图 §11.31） |
+| [test-case-gen](./sdlc-skills-blueprint.md#1132-test-case-gen) | 需求材料（need 文档引用或手动描述）+ 环境档案 → 六类别覆盖用例草稿（本地不落云）→ 人工补充 → 审核留痕落库（TC 编号递增、介质与覆盖类别标签；store.md 正本）（规格见蓝图 §11.32） |
+| [test-accept](./sdlc-skills-blueprint.md#1133-test-accept) | 提测零人工验收：逐用例真实操作取证、三态判定（PASS / FAILURE / 环境阻塞单列）、TestHub 测试计划承载轮次、报告落 docs/test/reports/ 自证、重验两态（规格见蓝图 §11.33） |
+| [test-smoke](./sdlc-skills-blueprint.md#1134-test-smoke) | 稳定用例（连续 2 轮 PASS）→ 双介质冒烟脚本转化（Web playwright / 小程序 automator，头注 TC 对号、自足可 CI 直跑）+ 独立冒烟执行（规格见蓝图 §11.34） |
+| [test-regress](./sdlc-skills-blueprint.md#1135-test-regress) | 双重回归执行器：新需求用例验收 + 存量冒烟脚本同跑、双来源聚合汇总报告、重验两态（规格见蓝图 §11.35） |
+| [test-triage](./sdlc-skills-blueprint.md#1136-test-triage) | 归因三分：真缺陷 → tracker 缺陷单（台账幂等）/ 脚本问题 → 修脚本不自动提交 / 环境 / 数据类 → 处置建议（规格见蓝图 §11.36） |
 
 **参考层（内部参考，被流程技能装载，不独立调用）**
 

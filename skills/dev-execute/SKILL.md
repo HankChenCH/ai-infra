@@ -185,7 +185,8 @@ rejected 重验环与二轮 rejected 待判断升级提问；v1.33 浏览器场�
 3. **准备 PR**：验收 passed 后按 dev-ship 前半三节模板写 PR 正文：`## Summary`
    （运行视图：几层几票、逐票一句话）/ `## Evidence`（收口门禁输出 + 逐票评审报告
    编号 + **验收报告编号、终态 passed 与硬伤/瑕疵结论摘要**）/ `## Merge Danger`
-   （单向门判定 + 影响半径）。落点跟 TRACKER 走（dev-ship §3 同款）：平台建 PR；
+   （单向门 / 双向门判定 + 影响半径——判定改动本身的功能可逆性，细则见
+   run-mechanics §8.3）。落点跟 TRACKER 走（dev-ship §3 同款）：平台建 PR；
    local 则正文作为合并清单在会话中完整呈现，不让用户盲批。
 4. **pre-push**：`.sdlc/check.sh pre-push` 必须通过——它机械校验运行分支领先
    提交中全部 implemented 票都有 approved 评审覆盖。不过 → §8 异常流。
