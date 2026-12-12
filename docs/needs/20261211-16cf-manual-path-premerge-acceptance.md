@@ -1,6 +1,6 @@
 ---
 id: 20261211-16cf
-status: confirmed
+status: fulfilled
 created: 2026-12-11
 confirmed: 2026-12-11
 ---
@@ -85,3 +85,4 @@ confirmed: 2026-12-11
 - D2 → rejected 停下指路 /dev-fix，不引入自动重验环（去向 FR-3 / FR-5 / 非目标 3）
 - D3 → 缺省形态保留为已合并 spec 补验收入口（去向 FR-4 / 非目标 4）
 - D4 → 全量检查复用转假设 A2，spec 层细化（去向 A2）
+fulfilled: 2026-12-11
