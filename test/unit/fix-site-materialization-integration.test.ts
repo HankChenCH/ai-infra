@@ -211,3 +211,62 @@ test('未物化对照组：现场内提交被 commit-msg 门拦截并点名工�
     fs.rmSync(ws, { recursive: true, force: true });
   }
 });
+
+// ── 并发隔离演练（双现场 fixture）：各自提交各自过门，主工作区与对方现场零波及 ──
+
+test('并发隔离：双 fix 现场各自提交各自过门，主工作区与对方现场零波及、提交各在各的分支（FR-1 痛点四项核销）', (t) => {
+  if (!gitAvailable()) {
+    t.skip('报因：PATH 无 git——双现场并发隔离演练不可跑，集成实证缺失须补环境后重跑');
+    return;
+  }
+  const ticketA = '20261213-c0de';
+  const ticketB = '20261213-beef';
+  const { ws, proj, runs } = makeFixFixture();
+  try {
+    // Given：两张 fix 票各翻 in-progress，双现场各自建场各自物化（真实并发形态）
+    writeFixTicket(proj, ticketA);
+    writeFixTicket(proj, ticketB);
+    const siteA = addFixWorktree(proj, runs, ticketA);
+    const siteB = addFixWorktree(proj, runs, ticketB);
+    materialize(proj, siteA);
+    materialize(proj, siteB);
+    // When：两现场各自改码、各自提交（各自过各自的 commit-msg 门——hook 各自读
+    // 各自现场的物化副本）；并各在各自现场内显式跑一次门禁命令
+    fs.writeFileSync(path.join(siteA, 'feature-a.txt'), 'a\n');
+    gitRun(siteA, ['add', '-A']);
+    gitRun(siteA, ['commit', '-q', '-m', `[#${ticketA}] A 现场修复`]);
+    fs.writeFileSync(path.join(siteB, 'feature-b.txt'), 'b\n');
+    gitRun(siteB, ['add', '-A']);
+    gitRun(siteB, ['commit', '-q', '-m', `[#${ticketB}] B 现场修复`]);
+    const msgA = path.join(ws, 'msg-a.txt');
+    fs.writeFileSync(msgA, `[#${ticketA}] A 现场修复\n`);
+    const gateA = runCheck(siteA, ['commit-msg', msgA]);
+    assert.equal(gateA.status, 0, `A 现场内门禁须通过\n输出：\n${gateA.out}`);
+    const msgB = path.join(ws, 'msg-b.txt');
+    fs.writeFileSync(msgB, `[#${ticketB}] B 现场修复\n`);
+    const gateB = runCheck(siteB, ['commit-msg', msgB]);
+    assert.equal(gateB.status, 0, `B 现场内门禁须通过\n输出：\n${gateB.out}`);
+    // Then：提交各在各的分支——A 提交只在 fix/A、B 提交只在 fix/B
+    const logA = gitRun(siteA, ['log', `fix/${ticketA}`, '--format=%s']);
+    const logB = gitRun(siteB, ['log', `fix/${ticketB}`, '--format=%s']);
+    assert.ok(logA.includes(`[#${ticketA}]`) && !logA.includes(`[#${ticketB}]`), `A 分支须只含 A 提交\n${logA}`);
+    assert.ok(logB.includes(`[#${ticketB}]`) && !logB.includes(`[#${ticketA}]`), `B 分支须只含 B 提交\n${logB}`);
+    // Then：主工作区零波及——main 工作树无两现场改动文件、git 状态干净、分支零混入
+    assert.ok(!fs.existsSync(path.join(proj, 'feature-a.txt')), '主工作区不得出现 A 现场改动文件');
+    assert.ok(!fs.existsSync(path.join(proj, 'feature-b.txt')), '主工作区不得出现 B 现场改动文件');
+    assert.equal(
+      gitRun(proj, ['status', '--porcelain']).trim(),
+      '',
+      '主工作区 git 状态须干净（零改动）',
+    );
+    const mainLog = gitRun(proj, ['log', 'main', '--format=%s']);
+    assert.ok(!mainLog.includes(`[#${ticketA}]`) && !mainLog.includes(`[#${ticketB}]`), 'main 不得混入任一现场提交');
+    // Then：对方现场零波及——A 现场无 B 的改动文件且状态干净，反之亦然
+    assert.ok(!fs.existsSync(path.join(siteA, 'feature-b.txt')), 'A 现场不得出现 B 现场改动文件');
+    assert.ok(!fs.existsSync(path.join(siteB, 'feature-a.txt')), 'B 现场不得出现 A 现场改动文件');
+    assert.equal(gitRun(siteA, ['status', '--porcelain']).trim(), '', 'A 现场 git 状态须干净');
+    assert.equal(gitRun(siteB, ['status', '--porcelain']).trim(), '', 'B 现场 git 状态须干净');
+  } finally {
+    fs.rmSync(ws, { recursive: true, force: true });
+  }
+});
