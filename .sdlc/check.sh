@@ -863,7 +863,7 @@ cmd_validate() {
 # （merge-base 对 BASE_REF）才 worktree remove + branch -d，其余列出不动 exit 0；
 # -D/--force/时间阈值不存在于命令面。run/ 前缀现场同款判别（f264 实现决策 4）；
 # fix/ 前缀同款（20261213-0935 实现决策 4/7：归属列扩 fix，信号判别与安全集合零改动）；
-# 约定目录 <repo>-runs/ 与主工作区平级（实现决策 5；runs 锚主工作区与
+# 约定目录 <repo>-runs/ 与主工作区平级（f264 实现决策 5；runs 锚主工作区与
 # wt_main_path 同源，从链接 worktree 调用时锚点不漂）。输出行格式：
 #   [现场] <path> 分支=<b> 归属=<dev-execute|adhoc|fix|未知> 信号=<词…|（无）>
 #   [悬空] <path> …（同构，prunable 计入信号）
