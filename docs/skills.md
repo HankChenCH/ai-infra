@@ -1,6 +1,6 @@
 # 技能清单（42 个）
 
-本清单与仓库 [skills/](../skills/) 目录人工同步（改技能时自查，当前无机器门禁守护清单本身）；42 个技能中 36 个已实现随 npm 包 `@hankchen/infra` 原样分发，test-\* 六技能治理先行建设中（暂指蓝图条目锚，实现票落地后改指 SKILL.md）。
+本清单与仓库 [skills/](../skills/) 目录人工同步（改技能时自查，当前无机器门禁守护清单本身）；42 个已实现技能随 npm 包 `@hankchen/infra` 原样分发。
 
 **总控与初始化**
 
@@ -19,9 +19,9 @@
 | [dev-spec](../skills/dev-spec/SKILL.md) | need/对话 → spec：固定模板，验收场景带 FR 追溯（孤儿报错），round 1 圈风险最大的最小范围 |
 | [dev-plan](../skills/dev-plan/SKILL.md) | spec → 工票：tracer-bullet 垂直切片，`blocked-by` 阻塞边 |
 | [dev-overview](../skills/dev-overview/SKILL.md) | 开工前总览：need/spec/design 与名下工票合成五节总览、走查归置缝隙；样张 UI 分支按保真档位预览级出样（三支：assets 引用 / 联动 design-ui 生成 / 自产兜底）并联动打开；名下票 ≥2 的 spec 须 reviewed 总览才准开工（单票豁免） |
-| [dev-implement](../skills/dev-implement/SKILL.md) | 按票实现：入口校验状态与依赖，出口跑全量检查 |
+| [dev-implement](../skills/dev-implement/SKILL.md) | 按票实现：入口校验状态与依赖（fix 票默认建隔离现场 + 物化过门，豁免/重入分叉），出口跑全量检查 |
 | [dev-review](../skills/dev-review/SKILL.md) | 双轴评审：标准轴（写得对不对）+ Spec 轴（做的是不是要的），两轴阻断清零才放行 |
-| [dev-ship](../skills/dev-ship/SKILL.md) | 交付：合并候选验收前置（调 dev-accept，passed 才卡合并门，rejected 指路 dev-fix）、PR 三节模板（Summary / Evidence / Merge Danger）、合并、工票 done、passed 收口序列承载 |
+| [dev-ship](../skills/dev-ship/SKILL.md) | 交付：合并候选验收前置（调 dev-accept，passed 才卡合并门，rejected 指路 dev-fix）、PR 三节模板（Summary / Evidence / Merge Danger）、合并、工票 done、passed 收口序列承载、fix 票合并后清现场三步（报告回主工作区 → 票 done → 清现场） |
 | [dev-accept](../skills/dev-accept/SKILL.md) | 集成验收：逐条运行集成级场景、核销 FR 与业务成功标准，need 终态 fulfilled |
 
 **编排与循环**
@@ -67,16 +67,16 @@
 
 **测试（test-\* 套件）**
 
-面向目标项目测试人员的独立测试技能族：测试人员独立管理、手动触发，与 dev-\* 链零串联（提测验收门与 dev-accept 的消费方视角验收互为独立新门）；测试产物落目标项目 docs/test/ 与 test/smoke/。六技能治理先行建设中（行暂指蓝图条目锚，实现票落地后改指 SKILL.md）。
+面向目标项目测试人员的独立测试技能族：测试人员独立管理、手动触发，与 dev-\* 链零串联（提测验收门与 dev-accept 的消费方视角验收互为独立新门）；测试产物落目标项目 docs/test/ 与 test/smoke/。六技能随 spec 20261212-f428 round 1 全部交付（2026-12-13，行指向 SKILL.md）。
 
 | 技能 | 职责 |
 |---|---|
-| [test-env](./sdlc-skills-blueprint.md#1131-test-env) | 环境档案分档建档与维护：非敏感段（背景 / 地址 / 角色 / 业务规则要点）存共享后端（TestHub「环境档案」目录）、敏感段（操作端账号）存本地 gitignore 文件以 `${键名}` 引用，缺键即停；无 TestHub 全本地兜底（规格见蓝图 §11.31） |
-| [test-case-gen](./sdlc-skills-blueprint.md#1132-test-case-gen) | 需求材料（need 文档引用或手动描述）+ 环境档案 → 六类别覆盖用例草稿（本地不落云）→ 人工补充 → 审核留痕落库（TC 编号递增、介质与覆盖类别标签；store.md 正本）（规格见蓝图 §11.32） |
-| [test-accept](./sdlc-skills-blueprint.md#1133-test-accept) | 提测零人工验收：逐用例真实操作取证、三态判定（PASS / FAILURE / 环境阻塞单列）、TestHub 测试计划承载轮次、报告落 docs/test/reports/ 自证、重验两态（规格见蓝图 §11.33） |
-| [test-smoke](./sdlc-skills-blueprint.md#1134-test-smoke) | 稳定用例（连续 2 轮 PASS）→ 双介质冒烟脚本转化（Web playwright / 小程序 automator，头注 TC 对号、自足可 CI 直跑）+ 独立冒烟执行（规格见蓝图 §11.34） |
-| [test-regress](./sdlc-skills-blueprint.md#1135-test-regress) | 双重回归执行器：新需求用例验收 + 存量冒烟脚本同跑、双来源聚合汇总报告、重验两态（规格见蓝图 §11.35） |
-| [test-triage](./sdlc-skills-blueprint.md#1136-test-triage) | 归因三分：真缺陷 → tracker 缺陷单（台账幂等）/ 脚本问题 → 修脚本不自动提交 / 环境 / 数据类 → 处置建议（规格见蓝图 §11.36） |
+| [test-env](../skills/test-env/SKILL.md) | 环境档案分档建档与维护：非敏感段（背景 / 地址 / 角色 / 业务规则要点）存共享后端（TestHub「环境档案」目录）、敏感段（操作端账号）存本地 gitignore 文件以 `${键名}` 引用，缺键即停；无 TestHub 全本地兜底（规格见蓝图 §11.31） |
+| [test-case-gen](../skills/test-case-gen/SKILL.md) | 需求材料（need 文档引用或手动描述）+ 环境档案 → 六类别覆盖用例草稿（本地不落云）→ 人工补充 → 审核留痕落库（TC 编号递增、介质与覆盖类别标签；store.md 正本）（规格见蓝图 §11.32） |
+| [test-accept](../skills/test-accept/SKILL.md) | 提测零人工验收：逐用例真实操作取证、三态判定（PASS / FAILURE / 环境阻塞单列）、TestHub 测试计划承载轮次、报告落 docs/test/reports/ 自证、重验两态（规格见蓝图 §11.33） |
+| [test-smoke](../skills/test-smoke/SKILL.md) | 稳定用例（连续 2 轮 PASS）→ 双介质冒烟脚本转化（Web playwright / 小程序 automator，头注 TC 对号、自足可 CI 直跑）+ 独立冒烟执行（规格见蓝图 §11.34） |
+| [test-regress](../skills/test-regress/SKILL.md) | 双重回归执行器：新需求用例验收 + 存量冒烟脚本同跑、双来源聚合汇总报告、重验两态（规格见蓝图 §11.35） |
+| [test-triage](../skills/test-triage/SKILL.md) | 归因三分：真缺陷 → tracker 缺陷单（台账幂等）/ 脚本问题 → 修脚本不自动提交 / 环境 / 数据类 → 处置建议（规格见蓝图 §11.36） |
 
 **参考层（内部参考，被流程技能装载，不独立调用）**
 

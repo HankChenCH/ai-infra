@@ -171,9 +171,9 @@ test('蓝图修订块：v1.50 版本行注明 spec 20261205-8685，§11.26 落�
   ]);
 });
 
-test('蓝图版本行随最新修订升至 1.58', () => {
-  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.58，test-triage 兜底台账落点登记——T7 评审阻断治理先行回写）
-  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.58']);
+test('蓝图版本行随最新修订升至 1.60', () => {
+  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.60，fix 修复会话 worktree 隔离治理先行——蓝图三处修订批，票 20261213-a6cb）
+  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.60']);
 });
 
 // ── 正向：蓝图 §8 dev-overview 出口 cell（工票验收标准 1——联动出样契约与变更范围注记）──
@@ -342,14 +342,14 @@ test('docs/skills.md design-deliver 行：复述形态词在场', () => {
   assertAnchored([rowSkillsDeliver], ['复述']);
 });
 
-test('docs/skills.md：SKILL.md 链接唯一技能数 = 已实现 36（test-* 六技能治理先行建设中行暂指蓝图锚，实现票落地后随票翻转升 42），标题计数 42', () => {
+test('docs/skills.md：SKILL.md 链接唯一技能数 = 42（test-* 六技能 round 1 交付翻指 SKILL.md 同批翻转），标题计数 42', () => {
   const names = [...skillsList.text.matchAll(/skills\/([a-z-]+)\/SKILL\.md/g)].map((m) => m[1]);
   assert.equal(
     new Set(names).size,
-    36,
-    `docs/skills.md SKILL.md 链接唯一技能数应为 36（已实现随包技能全量在册；test-* 六技能建设中行暂指蓝图条目锚、无 SKILL.md 链接，六实现票落地后随票翻转升 42），实际 ${new Set(names).size}`,
+    42,
+    `docs/skills.md SKILL.md 链接唯一技能数应为 42（42 = 36 round 1 前已实现 + test-* 六技能随 spec 20261212-f428 round 1 交付翻指），实际 ${new Set(names).size}`,
   );
-  assert.equal(skillsList.text.includes('技能清单（42 个）'), true, 'docs/skills.md 标题计数应保持「技能清单（42 个）」（42 = 36 已实现 + test-* 六技能治理先行建设中）');
+  assert.equal(skillsList.text.includes('技能清单（42 个）'), true, 'docs/skills.md 标题计数应保持「技能清单（42 个）」（42 = 全部已实现）');
 });
 
 // ── 正向：README 项目状态行（工票验收标准 5 前半——README 面落点）──

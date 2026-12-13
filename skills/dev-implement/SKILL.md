@@ -30,6 +30,30 @@ description: 按 docs/tickets/ 中的工单实现功能。入口校验工单状�
 
 全部通过后：立即把工单 frontmatter 的 `status` 改为 `in-progress`。
 
+### fix 票入口建现场分叉（工单 `type: fix` 专属；type: fix 开工核对现场四分支）
+
+工单 `type: fix` 的开工在既有入口门禁（票 ready / spec approved / 依赖齐）全部通过、
+票翻 in-progress 之后，先核对隔离现场再进实现。feature 票与手动直调路径零改动：
+不建现场、不物化，本段整段跳过；dev-fix 出口契约零改动（仍立即调 dev-implement）。
+
+- **无现场 → 问人**（默认建议建现场）。用户显式拒绝 → 豁免：票 Progress 留痕
+  「用户显式豁免，主工作区直修」+ 并发互踩风险亮牌一次，走现行主工作区路径、
+  行为零变化，风险单向落在豁免侧（豁免会话不建现场、不物化）。
+- **有现场 → 视为重入续办**：进既有现场、不重建（中断续办不重复建现场）；
+  票 ready 但现场在盘的失配态亮牌一次，按现场续办并把票对齐 in-progress。
+- **按分册建现场**（位置与建步全套按 docs/standards/worktree-lifecycle.md）：
+  建前 `git worktree list` 查重 → `git worktree add` → 建后核对条目在位（建前三查）；
+  查重命中即中止建现场——列出现场供选复用 / 清扫 / 换名，不静默覆盖。
+  目录 `<repo>-runs/<fix票ID段>-fix/`、分支 `fix/<fix票ID段>`，目录名与分支名
+  同构（一侧可机械互推另一侧）。
+- **物化过程档四目录**：建现场后立即把主工作区 docs/tickets、docs/reviews、
+  docs/acceptance、docs/overviews 四目录盘上复制进现场——untracked、不进任何提交
+  （ADR 0003 裁决 1 收编：清单 = 门禁输入目录全集，不新增不改清单；目录不存在则跳过）。
+- **现场目录内推进**：实现、测试、提交、`check.sh all` 一律在现场目录内进行，
+  主工作区保持零改动；票状态翻转落在物化副本上（commit-msg 门据此放行现场内提交），
+  现场内提交带 `[#<fix票ID段>]` 过物化 commit-msg 门（门禁与 hooks 零改动）。
+  dev-review 在现场内跑，评审报告落现场的 reviews 目录。
+
 ## 2. 装载上下文
 
 按顺序读：工单全文 → 关联 spec 的对应章节 → 该 spec 关联的 design 产物
