@@ -23,12 +23,15 @@ git 元数据自管理。`<repo>-runs/` 不存在则先建（机械自兜，无�
 |---|---|---|
 | dev-execute 编排运行 | `run/<spec-id>` | `<spec-id>-run/` |
 | dev-execute 票现场 | `run/<spec-id>-t<NNNN>` | `<spec-id>-t<NNNN>/` |
+| fix 修复会话 | `fix/<fix票ID段>` | `<fix票ID段>-fix/` |
 | 手动会话 | `adhoc/<slug>` | `adhoc-<slug>/` |
 
-目录名与分支名同构：分支的 `/` 段在目录名中写作 `-`（`adhoc/fix-header` 对应
-`adhoc-fix-header`），任一侧都能机械还原另一侧。slug 取小写短横线形态、表达用途
-（如 `fix-header`）。dev-execute 既有条文（run-mechanics §1）是 `run/` 段的实例，
-重入判定与 §8.6 清理顺序不变，本册只收编不重写。
+目录名与分支名同构，按段分两形：`adhoc/` 段**直写形**——分支的 `/` 段在目录名中
+写作 `-`（`adhoc/fix-header` 对应 `adhoc-fix-header`）；`run/`、`fix/` 段**翻转形**——
+第二段在前、段名缀尾（`run/<spec-id>-t<NNNN>` 对应 `<spec-id>-t<NNNN>/`、
+`fix/<fix票ID段>` 对应 `<fix票ID段>-fix/`）；任一侧都能按命名表反推另一侧。
+slug 取小写短横线形态、表达用途（如 `fix-header`）。dev-execute 既有条文
+（run-mechanics §1）是 `run/` 段的实例，重入判定与 §8.6 清理顺序不变，本册只收编不重写。
 
 ## 建 / 用 / 清 / 扫四步流程（U1–U5）
 
