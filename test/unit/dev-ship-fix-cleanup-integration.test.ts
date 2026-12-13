@@ -39,6 +39,14 @@ const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const GIT_ENV = makeGitEnv({ name: 'ship-2580', email: 'ship-2580@example.com' });
 const gitRun = makeGitRun(GIT_ENV);
 
+/** 分支探针：refs/heads/<branch> 可解析即存在（各演练按各自方向读返回值断言）。 */
+function branchExists(cwd: string, branch: string): boolean {
+  const probe = spawnSync('git', ['rev-parse', '--verify', `refs/heads/${branch}`], {
+    cwd, encoding: 'utf8', env: GIT_ENV,
+  });
+  return probe.status === 0;
+}
+
 const TODAY = '2026-12-13';
 
 /** .gitignore 过程档段（ADR 0002 真实装配形态：过程档 gitignore 化——现场物化副本与
@@ -166,10 +174,7 @@ test('合并后三步收口：评审报告回主工作区 reviews 可见、票 f
     assert.ok(!fs.existsSync(site), '现场目录须已移除');
     assert.ok(!fs.existsSync(runs), '末现场清完目录空：runs 目录须移除');
     // Then：分支已删（rev-parse 独立核对）；合并事实在主分支日志可查
-    const branchProbe = spawnSync('git', ['rev-parse', '--verify', `refs/heads/fix/${ticketId}`], {
-      cwd: proj, encoding: 'utf8', env: GIT_ENV,
-    });
-    assert.notEqual(branchProbe.status, 0, `fix/ 分支须已删除，实际 rev-parse exit ${branchProbe.status}`);
+    assert.equal(branchExists(proj, `fix/${ticketId}`), false, '清理后 fix/ 分支须已删除（rev-parse 仍命中）');
     const mainLog = gitRun(proj, ['log', 'main', '--format=%s']);
     assert.ok(mainLog.includes(`Merge branch 'fix/${ticketId}'`), '主分支须含合并提交（合并已执行证据）');
     assert.ok(mainLog.includes(`[#${ticketId}]`), '修复提交须经合并进入主分支');
@@ -214,10 +219,7 @@ test('现场有未提交改动时 worktree remove 拒删：目录与改动原样
     );
     const wtList = gitRun(proj, ['worktree', 'list']);
     assert.ok(wtList.includes(`${ticketId}-fix`), '拒删后 worktree list 须仍可见现场');
-    const branchProbe = spawnSync('git', ['rev-parse', '--verify', `refs/heads/fix/${ticketId}`], {
-      cwd: proj, encoding: 'utf8', env: GIT_ENV,
-    });
-    assert.equal(branchProbe.status, 0, '拒删即停：分支不得被删');
+    assert.equal(branchExists(proj, `fix/${ticketId}`), true, '拒删即停：分支不得被删');
   } finally {
     fs.rmSync(ws, { recursive: true, force: true });
   }
@@ -253,10 +255,7 @@ test('分支未合并时 branch -d 拒删：分支保留、修复提交零损失
     });
     // Then：git 拒删（非零退出）——未合并分支不可安全回收，停问人
     assert.notEqual(del.status, 0, `未合并分支 branch -d 须拒删，实际 exit ${del.status}`);
-    const branchProbe = spawnSync('git', ['rev-parse', '--verify', `refs/heads/fix/${ticketId}`], {
-      cwd: proj, encoding: 'utf8', env: GIT_ENV,
-    });
-    assert.equal(branchProbe.status, 0, '拒删后分支须保留');
+    assert.equal(branchExists(proj, `fix/${ticketId}`), true, '拒删后分支须保留');
     const branchLog = gitRun(proj, ['log', `fix/${ticketId}`, '--format=%s']);
     assert.ok(branchLog.includes(`[#${ticketId}]`), '修复提交须零损失留在分支上');
   } finally {
@@ -286,10 +285,7 @@ test('worktree 占用分支时 branch -d 先行被拒：已合并分支同样拒
     });
     // Then：git 拒删（非零退出）——分支被 worktree 占用，先 remove 后 -d 顺序不能反
     assert.notEqual(del.status, 0, `worktree 占用分支时 branch -d 须拒删，实际 exit ${del.status}`);
-    const branchProbe = spawnSync('git', ['rev-parse', '--verify', `refs/heads/fix/${ticketId}`], {
-      cwd: proj, encoding: 'utf8', env: GIT_ENV,
-    });
-    assert.equal(branchProbe.status, 0, '拒删后分支须保留');
+    assert.equal(branchExists(proj, `fix/${ticketId}`), true, '拒删后分支须保留');
     assert.ok(fs.existsSync(site), '拒删后现场须保留');
     const wtList = gitRun(proj, ['worktree', 'list']);
     assert.ok(wtList.includes(`${ticketId}-fix`), '拒删后现场仍须在 worktree list');
