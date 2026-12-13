@@ -23,6 +23,7 @@ git 元数据自管理。`<repo>-runs/` 不存在则先建（机械自兜，无�
 |---|---|---|
 | dev-execute 编排运行 | `run/<spec-id>` | `<spec-id>-run/` |
 | dev-execute 票现场 | `run/<spec-id>-t<NNNN>` | `<spec-id>-t<NNNN>/` |
+| fix 修复会话 | `fix/<fix票ID段>` | `<fix票ID段>-fix/` |
 | 手动会话 | `adhoc/<slug>` | `adhoc-<slug>/` |
 
 目录名与分支名同构：分支的 `/` 段在目录名中写作 `-`（`adhoc/fix-header` 对应
