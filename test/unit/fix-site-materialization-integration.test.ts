@@ -140,8 +140,17 @@ test('物化后现场内提交带 [#<fix票ID段>] 放行、提交落 fix/ 分�
     }
     const site = addFixWorktree(proj, runs, ticketId);
     materialize(proj, site);
-    // 命名同构核对（FR-2：目录名与分支名机械互推）
-    assert.equal(`fix/${ticketId}`.split('/')[1] + '-fix', path.basename(site), '目录基名须为 <票ID段>-fix');
+    // 命名同构核对（FR-2：目录名与分支名机械互推）——期望值钉真实 git 状态：
+    // 实际 HEAD 分支由 symbolic-ref 读出（期望 = 分册命名规则字面 fix/<票ID段>），
+    // 再按同构规则互推目录基名与实际现场路径比对（两侧均 git 实况，消除
+    // 「同由 ticketId 常量经同一模板推出」的自证循环——评审 20261213 标准轴建议 2）
+    const headBranch = gitRun(site, ['symbolic-ref', '--short', 'HEAD']).trim();
+    assert.equal(headBranch, `fix/${ticketId}`, `现场 HEAD 须在 fix/<票ID段> 分支，实际：${headBranch}`);
+    assert.equal(
+      headBranch.split('/')[1] + '-fix',
+      path.basename(site),
+      `分支第二段 ↔ 目录基名须机械互推（翻转形同构）：分支 ${headBranch} vs 目录 ${path.basename(site)}`,
+    );
     // 物化面核对：四目录副本在盘；副本被 .gitignore 忽略（untracked 语义——git status 干净）
     for (const dir of PROCESS_DIRS) {
       assert.ok(fs.existsSync(path.join(site, 'docs', dir)), `现场须已物化 docs/${dir}`);
