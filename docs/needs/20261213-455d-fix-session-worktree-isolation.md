@@ -1,8 +1,9 @@
 ---
 id: 20261213-455d
-status: confirmed
+status: fulfilled
 created: 2026-12-13
 confirmed: 2026-12-13
+fulfilled: 2026-12-13
 ---
 # fix 修复会话 worktree 隔离（并发 fix 链零互踩）
 
