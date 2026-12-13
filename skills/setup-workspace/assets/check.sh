@@ -861,10 +861,11 @@ cmd_validate() {
 # list 只读逐条标注现场（路径/分支/归属/四态信号），末行主工作区状态（主工作区不计入
 # 现场清单）；sweep 白名单安全集合回收——悬空仅 prune、工作树无未提交改动且分支已合并
 # （merge-base 对 BASE_REF）才 worktree remove + branch -d，其余列出不动 exit 0；
-# -D/--force/时间阈值不存在于命令面。run/ 前缀现场同款判别（实现决策 4）；
-# 约定目录 <repo>-runs/ 与主工作区平级（实现决策 5；runs 锚主工作区与
+# -D/--force/时间阈值不存在于命令面。run/ 前缀现场同款判别（f264 实现决策 4）；
+# fix/ 前缀同款（20261213-0935 实现决策 4/7：归属列扩 fix，信号判别与安全集合零改动）；
+# 约定目录 <repo>-runs/ 与主工作区平级（f264 实现决策 5；runs 锚主工作区与
 # wt_main_path 同源，从链接 worktree 调用时锚点不漂）。输出行格式：
-#   [现场] <path> 分支=<b> 归属=<dev-execute|adhoc|未知> 信号=<词…|（无）>
+#   [现场] <path> 分支=<b> 归属=<dev-execute|adhoc|fix|未知> 信号=<词…|（无）>
 #   [悬空] <path> …（同构，prunable 计入信号）
 #   [保留] <path>（<信号…>）/ [回收] <path>（动作…）（sweep）
 
@@ -904,10 +905,11 @@ wt_ref_name() {  # refs/heads/x → x（分支短名唯一截取点，parse-norm
   printf '%s\n' "${1#refs/heads/}"
 }
 
-wt_owner() {  # 归属反推：分支前缀 run/ → dev-execute、adhoc/ → adhoc，其余未知
+wt_owner() {  # 归属反推：分支前缀 run/ → dev-execute、adhoc/ → adhoc、fix/ → fix，其余未知
   case "$1" in
     refs/heads/run/*)   printf 'dev-execute' ;;
     refs/heads/adhoc/*) printf 'adhoc' ;;
+    refs/heads/fix/*)   printf 'fix' ;;
     *)                  printf '未知' ;;
   esac
 }
