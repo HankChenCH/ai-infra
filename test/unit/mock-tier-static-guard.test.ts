@@ -171,9 +171,9 @@ test('蓝图修订块：v1.50 版本行注明 spec 20261205-8685，§11.26 落�
   ]);
 });
 
-test('蓝图版本行随最新修订升至 1.57', () => {
-  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.57，test-* 测试技能族治理先行——蓝图六技能条目与术语登记）
-  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.57']);
+test('蓝图版本行随最新修订升至 1.58', () => {
+  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.58，test-triage 兜底台账落点登记——T7 评审阻断治理先行回写）
+  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.58']);
 });
 
 // ── 正向：蓝图 §8 dev-overview 出口 cell（工票验收标准 1——联动出样契约与变更范围注记）──
