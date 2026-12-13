@@ -1,7 +1,8 @@
 // test/unit worktree 系集成测试共享 fixture helper（票 20261205-ef15 评审建议采纳：
 // 两新测试文件间重复 helper 收敛单点化；仓内先例形态：test/e2e/dsh-mcp-pack-lock.ts）。
 //
-// 消费方 = worktree-multirepo-integration.test.ts / worktree-run-residue-integration.test.ts。
+// 消费方 = worktree-multirepo-integration.test.ts / worktree-run-residue-integration.test.ts /
+// fix-site-materialization-integration.test.ts。
 // 边界：worktree-lifecycle-standards.test.ts 的第三份同构属前置票 73c7 已合回改动面，
 // 零触碰——该跨票收敛留档不采纳，待其归属票自身的处置轮次。
 //
