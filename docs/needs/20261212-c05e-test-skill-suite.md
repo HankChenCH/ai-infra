@@ -1,8 +1,9 @@
 ---
 id: 20261212-c05e
-status: confirmed
+status: fulfilled
 created: 2026-12-12
 confirmed: 2026-12-12
+fulfilled: 2026-12-13
 ---
 # 测试技能族 + 测试用例库：需求期用例生成、智能体验收、playwright 冒烟与回归归因
 
