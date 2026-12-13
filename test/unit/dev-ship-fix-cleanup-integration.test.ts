@@ -30,10 +30,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { gitAvailable, makeGitEnv, makeGitRun } from './worktree-fixture.ts';
-
-const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** commit 身份值由本文件传入（共享 helper 不硬编码身份；先例：4b7b 演练段 GIT_ENV）。 */
 const GIT_ENV = makeGitEnv({ name: 'ship-2580', email: 'ship-2580@example.com' });
