@@ -260,9 +260,11 @@ test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.m
   // 任何字节变更（含空白、换行）即红——改澄清级必须显式更新哈希并在工票留痕（need D3
   // 「澄清级样品规格一字不动」的机械编码；局限声明见文件头注）。
   // SKILL.md 哈希随票 20261209-5b3d 显式拍板更新（spec 20261209-4ad3 实现决策「修订重入
-  // 增量」：§1 重入判定新增修订支一处行级增量，工票留痕）；prototype.md 基线未动。
+  // 增量」：§1 重入判定新增修订支一处行级增量，工票留痕）；又随票 20261219-fc6f 更新
+  //（spec 20261219-51cc FR-3：frontmatter description 行按附录 A 逐字重写，澄清级规格
+  // 正文零改动）；prototype.md 基线未动。
   const baseline: readonly (readonly [string, string])[] = [
-    ['skills/dev-clarify/SKILL.md', 'fdc716c657759f59734b8315813da74ae69cf2ca4828e8c0405de492af3c7765'],
+    ['skills/dev-clarify/SKILL.md', 'e525e0d205b2477d21da1ac44b7f586dfb95e9010f768edc224f3c1dea20535d'],
     ['skills/dev-clarify/references/prototype.md', '2fcdfaec1ef16f5fa1ef894e8956f7f44e5fe52d5940f1dbb840f783517e1611'],
   ];
   const drifted = baseline.flatMap(([rel, expected]) => {

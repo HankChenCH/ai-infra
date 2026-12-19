@@ -1,6 +1,6 @@
 ---
 name: dev-release
-description: 把一段已合入主干的历史变成一次正式发布——按语义化版本定版本号（破坏性→major、新能力→minor、修复→patch，逐条带来源确认）、写 CHANGELOG.md 条目（懒创建，Keep a Changelog 分类，每条指得回工单/spec/提交）、走发布检查单（全量检查、发布记账提交、annotated tag 与推送——单向门必须问人）与部署验证，完成后报告并指路 /dev-retro，不自动串联。当用户要求发版、发布、打 tag、更新 CHANGELOG、升版本号、release 时使用——不在主干、工作树不干净、与远端不同步或无可发布内容时会在入口被拒绝并说明缺什么。
+description: 把一段已合入主干的历史变成一次正式发布：按语义化版本定版本号、写 CHANGELOG 条目、走发布检查单（打 tag 与推送须用户确认）并做部署验证。当用户要求发版、发布、打 tag、更新 CHANGELOG、升版本号、release 时使用。
 ---
 
 # dev-release：版本发布与 CHANGELOG

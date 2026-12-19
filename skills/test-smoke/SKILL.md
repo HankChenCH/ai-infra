@@ -1,6 +1,6 @@
 ---
 name: test-smoke
-description: 把已稳定的测试用例转化为自足冒烟脚本并执行独立冒烟——连续 2 轮提测验收 PASS 的用例出现在可转化提示清单（环境阻塞轮不计入不打断），人确认后按介质转化：Web → playwright 脚本、小程序 → miniprogram-automator 脚本，落 test/smoke/<介质>/、头注 // TC-<NNN> 对号、脚本自足无智能体依赖可 CI 直跑，随转化产出依赖安装清单；独立冒烟手动触发全部或指定脚本出报告，失败留痕归 test-triage。当测试人员要求看哪些用例可转化、转化冒烟脚本、跑一遍冒烟时使用——生成用例（归 test-case-gen）、提测验收（归 test-accept）、双重回归编排（归 test-regress）、归因失败（归 test-triage）、未经确认自动转化、不足两轮 PASS 放行转化的请求会在入口被拒绝并指路对应技能。
+description: 把已稳定的测试用例转化为自足冒烟脚本（Web → playwright、小程序 → miniprogram-automator）并执行独立冒烟，失败留痕待归因。当测试人员要求看哪些用例可转化、转化冒烟脚本、跑一遍冒烟时使用。
 ---
 
 # test-smoke：冒烟脚本转化与独立执行

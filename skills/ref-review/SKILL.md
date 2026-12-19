@@ -1,6 +1,6 @@
 ---
 name: ref-review
-description: 内部参考，定义什么是好的评审行为：可执行 finding、阻断/建议分级、代码坏味道基线。由 dev-review 在评审开始前加载；不响应独立的评审请求——用户直接要求评审代码时，转 dev-review 技能。
+description: 内部参考，定义什么是好的评审行为：可执行 finding、阻断/建议分级、代码坏味道基线；不独立响应评审请求。
 ---
 
 # ref-review：什么是好的评审

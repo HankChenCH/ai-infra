@@ -1,6 +1,6 @@
 ---
 name: dev-fix
-description: 为缺陷开 fix 工单并送入实现链。入口先分诊定级（阻断/重要/一般/轻微）并与用户定修复时机，然后按固定模板开 type: fix 工单（须归属到一张 approved 或 done 的 spec），出口自动转入 dev-implement——失败测试先行（红测试即复现）、红绿修复与全量回归由实现链承载，最终自动进 dev-review。当用户报告缺陷、要求修复 bug、处理线上问题时使用——缺陷无法归属任何 spec 或纯文档小修时会在入口分别指路 dev-spec 或改走 [trivial] 豁免。
+description: 为缺陷开 fix 工单并送入实现链：先分诊定级、与用户定修复时机，再按模板开票。当用户报告缺陷、要求修复 bug、处理线上问题时使用。
 ---
 
 # dev-fix：缺陷分诊与修复

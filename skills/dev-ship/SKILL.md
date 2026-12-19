@@ -1,6 +1,6 @@
 ---
 name: dev-ship
-description: 把已通过评审（review approved）的分支交付出去——合并候选验收前置（Skill 工具调 dev-accept，随派发声明承载 = 合并候选 = 当前待合并分支，passed 才进 PR 与合并门，rejected 停下指路 dev-fix）、准备 PR（Evidence 含验收报告编号与终态）、pre-push、经用户确认后合并（单向门），合并后把该 spec 全部工单标记 done 并承载 dev-accept passed 收口序列（蒸馏/清扫/spec 置 done/原子提交）与 fulfilled 门。当用户要求合并、发 PR、交付、上线这批改动、把工单标 done 时使用——没有 approved 评审覆盖或全量检查不绿时会在入口被拒绝并指路 dev-review。
+description: 把已通过评审的分支交付出去：合并候选验收前置、准备 PR、经用户确认后合并，合并后把工单标 done 并承载收口序列。当用户要求合并、发 PR、交付、上线这批改动、把工单标 done 时使用。
 ---
 
 # dev-ship：合并与交付
