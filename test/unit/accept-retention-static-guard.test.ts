@@ -239,3 +239,12 @@ test('负向：check.sh spec_residue 段旧枚举「for dir in acceptance」与�
     'ticket / acceptance / overview 的 spec 字段',
   ]);
 });
+
+// ── 正向：dev-accept 取证纪律句（spec 20261219-a18b / 票 20261219-72d1 之 FR-1 锚）──
+
+test('dev-accept 取证纪律句：集成级取证命令出具前核套件约束声明、选段输出不作判定依据（证据形态条）', () => {
+  assertAnchored([loadSurface('skills/dev-accept/SKILL.md')], [
+    '集成级场景取证命令出具 / 执行前，先读目标测试套件的执行约束声明',
+    '选段输出不得作场景判定依据',
+  ]);
+});
