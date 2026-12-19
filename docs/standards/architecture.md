@@ -29,13 +29,13 @@
 
 | 模块 | 职责 | 数据所有权 |
 |---|---|---|
-| `skills/` | 36 技能正源，流程规则载体 | 技能文本属主；`docs/skills.md` 静态清单派生视图须同步；`src/kernel/catalog.ts` 运行时动态编目（目录扫描派生），不在静态同步面 |
+| `skills/` | 42 技能正源，流程规则载体 | 技能文本属主；`docs/skills.md` 静态清单派生视图须同步；`src/kernel/catalog.ts` 运行时动态编目（目录扫描派生），不在静态同步面 |
 | `bin/`+`src/` | npm 安装器 CLI | `catalog.ts` 拥有技能编目、`lockfile.ts` 拥有 `.infra-lock.json` |
 | `scripts/` | 发布面五脚本 | tarball 产物清单与对账规则 |
 | `test/` | unit+e2e 全量门 | 测试自身与 fixture |
 | `.sdlc/` | 本仓自宿主门禁 | 门禁判定逻辑与流程状态机读面 |
 | `agents/` | 插件资产两级布局（dsh 宿主） | 插件 bundle 清单 |
-| `docs/` | 流程产物目录全集 + METHOD | 各产物目录属主唯一（knowledge/process 分层归 ADR 0002） |
+| `docs/` | 流程产物目录全集 + METHOD | 各产物目录属主唯一（knowledge/process 分层归 ADR 20261219-76b1，承接 superseded 的 ADR 0002） |
 
 三判定依据命中详情指回 ADR 20261206-b93a 边界清单表。
 
@@ -44,7 +44,8 @@
 - [20261206-762b](../adr/20261206-762b-arch-style-modular-monolith.md) —— 主风格模块化单体 + 依赖方向三规则（五候选四维度对照论证）。
 - [20261206-b93a](../adr/20261206-b93a-arch-directory-boundaries.md) —— 目录架构纵切+横切混合与七模块边界清单（三判定依据逐模块命中）。
 - [20261116-af69](../adr/20261116-af69-infra-src-command-layering.md) —— src 三层分层与子命令扩展口径（本基线跟随，不取代）。
-- [0002](../adr/0002-process-tier-gitignore-distill.md) —— 过程档 gitignore 化 + 蒸馏清扫（docs/ knowledge/process 分层的论证底稿）。
+- [0002](../adr/0002-process-tier-gitignore-distill.md) —— 过程档 gitignore 化 + 蒸馏清扫（docs/ knowledge/process 分层的论证底稿；status: superseded，归置裁决由 20261219-76b1 承接）。
+- [20261219-76b1](../adr/20261219-76b1-accept-report-retention-tiering.md) —— 验收报告升格验收留存档：acceptance 移出过程档、收口后留盘（清扫面收窄为 tickets / overviews / reviews）。
 
 ## 反例
 
