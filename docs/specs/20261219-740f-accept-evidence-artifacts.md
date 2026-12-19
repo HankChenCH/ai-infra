@@ -1,9 +1,10 @@
 ---
 id: 20261219-740f
-status: approved
+status: done
 round: 1
 created: 2026-12-19
 approved: 2026-12-19
+done: 2026-12-19
 ---
 # 验收证据升级：按介质分派证据形态 + 强制落盘归档 + 机械门
 
