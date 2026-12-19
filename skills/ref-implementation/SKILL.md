@@ -56,7 +56,7 @@ export function parseLedger(raw: string): Ledger {
 差（投机泛化）：只有一个调用方，却写 `merge(lists, dedupeFn?, compareFn?, onConflict?)`。
 好：写死当前需要的 `mergeTagLists(a, b)`；等第二个调用方出现再泛化。
 
-差（编号引用注释）：`// 票 20261116-f761，20261122 补 retry（spec 20261122-edb2）`——
+差（编号引用注释）：`// 票 XXXXXXXX-xxxx，某日补 retry（spec XXXXXXXX-xxxx）`——
 编号读者消费不了，"为什么重试 3 次"仍没说，每次补丁注释再长一行。
 好：`// 重试 3 次：上游限流窗口约 2s，3 次覆盖 99% 瞬断；再多是真故障，快速失败`
 ——一行说清参数从哪来、边界在哪，读者不需要翻任何档案。
