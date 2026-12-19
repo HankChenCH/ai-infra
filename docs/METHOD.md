@@ -92,7 +92,7 @@ frontmatter 是 check.sh 的解析依据，全流程单一真相。列表字段�
 | design | `id` `spec?` `need?` `status` | draft →analyzed（dev-design，分析走查批准）→approved（dev-design / design-deliver）；design-deliver 简单 spec 自 draft 直达 approved；analyzed 必有 need、approved 必有 spec、draft 两者至少其一 |
 | ticket | `id` `type: feature\|fix` `spec` `blocked-by: []` `repos?` `status` | ready（dev-plan）→in-progress / implemented（dev-implement）→done（dev-ship 合并后） |
 | overview | `id` `spec` `status` | draft →reviewed（dev-overview，须用户显式确认）；reviewed →draft（dev-overview，补票回置，不需显式确认） |
-| review | `id` `tickets: []` `branch` `status` | draft →approved | blocked（dev-review；approved = 两轴阻断项清零，blocked = 设计级阻断出口，修复后复审） |
+| review | `id` `tickets: []` `branch` `status` | draft →approved | blocked（dev-review；approved = 三轴阻断项清零，blocked = 设计级阻断出口，修复后复审） |
 | acceptance | `id` `spec` `round` `status` | draft →passed \| rejected（dev-accept） |
 | adr | `id` `status` | accepted →superseded（被新 ADR 取代时） |
 | research | `id` | 无状态，纯参考资料 |
