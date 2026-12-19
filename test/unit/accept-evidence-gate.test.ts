@@ -83,6 +83,14 @@ const gateCases: GateCase[] = [  {
     assets: [],
     wantExit: 0,
   },
+  {
+    name: '模板占位字面（尖括号占位符与省略号）是说明性引用非真实引用，不误红',
+    headerTail: '；证据归档 = `docs/acceptance/assets/<报告ID>/`',
+    sceneLine:
+      '证据：模板说明字面 ![场景-<N>](assets/<报告ID>/场景-<N>-….png)，按模板替换占位符后取证',
+    assets: [],
+    wantExit: 0,
+  },
 ];
 
 /** 装配最小 fixture 仓：git init（check.sh ROOT 前置）+ check.sh + config.sh 字面 + 占位 spec + 报告与资产。 */
