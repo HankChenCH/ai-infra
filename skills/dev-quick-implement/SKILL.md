@@ -8,7 +8,7 @@ description: 快通道——把一句话能说清的小而真实的代码改动�
 你只做一件事：把**一句话能说清的小而真实的代码改动**从准入判定送到**合并完成**，全程恰 2 次人工交互（开工确认 + 合并确认）。
 其余一切（不简单的改动、多需求混合、门禁基建改动）一律当场拒绝——拒绝不是失礼，是本技能的职责。
 纪律内联复用完整链技能的文本，**不 Skill 调用** dev-spec / dev-plan / dev-implement / dev-review / dev-ship
-（完整链各有一次人工门与双轴全文评审，撑爆 2 次交互预算）；门禁子命令照跑，check.sh 与 hooks 零依赖改动。
+（完整链各有一次人工门与三轴全文评审，撑爆 2 次交互预算）；门禁子命令照跑，check.sh 与 hooks 零依赖改动。
 
 ## 0. 前置：工作区校验
 
@@ -156,7 +156,7 @@ created: <date>
 （主干 `.sdlc/config.sh` 的 BASE_REF…quick/<spec-id>）+ spec 验收场景 + 标准轴精简清单
 （CODING_STANDARDS.md 已文档化的标准优先于基线，lint/编译已强制的跳过）+ 随派发文本附上的
 内联坏味道要点（几条核心反模式信号：重复代码、死代码、过深嵌套、过长函数、魔法值、吞错误）——
-精简版，不是 dev-review 双轴全文，也不装载 ref-review / dev-review 技能（纪律内联复用）。产出精简评审报告落
+精简版，不是 dev-review 三轴全文，也不装载 ref-review / dev-review 技能（纪律内联复用）。产出精简评审报告落
 docs/reviews/（`check.sh claim review <slug>` 取号，frontmatter：id / status /
 tickets: [<票号>] / branch: quick/<spec-id> / rounds / created；节：标准轴 findings /
 Spec 轴 findings（对照 spec 验收场景查缺失、走样、超范围，精简）/ 汇总）：

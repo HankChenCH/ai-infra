@@ -359,3 +359,6 @@ docs/needs/20261213-455d-fix-session-worktree-isolation.md	370	https://github.co
 docs/specs/need20261213-455d-20261213-0935-fix-session-worktree-isolation.md	370	
 docs/acceptance/spec20261213-0935-20261213-f6c6-fix-session-isolation-r1.md	370	
 docs/needs/20261219-2d51-regression-gate-adoption-batch2.md	378	https://github.com/HankChenCH/ai-infra/issues/378
+docs/needs/20261219-1dbe-review-security-axis.md	380	https://github.com/HankChenCH/ai-infra/issues/380
+docs/specs/need20261219-1dbe-20261219-7aed-review-security-axis.md	380	
+docs/specs/need20261219-2d51-20261219-49c8-regression-gate-discipline-landing.md	378	
