@@ -2,6 +2,8 @@
 // check.sh validate 的 acceptance 证据资产存在性校验——引用即校验、零引用合法。
 // fixture 沿 worktree 系手法（临时仓 + 拷贝本仓 .sdlc/check.sh + FIXTURE_CONFIG_SH），
 // 经 runCheck 跑 validate 断言退出码与输出——seam = validate 子命令的外部可观察行为。
+// fixture 归档目录按归档契约形态用报告 ID（20261219-bbbb）造数据；机械门本身不校验
+// 目录名与报告 ID 的绑定，ID 绑定由 dev-accept 纪律（静态锚）承载。
 
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,7 +27,7 @@ interface GateCase {
   headerTail: string;
   /** 场景行证据列字面（各介质形态的引用写法）。 */
   sceneLine: string;
-  /** 预落盘资产（相对 docs/acceptance/assets/<SPEC_ID>/）。 */
+  /** 预落盘资产（相对 docs/acceptance/assets/<REPORT_ID>/，契约形态）。 */
   assets: string[];
   wantExit: number;
   /** 期望输出子串（红态须含「证据资产缺失」与引用路径）。 */
@@ -34,21 +36,20 @@ interface GateCase {
 
 // 用例表即机械门契约：两形态（内嵌图 / 反引号完整路径）× 三结果（缺失红 / 在盘绿 / 零引用绿），
 // 期望退出码与输出子串为 spec 验收场景的独立字面（FR-3 四条），非跑实现抄取。
-const gateCases: GateCase[] = [
-  {
+const gateCases: GateCase[] = [  {
     name: '内嵌图引用缺失文件报红并列出引用路径',
     headerTail: '',
     sceneLine:
-      '证据：![场景-2](assets/20261219-aaaa/场景-2-登录成功.png) 操作序列：打开登录页输入凭据提交',
+      '证据：![场景-2](assets/20261219-bbbb/场景-2-登录成功.png) 操作序列：打开登录页输入凭据提交',
     assets: [],
     wantExit: 1,
-    wantOut: ['证据资产缺失', 'assets/20261219-aaaa/场景-2-登录成功.png'],
+    wantOut: ['证据资产缺失', 'assets/20261219-bbbb/场景-2-登录成功.png'],
   },
   {
     name: '内嵌图中文名文件真实落盘通过',
     headerTail: '',
     sceneLine:
-      '证据：![场景-2](assets/20261219-aaaa/场景-2-登录成功.png) 操作序列：打开登录页输入凭据提交',
+      '证据：![场景-2](assets/20261219-bbbb/场景-2-登录成功.png) 操作序列：打开登录页输入凭据提交',
     assets: ['场景-2-登录成功.png'],
     wantExit: 0,
   },
@@ -61,19 +62,26 @@ const gateCases: GateCase[] = [
   },
   {
     name: '首行反引号归档目录声明且目录在盘通过',
-    headerTail: '；证据归档 = `docs/acceptance/assets/20261219-aaaa`',
+    headerTail: '；证据归档 = `docs/acceptance/assets/20261219-bbbb`',
     sceneLine:
-      '证据：![场景-2](assets/20261219-aaaa/场景-2-登录成功.png) 操作序列：打开登录页输入凭据提交',
+      '证据：![场景-2](assets/20261219-bbbb/场景-2-登录成功.png) 操作序列：打开登录页输入凭据提交',
     assets: ['场景-2-登录成功.png'],
     wantExit: 0,
   },
   {
     name: '反引号引用完整路径文件缺失报红',
     headerTail: '',
-    sceneLine: '证据：归档于 `docs/acceptance/assets/20261219-aaaa/场景-3-下单成功.png`',
+    sceneLine: '证据：归档于 `docs/acceptance/assets/20261219-bbbb/场景-3-下单成功.png`',
     assets: [],
     wantExit: 1,
-    wantOut: ['证据资产缺失', 'docs/acceptance/assets/20261219-aaaa/场景-3-下单成功.png'],
+    wantOut: ['证据资产缺失', 'docs/acceptance/assets/20261219-bbbb/场景-3-下单成功.png'],
+  },
+  {
+    name: '裸路径文字（非内嵌非反引号）不在机械门识别面，不误红',
+    headerTail: '',
+    sceneLine: '证据：归档于 docs/acceptance/assets/20261219-bbbb/场景-4-未落盘.png，口径按内嵌或反引号形态取证',
+    assets: [],
+    wantExit: 0,
   },
 ];
 
@@ -89,7 +97,7 @@ function writeFixture(root: string, c: GateCase): string {
     path.join(root, 'docs', 'specs', `${SPEC_ID}-fixturespec.md`),
     `---\nid: ${SPEC_ID}\nstatus: draft\nround: 1\ncreated: 2026-12-19\n---\n# fixture 占位 spec（机械门只查本文件存在）\n`,
   );
-  fs.mkdirSync(path.join(root, 'docs', 'acceptance', 'assets', SPEC_ID), { recursive: true });
+  fs.mkdirSync(path.join(root, 'docs', 'acceptance', 'assets', REPORT_ID), { recursive: true });
   fs.writeFileSync(
     path.join(root, ...REPORT_REL.split('/')),
     [
@@ -116,7 +124,7 @@ function writeFixture(root: string, c: GateCase): string {
     ].join('\n'),
   );
   for (const rel of c.assets) {
-    const abs = path.join(root, 'docs', 'acceptance', 'assets', SPEC_ID, rel);
+    const abs = path.join(root, 'docs', 'acceptance', 'assets', REPORT_ID, rel);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, 'PNG');
   }

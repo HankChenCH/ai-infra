@@ -265,6 +265,10 @@ test('ref-implementation 注释标准第 8 条窄例外句：守护测试与迁�
 
 // ── 验收证据纪律组（spec 20261219-740f / 票 20261219-4c23）：分派表句、模板行、
 //    run-mechanics 回填句、check.sh 机械段——守护边界四落点，钉法沿本文件既有形态。
+//    未钉面（显式声明，非穷尽守护）：蓝图 §6.5/§11.9 的分派表枚举句、dev-ship Evidence
+//    节、主册走查轴词条句不在守护边界——蓝图侧仅版本行钉点（枚举句单独回退三钉点不红），
+//    蓝图与技能的一致性由 dev-accept 使用方走查轴人工对照承载；740f 批锚的反向审计
+//    红证留痕见票 20261219-4c23 Progress（16/16 各恰 1 红）。
 
 const devAcceptEvidence = uniqueLineContaining(devAccept, '**证据形态 = 实操记录', 'skills/dev-accept/SKILL.md（证据形态条）');
 const devAcceptFormLine = uniqueLineWithContinuation(devAccept, '验收形态：<恰一个隔离验收代理', 'skills/dev-accept/SKILL.md（报告形态行）');
@@ -288,7 +292,7 @@ test('dev-accept 证据形态条：按介质分派取材 + 纯叙述不得判过
     'Web 界面场景：每条 ≥1 张关键态截图落盘',
     '文件名"场景-<N>-<说明>"前缀绑定该场景行',
     '证据附件统一归档 `docs/acceptance/assets/<验收报告ID>/`',
-    '报告首行尾缀"证据归档 = docs/acceptance/assets/<报告ID>（零资产可省）"',
+    '报告首行尾缀"证据归档 = `docs/acceptance/assets/<报告ID>`（零资产可省，反引号形态便于机械门校验）"',
   ]);
 });
 
@@ -300,7 +304,7 @@ test('负向：dev-accept 全文旧「实操记录原样引用」证据口径零
 
 test('dev-accept 报告模板行：首行证据归档声明与证据列分派口径在场（spec 20261219-740f FR-2 模板锚）', () => {
   assertAnchored([devAcceptFormLine], [
-    '；证据归档 = docs/acceptance/assets/<报告ID>（零资产可省）',
+    '；证据归档 = `docs/acceptance/assets/<报告ID>`（零资产可省）',
   ]);
   assertAnchored([devAcceptTemplateRow], [
     '人工场景按介质分派取材、纯叙述不得判过',
