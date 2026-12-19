@@ -46,6 +46,16 @@ const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
 const BOOT_TIMEOUT_MS = 2 * 60 * 1000;
 const BOOT_POLL_MS = 1000;
 
+// 显式钉版常量（本文件直接 spawn 的 boot 分支唯一版本来源，2026-12-19 起替代裸浮动包名）。
+// 钉版依据（2026-12-19 实判取证）：裸浮动 `npx --yes @deepseek-ai/dsh` bootstrap 在
+// prerelease-only registry 结构性 ETARGET（npm 对 `@*` 区间报 "No matching version
+// found"——本包全部版本皆 -alpha/-rc，CI 冷缓存必红、暖缓存侥幸过），同源浮动亦在 CLI
+// 组装器 npx 回退分支（已在 src/kernel/dsh-command.ts 钉版，本文件 plugin add / rm 经
+// CLI 的链路随之修复）；latest 与 next 标签同指 0.3.0-rc.4，钉版组合全链路真跑成功。
+// 复核触发点：上游发布 0.3.0 正式版或下一大版本 rc 时，人工 npm view 复核标签后重钉
+//（dsh-mcp e2e 与 CLI 组装器钉版常量同款纪律）。
+const DSH_PINNED_VERSION = '0.3.0-rc.4';
+
 // clack spinner/outro 输出含 ANSI 控制序列与折行；断言渲染文本前剥控制序列、压掉空白
 //（同 plugin-install.test 的 plainText 口径）
 const ANSI_RE = /\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g;
@@ -175,7 +185,7 @@ interface BootOutcome {
 // dsh-ts-loading round 1 实测留痕）。settle 时整组 SIGKILL 并销毁流。
 function bootAndWatch(t: TestContext, { profile, dshHome, projectRoot }: { profile: string; dshHome: string; projectRoot: string }): Promise<BootOutcome> {
   const patchPath = writeCaptureInstrument(projectRoot);
-  const child: ChildProcess = spawn('npx', ['--yes', '@deepseek-ai/dsh', '--profile', profile, '--patch', patchPath], {
+  const child: ChildProcess = spawn('npx', ['--yes', `@deepseek-ai/dsh@${DSH_PINNED_VERSION}`, '--profile', profile, '--patch', patchPath], {
     cwd: projectRoot,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, DSH_HOME: dshHome, PATH: integrationPath() },

@@ -13,7 +13,8 @@ import {
 
 // 命令组装器（spec 20261115-495e 实现决策「命令组装与执行」拍板 D2 +「前置检查」异常流 A/B）。
 // 期望值字面量取 spec 原文：官方命令 = `plugin --profile <名> add <包>`；
-// dsh 在 PATH 直接执行，否则以 npx @deepseek-ai/dsh 为执行体。
+// dsh 在 PATH 直接执行，否则以 npx @deepseek-ai/dsh 为执行体（npx 分支显式钉版，
+// 2026-12-19 起替代裸浮动包名——钉版依据与复核触发点见 dsh-command.ts 常量声明处）。
 // 本套件不实跑官方命令——执行体探测结果在这里是注入的入参，测试只断言组装形态。
 
 test('dsh 在 PATH：组装 `dsh plugin --profile dev add @hankchen/dsh-demo`', () => {
@@ -23,13 +24,13 @@ test('dsh 在 PATH：组装 `dsh plugin --profile dev add @hankchen/dsh-demo`', 
   assert.deepEqual(args, ['plugin', '--profile', 'dev', 'add', '@hankchen/dsh-demo']);
 });
 
-test('dsh 不在 PATH：组装 npx @deepseek-ai/dsh 执行体形态（--yes 免确认拉取）', () => {
+test('dsh 不在 PATH：组装 npx @deepseek-ai/dsh 钉版执行体形态（--yes 免确认拉取）', () => {
   const executor = resolveExecutor(false);
   const { command, args } = buildPluginCommand(executor, 'dev', '@hankchen/dsh-demo');
   assert.equal(command, 'npx');
   assert.deepEqual(args, [
     '--yes',
-    '@deepseek-ai/dsh',
+    '@deepseek-ai/dsh@0.3.0-rc.4',
     'plugin',
     '--profile',
     'dev',

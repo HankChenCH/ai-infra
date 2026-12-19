@@ -277,7 +277,7 @@ test('[FR-1] dsh 在 PATH（注入 shim）：plugin add 免交互安装全链（
   assert.match(lockfile.plugins[PKG].installedAt, /^\d{4}-\d{2}-\d{2}T/);
 });
 
-test('[FR-4] dsh 不在 PATH（仅 npx shim）：plugin add 自动回退 npx @deepseek-ai/dsh 执行体形态', (t) => {
+test('[FR-4] dsh 不在 PATH（仅 npx shim）：plugin add 自动回退 npx @deepseek-ai/dsh 钉版执行体形态', (t) => {
   if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
@@ -290,7 +290,9 @@ test('[FR-4] dsh 不在 PATH（仅 npx shim）：plugin add 自动回退 npx @de
     PATH: shimDir, // PATH 里没有 dsh，只有 npx shim
   });
   assert.equal(code, 0, `npx 回退安装应成功退出${outputTail(stdout + stderr)}`);
-  assert.deepEqual(readShimCalls(shimLog), [['--yes', '@deepseek-ai/dsh', 'plugin', '--profile', 'dev', 'add', PKG]]);
+  // 期望值 = 组装器 npx 分支的钉版形态（显式钉版 2026-12-19 起替代裸浮动包名，
+  // 依据与复核触发点见 src/kernel/dsh-command.ts 常量声明处）
+  assert.deepEqual(readShimCalls(shimLog), [['--yes', '@deepseek-ai/dsh@0.3.0-rc.4', 'plugin', '--profile', 'dev', 'add', PKG]]);
   const lockfile = readLockfileAt(project);
   assert.deepEqual(Object.keys(lockfile.plugins), [PKG]);
 });
