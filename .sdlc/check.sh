@@ -456,7 +456,9 @@ cmd_ticket() {
 # 可解析性归 npm/node 工具链，本门不越权拦它。
 engines_node_value() {
   awk '
-    /"engines"[[:space:]]*:[[:space:]]*\{/ {
+    # match() 才置 RSTART/RLENGTH（pattern 匹配不置）——rest 必须锚 engines 块自身的 {
+    # ，minified 单行里块前/块后另有 node 键时键序无关
+    match($0, /"engines"[[:space:]]*:[[:space:]]*\{/) {
       rest = substr($0, RSTART + RLENGTH - 1)
       if (rest ~ /"node"[[:space:]]*:/) { print engines_value(rest); exit }
       # engines 值恒为字符串、不含右括号，行内见 } 即块闭
@@ -468,8 +470,8 @@ engines_node_value() {
       if ($0 ~ /\}/) ineng = 0
     }
     function engines_value(s) {
-      # 先截 engines 块闭括号前的文本（值恒为字符串不含 }）——minified 单行里块后的
-      # node 键（如 dependencies）不得参与取值，配合 rest 锚块自身 { 实现任意键序
+      # 先截 engines 块闭括号前的文本（值恒为字符串不含 }）——块外（前后）的 node 键
+      # 不得参与取值，与 match 锚定构成双防线：锚定管块内起点、截闭管块内终点
       sub(/\}.*/, "", s)
       sub(/^.*"node"[[:space:]]*:[[:space:]]*"/, "", s)
       sub(/".*/, "", s)
