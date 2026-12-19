@@ -331,3 +331,42 @@ test('check.sh 证据资产段：引用即校验、两形态缺失报错、形�
     '证据资产引用形态不可解析',
   ]);
 });
+
+// ── 内嵌形态收紧组（fix 票 20261219-4c9f）：「场景行内嵌」写死为 Markdown 图片语法。
+//    守护边界四落点：dev-accept 证据形态条与报告模板行、run-mechanics 回填句（纪律文本三处，
+//    正向 = 图片语法形态字面 + 「路径文字不算内嵌」）；check.sh 证据资产段（机械面，正向 =
+//    图片必内嵌 / 有图必内嵌两条报错；负向 = 旧识别面注释「识别两形态」——收紧为三形态后退役）。
+//    锚词取蓝图 v1.67 修订记录①②的字面；蓝图 §5.4/§6.5/§11.9 规格行沿上组声明不在守护边界
+//    （蓝图侧仅版本行钉点）；assets 副本沿上组口径不重复钉。反向审计红证留票 Progress。
+
+test('dev-accept 证据形态条：内嵌写死为 Markdown 图片语法、路径文字不算内嵌（fix 票 20261219-4c9f 锚）', () => {
+  assertAnchored([devAcceptEvidence], [
+    '内嵌 = Markdown 图片语法 `![场景-<N>](assets/<报告ID>/场景-<N>-<说明>.png)`',
+    '路径文字不算内嵌',
+  ]);
+});
+
+test('dev-accept 报告模板行：证据列内嵌形态为 Markdown 图片语法、路径文字不算内嵌（fix 票 20261219-4c9f 模板锚）', () => {
+  assertAnchored([devAcceptTemplateRow], [
+    '内嵌 = Markdown 图片语法 `![场景-<N>](assets/<报告ID>/场景-<N>-<说明>.png)`',
+    '路径文字不算内嵌',
+  ]);
+});
+
+test('run-mechanics 停回主会话细则段：回填句写明内嵌为 Markdown 图片语法、路径文字不算内嵌（fix 票 20261219-4c9f 锚）', () => {
+  assertAnchored([runMechanicsBackfill], [
+    '内嵌 = Markdown 图片语法 `![场景-<N>](assets/<报告ID>/场景-<N>-<说明>.png)`',
+    '路径文字不算内嵌',
+  ]);
+});
+
+test('check.sh 证据资产段：图片必内嵌与有图必内嵌两条报错在场（fix 票 20261219-4c9f 机械面锚）', () => {
+  assertAnchored([checkShEvidenceGate], [
+    '图片证据须内嵌图形态',
+    '证据归档目录含图片而场景结果节无内嵌图',
+  ]);
+});
+
+test('负向：check.sh 证据资产段旧识别面注释「识别两形态」零命中（收紧为三形态后退役）', () => {
+  assertRetiredAbsent([checkShEvidenceGate], ['识别两形态']);
+});

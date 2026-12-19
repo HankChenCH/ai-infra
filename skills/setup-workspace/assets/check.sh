@@ -689,6 +689,30 @@ cmd_claim() {
   die "取号连续 16 次撞号，放弃（${prefix}$(date +%Y%m%d)-* 段拥挤或随机源异常）"
 }
 
+# 图片类归档资产的扩展名清单——验收证据门「图片必内嵌 / 有图必内嵌」两规则的唯一穷举点：
+# 判定函数 is_image_file 循环本清单，识别正则的扩展名组由 image_ext_group 从本清单派生。
+IMAGE_EXTS='png jpg jpeg gif webp svg'
+
+# is_image_file PATH：图片类归档资产判定（扩展名不区分大小写）。
+is_image_file() {
+  local ext e
+  ext="$(printf '%s' "${1##*.}" | tr '[:upper:]' '[:lower:]')"
+  for e in ${IMAGE_EXTS}; do    # 故意不加引号：按空白拆词逐项比对
+    [ "${ext}" = "${e}" ] && return 0
+  done
+  return 1
+}
+
+# image_ext_group：识别正则末尾的扩展名组 (png|jpg|…)，由 IMAGE_EXTS 派生。
+image_ext_group() {
+  local e sep='' group=''
+  for e in ${IMAGE_EXTS}; do
+    group="${group}${sep}${e}"
+    sep='|'
+  done
+  printf '(%s)' "${group}"
+}
+
 cmd_validate() {
   [ -n "${1:-}" ] || die "用法：check.sh validate <file>"
   local file
@@ -819,37 +843,67 @@ cmd_validate() {
       fi
       round="$(fm_get "$file" round)"
       [ -n "$round" ] || err "缺 frontmatter 字段 round"
-      # --- 证据资产存在性（蓝图 v1.65）：引用即校验，零引用合法不强制带资产 ---
-      # 识别两形态（排除集全 ASCII，规避 BSD grep 多字节字符类歧义；文件名允许中文）：
-      # ① 内嵌图 ](assets/…)——场景行内嵌相对路径，须为在盘文件；
-      # ② 反引号完整路径 `docs/acceptance/assets/…`——含归档目录声明，存在即过（-e）。
+      # --- 证据资产存在性（蓝图 §5.4 validate 行）：引用即校验，零引用合法不强制带资产 ---
+      # 三规则：① 引用即校验——引用的归档文件须在盘；② 图片必内嵌——图片类归档资产只认
+      # ![…](assets/…) 图片语法，路径文字不是内嵌（预览不出图）；③ 有图必内嵌——归档目录含图片
+      # 而场景结果节零内嵌图。
+      # 识别三形态（排除集全 ASCII，规避 BSD grep 多字节字符类歧义；文件名允许中文；整体不区分
+      # 大小写，扩展名大小写不一的图片不得绕过规则②）：
+      # ① 内嵌图 ![…](assets/…)——alt 允许一层配对方括号、目标允许双引号 title，须为在盘文件；
+      # ② 反引号路径——完整路径 `docs/acceptance/assets/…（含归档目录声明），或本报告归档目录
+      #    下的相对路径 `assets/<报告ID>/…；存在即过（-e）；
+      # ③ 裸图片路径（非内嵌非反引号）——仅本报告归档目录 (docs/acceptance/)assets/<报告ID>/x.png。
+      # 相对路径与裸路径形态锚定报告 id：构建输出、design 原型等非归档的 assets 路径不入识别面。
+      # 规则②③ 命中图片即报红，不降级为存在性校验（图片类判定见 is_image_file）。
       # 含尖括号占位符或省略号字面的引用是纪律模板占位字面（报告引模板句为说明性引用非真实
       # 资产引用），跳过校验——bash case 字面比对无多字节字符类歧义。
-      local assets_refs ref asset_path
-      assets_refs="$(sec_body "$file" "场景结果" | grep -oE '\]\(assets/[^)[:space:]]+\)|`docs/acceptance/assets/[^`[:space:]]+' || true)"
+      local assets_refs ref asset_path archive_dir archived embed_seen
+      embed_seen=0
+      assets_refs="$(sec_body "$file" "场景结果" | grep -oiE '!\[[^][]*(\[[^][]*\][^][]*)*\]\(assets/[^)[:space:]"]+([[:space:]]+"[^"]*")?[[:space:]]*\)|`(docs/acceptance/assets/[^`[:space:]]+|assets/'"${id}"'/[^`[:space:]]+)|(docs/acceptance/)?assets/'"${id}"'/[^[:space:]`]*\.'"$(image_ext_group)" || true)"
       if [ -n "${assets_refs}" ]; then
         while IFS= read -r ref; do
           [ -n "${ref}" ] || continue
           case "${ref}" in
             *'<'*|*'…'*) continue ;;
-            "](assets/"*)
-              asset_path="${ref#'](assets/'}"
+          esac
+          if is_image_file "${ref}"; then
+            err "图片证据须内嵌图形态（路径文字预览不出图，须 ![…](assets/…) 图片语法）：${ref}"
+            continue
+          fi
+          case "${ref}" in
+            '!['*'](assets/'*')'*)
+              embed_seen=1
+              asset_path="${ref#*](assets/}"
+              asset_path="${asset_path%%[[:space:]]*}"
               asset_path="${asset_path%\)}"
               asset_path="${DOCS}/acceptance/assets/${asset_path}"
               [ -f "${asset_path}" ] || err "证据资产缺失（内嵌图须为在盘文件）：${ref}"
               ;;
-            '`docs/acceptance/assets/'*)
+            '`'*)
               asset_path="${ref#\`}"
-              asset_path="${ROOT}/${asset_path}"
+              case "${asset_path}" in
+                docs/acceptance/*) asset_path="${ROOT}/${asset_path}" ;;
+                *) asset_path="${DOCS}/acceptance/${asset_path}" ;;
+              esac
               [ -e "${asset_path}" ] || err "证据资产缺失（引用路径不在盘）：${ref}"
               ;;
             *)
-              err "证据资产引用形态不可解析（须为 ![…](assets/…) 内嵌图或反引号包裹的 docs/acceptance/assets/… 完整路径）：${ref}"
+              err "证据资产引用形态不可解析（须为 ![…](assets/…) 内嵌图或反引号包裹的归档路径）：${ref}"
               ;;
           esac
         done <<EOF_ASSET_REFS
 ${assets_refs}
 EOF_ASSET_REFS
+      fi
+      # 有图必内嵌：归档目录按报告 id 定位（与归档契约目录同值）；隐藏文件（.DS_Store）不计。
+      archive_dir="${DOCS}/acceptance/assets/${id}"
+      if [ "${embed_seen}" = 0 ] && [ -n "${id}" ] && [ -d "${archive_dir}" ]; then
+        for archived in "${archive_dir}"/*; do
+          [ -f "${archived}" ] || continue
+          is_image_file "${archived}" || continue
+          err "证据归档目录含图片而场景结果节无内嵌图（图片须 ![…](assets/…) 图片语法内嵌）：${archive_dir#"$ROOT"/}"
+          break
+        done
       fi
       ;;
     design)
