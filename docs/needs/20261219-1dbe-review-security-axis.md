@@ -23,8 +23,8 @@ confirmed: 2026-12-19
 
 ## 系统能力需求
 
-- FR-1 安全轴入 dev-review 评审轴清单：轴名 + 判断依据（安全审查基线册 + 评审 diff + 轴内机械检查清单）+ 产出节（安全轴 findings）；每轴恰一个独立子代理、聚合、降级、加轴等既有轴纪律条文零改动——spec 0016 预留机制的第一次实加轴。
-- FR-2 存在安全审查基线标准册：docs/standards/security-review.md 落册并入 CODING_STANDARDS.md 索引，作为安全轴判断依据材料；类别清单从调研报告 20261219-6bda 的九类骨架按本套件与目标项目适用面裁剪，finding 挂 CWE 编号对账锚点（报告 Q3：CodeQL tags 与 Semgrep 元数据同锚）。
+- FR-1 安全轴入 dev-review 评审轴清单：轴名 + 判断依据（项目安全标准册（存在时装载）+ 安全审查基线册 + 评审 diff + 轴内机械检查清单）+ 产出节（安全轴 findings）；每轴恰一个独立子代理、聚合、降级、加轴等既有轴纪律条文零改动——spec 0016 预留机制的第一次实加轴。「项目安全标准册」为分期预留槽位（D5）：本 need 不负责生成该册，项目已有自有安全标准册则照常装载，无则槽位空转、由基线册兜底。
+- FR-2 存在安全审查基线标准册：docs/standards/security-review.md 落册并入 CODING_STANDARDS.md 索引，作为安全轴判断依据材料；类别清单从调研报告 20261219-6bda 的九类骨架按本套件与目标项目适用面裁剪，finding 挂 CWE 编号对账锚点（报告 Q3：CodeQL tags 与 Semgrep 元数据同锚）；册内每类别带适用面判据句（涉何代码面时适用、无此面则该类零 finding 合法）——无项目场景定制时的兜底自裁剪判据，setup-workspace 场景层（独立 need，D5）落地后在此之上做显式覆盖。
 - FR-3 评审报告新增安全轴 findings 节；check.sh 对 review 报告的必填节词表扩入该节（check.sh:826，查证无静态守护钉点，无需同步守护测试）。
 - FR-4 轴内机械检查执行权与显式降级：轴定义带轴内机械检查清单（初始清单由 spec 圈定，可为空起步——空清单即退化为纯 LLM 轴），轴子代理持执行权逐项执行；任一所列工具不可用即在评审报告评审形态行声明降级（形如「安全轴纯 LLM 降级：无 gitleaks」），轴照常出具 findings。
 - FR-5 安全 finding 实证核验义务：定级维持阻断/建议两级不变（聚合与 pre-push 覆盖口径零改动）；安全轴 finding 进阻断前，轴子代理须实证核验（复现、探针或最小复现），核验不实的降为建议或不出具——调研报告 20261219-6bda 的 id 注入否案为此义务的实操样例。
@@ -47,7 +47,7 @@ confirmed: 2026-12-19
 ## 范围与非目标
 
 - 范围：docs/standards/security-review.md 新册 + CODING_STANDARDS.md 索引登记；skills/dev-review/SKILL.md §3 轴表、description 与相关条文；评审报告模板加安全轴 findings 节；check.sh review 词表扩展；docs/skills.md 技能清单同步；蓝图对应条目先行改册（治理规则：先改文档再改技能——蓝图 dev-review 条目、review 产物行、§13.1/§13.2 同步）。
-- 非目标：为使用方安装或集成机械检查工具（工具清单声明即可用、不在场降级，不做安装义务）；架构轴或其他新轴（沿 spec 0016 模式各立各的 need）；评审外阶段的安全扫描（pre-commit / CI 侧 SAST 门——报告 Q4 形态三未拍板，不在本 need）；secrets 治理专项（盘上无密钥字面场景，报告 Q2 面 6）。
+- 非目标：为使用方安装或集成机械检查工具（工具清单声明即可用、不在场降级，不做安装义务）；架构轴或其他新轴（沿 spec 0016 模式各立各的 need）；setup-workspace 安全场景生成与更新——按项目场景写场景适用性清单、托管块更新语义、docs/standards/ 同名三态纪律、双份骨架册对账，分期独立 need 立项（D5）；评审外阶段的安全扫描（pre-commit / CI 侧 SAST 门——报告 Q4 形态三未拍板，不在本 need）；secrets 治理专项（盘上无密钥字面场景，报告 Q2 面 6）。
 
 ## 开放问题
 
@@ -55,4 +55,5 @@ confirmed: 2026-12-19
 - D2 → 触发范围 A 全量（去向 FR-6）。
 - D3 → 判断依据载体 A 新标准册（去向 FR-2、范围节）。
 - D4 → 定级 B 维持两级 + 实证核验义务（去向 FR-5）。
+- D5 → 分期留槽位：setup-workspace 安全场景生成层独立 need 立项（扩展 setup-workspace 不立新技能——它已是 dev-review 硬前置、扫描信号与 assets/standards/ 机制现成；产物为场景适用性清单而非重写全书，避免判定形态双份漂移；托管块更新 + docs/standards/ 同名三态纪律；评审 finding 落「休眠」类别即场景层过期信号，进范围外备注；骨架册本仓正源 ↔ setup assets 拷贝双份，verify-pack 对账门加查）；本 need FR-1 留槽位、FR-2 判据句兜底，setup 层落地时 dev-review 条文零改动。
 - 调研回填：报告 20261219-6bda——Q1 缺口证据入背景、Q2 攻击面与判断依据候选清单作 spec 输入、Q3 方法论骨架（九类 + severity × confidence 形态）作 FR-2 内容参考、Q4 形态事实与代价作 D1 依据；报告无 need 谱系前缀，不涉补投。
