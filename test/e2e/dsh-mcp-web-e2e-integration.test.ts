@@ -65,9 +65,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { assertPluginPreconditions } from '../../src/kernel/dsh-command.ts';
 import { MANAGER_PACKAGE } from '../../src/kernel/readiness.ts';
 import { withPackLock } from './dsh-mcp-pack-lock.ts';
+import { assertGate, integrationPath } from './skip-gate.ts';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLUGIN_DIR = path.join(packageRoot, 'agents', 'dsh', 'plugins', 'dsh-mcp');
@@ -109,96 +109,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// 集成 PATH = node bin 目录 + 标准系统目录（round 1 先例同款）：npx/pnpm 可解析
-function integrationPath() {
-  return [path.dirname(process.execPath), '/usr/bin', '/bin'].join(path.delimiter);
-}
-
-// —— 前置门探测（返回结构化结果；不满足 = 已可 skip 报因，调用方内联 return）——
-
-function probePnpm(): string | undefined {
-  const probe = spawnSync('pnpm', ['--version'], {
-    encoding: 'utf8',
-    timeout: 30 * 1000,
-    env: { ...process.env, PATH: integrationPath() },
-  });
-  if (probe.status === 0) return undefined;
-  const reason = probe.error?.message ?? `退出码 ${probe.status}`;
-  return `前置门：pnpm 不可用（官方 dsh plugin 命令转发 pnpm 执行，PATH=${integrationPath()}）——${reason}`;
-}
-
-// npm view --json 的结构化探测（pkg 与 field 必须是独立 argv——round 1 真跑实证）；失败按
-// 原因分类（registry 不可达 = 环境口径）
-function npmViewJson(pkg: string, field?: string): { ok: true; json: unknown } | { ok: false; reason: string } {
-  const probe = spawnSync('npm', ['view', pkg, ...(field !== undefined ? [field] : []), '--json'], { encoding: 'utf8', timeout: 60 * 1000 });
-  if (probe.status === 0) {
-    try {
-      return { ok: true, json: JSON.parse(probe.stdout) };
-    } catch {
-      return { ok: false, reason: `npm view ${pkg} 输出非 JSON——registry 响应异常` };
-    }
-  }
-  const output = `${probe.stderr ?? ''}${probe.stdout ?? ''}`;
-  const reason = probe.error
-    ? `npm 不可用（${(probe.error as NodeJS.ErrnoException).code ?? probe.error.message}）`
-    : output.trim().split('\n').slice(-3).join('；') || `退出码 ${probe.status}`;
-  return { ok: false, reason };
-}
-
-/**
- * 兼容星座探测（真跑分支版本口径，ADR ad91）：官方 dsh dist-tags.next 与 manager
- * dist-tags.next 必须同 rc 同版（manager peer 精确钉同 rc 套件）。不满足 = 星座不可达
- * → skip 留因，不判失败。
- */
-function probeConstellation(): { ok: false; reason: string } | { ok: true; dshVersion: string; managerVersion: string } {
-  const dshTags = npmViewJson('@deepseek-ai/dsh', 'dist-tags');
-  if (!dshTags.ok) {
-    return { ok: false, reason: `前置门：registry 探测失败（环境问题，非回归）——${dshTags.reason}` };
-  }
-  const next = (dshTags.json as { next?: unknown }).next;
-  if (typeof next !== 'string' || !/^\d+\.\d+\.\d+-rc\.\d+$/.test(next)) {
-    return {
-      ok: false,
-      reason: `前置门：官方 dsh 无 next/rc 兼容星座可钉（dist-tags.next=${JSON.stringify(next)}）——latest 主包无兼容 manager，星座不可达期间集成场景以前置门 skip 兜底（ADR ad91）`,
-    };
-  }
-  const managerTags = npmViewJson('@deepseek-ai/dsh-mcp-manager', 'dist-tags');
-  if (!managerTags.ok) {
-    return { ok: false, reason: `前置门：registry 探测失败（环境问题，非回归）——${managerTags.reason}` };
-  }
-  const managerNext = (managerTags.json as { next?: unknown }).next;
-  if (managerNext !== next) {
-    return {
-      ok: false,
-      reason: `前置门：dsh 与 dsh-mcp-manager 兼容星座不可达（manager dist-tags.next=${JSON.stringify(managerNext)} ≠ dsh next=${next}）——manager peer 精确钉同 rc 套件，同版组合才真跑`,
-    };
-  }
-  return { ok: true, dshVersion: next, managerVersion: managerNext };
-}
-
-// —— 前置门（返回 boolean；false = 已 t.skip 报因，调用方须立即 return）——
-
-function assertGate(t: TestContext): boolean {
-  try {
-    assertPluginPreconditions({ nodeVersion: process.version, profile: PROFILE });
-  } catch (err) {
-    t.skip(`前置门（环境问题，非回归）：${err.message}`);
-    return false;
-  }
-  const pnpmReason = probePnpm();
-  if (pnpmReason !== undefined) {
-    t.skip(pnpmReason);
-    return false;
-  }
-  const star = probeConstellation();
-  if (!star.ok) {
-    t.skip(star.reason);
-    return false;
-  }
-  dshPinnedVersion = star.dshVersion;
-  managerPinnedVersion = star.managerVersion;
-  return true;
-}
+// —— 前置门：单点 helper（test/e2e/skip-gate.ts，constellation 形）——
 
 // —— profile 准备编排（全部走官方/标准工具链）——
 
@@ -653,7 +564,7 @@ function findEntry(node: unknown, key: string): Record<string, unknown> | null {
 // —— 主链路真跑 ——
 
 test(`[FR-8|集成级] ${PKG} 真 boot dsh web 形态：combo 路由分发 client bundle → Remote 数据链路（watch/settings 写/restart/probe）端到端；含连接失败流贯穿（FR-4）`, async (t) => {
-  if (!assertGate(t)) return;
+  if (!assertGate(t, { mode: 'constellation', onPinned: (dshVersion, managerVersion) => { dshPinnedVersion = dshVersion; managerPinnedVersion = managerVersion; } })) return;
 
   // —— 准备段：临时 DSH_HOME（绝不指向 ~/.dsh——round 1 环境事故教训）+ 官方链路装插件 ——
   const dshHome = makeTempDir(t, 'dsh-mcp-web-e2e-home-');
@@ -1145,7 +1056,7 @@ async function expectObserverSignature(readLog: () => string, pattern: RegExp, w
 test(`[FR-7|集成级] ${PKG} 剥依赖后真跑回归：官方命令装进 web profile → 真 boot → /mcp 命令与 mcp_manage 工具注册可用、官方 manager 行 active、安装后依赖树无 manager 副本`, async (t) => {
   // 前置门四条件：assertGate 三探测 = node 版本 / pnpm / registry+兼容星座（合并探测，
   // 各 skip 留因）+「包已 pack」（packTarballOrSkip skip 留输出尾）
-  if (!assertGate(t)) return;
+  if (!assertGate(t, { mode: 'constellation', onPinned: (dshVersion, managerVersion) => { dshPinnedVersion = dshVersion; managerPinnedVersion = managerVersion; } })) return;
 
   // —— 准备段：临时 DSH_HOME（绝不指向 ~/.dsh）+ 官方链路装剥依赖插件（无供给步骤）——
   const dshHome = makeTempDir(t, 'dsh-mcp-web-fr7-home-');
