@@ -29,8 +29,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { assertPluginPreconditions, commandExists } from '../../src/kernel/dsh-command.ts';
 import { MANAGER_PACKAGE } from '../../src/kernel/readiness.ts';
+import { assertGate, integrationPath } from './skip-gate.ts';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BIN = path.join(packageRoot, 'bin', 'infra.ts');
@@ -57,78 +57,7 @@ function makeTempDir(t: TestContext, prefix: string) {
   return dir;
 }
 
-// 集成 PATH = node bin 目录 + 标准系统目录（/usr/bin、/bin）：npx/env node 可解析，
-// 官方命令链内部经 sh 拉起包 bin（缺 /bin 时 npm exec 报 spawn sh ENOENT，见票 Progress 留痕），
-// 且三个目录均无 dsh（下方门内硬断言把关）——CLI 的执行体探测必落 npx 回退形态（官方语义），
-// 不受本机是否另装有 dsh 影响。
-function integrationPath() {
-  return [path.dirname(process.execPath), '/usr/bin', '/bin'].join(path.delimiter);
-}
-
-// registry 探测：E404 = 待发布；其余失败 = registry/环境问题。两类原因都显式报因，
-// 区分「环境问题」与「回归」——探测失败只 skip 执行段，不伪装成代码失败。
-function probeRegistryVersion(pkgName = PKG): { published: true; version: string } | { published: false; skipReason: string } {
-  const probe = spawnSync('npm', ['view', pkgName, 'version'], { encoding: 'utf8', timeout: 60 * 1000 });
-  if (probe.status === 0) {
-    return { published: true, version: probe.stdout.trim() };
-  }
-  const output = `${probe.stderr ?? ''}${probe.stdout ?? ''}`;
-  if (/E404|404 .*not found/i.test(output)) {
-    return {
-      published: false,
-      skipReason: `前置门：${pkgName} 尚未发布到 registry（npm view E404）——执行段待发布后运行`,
-    };
-  }
-  const reason = probe.error
-    ? `npm 不可用（${(probe.error as NodeJS.ErrnoException).code ?? probe.error.message}）`
-    : output.trim().split('\n').slice(-3).join('；') || `退出码 ${probe.status}`;
-  return { published: false, skipReason: `前置门：registry 探测失败（环境问题，非回归）——${reason}` };
-}
-
-// pnpm 探测：官方 `dsh plugin` 命令把安装参数转发给 pnpm（缺 pnpm 时官方命令以退出码 127 失败）。
-function probePnpm(): string | undefined {
-  const probe = spawnSync('pnpm', ['--version'], {
-    encoding: 'utf8',
-    timeout: 30 * 1000,
-    env: { ...process.env, PATH: integrationPath() },
-  });
-  if (probe.status === 0) return undefined;
-  const reason = probe.error?.message ?? `退出码 ${probe.status}`;
-  return `前置门：pnpm 不可用（官方 dsh plugin 命令转发 pnpm 执行，PATH=${integrationPath()}）——${reason}`;
-}
-
-// —— 前置门（返回 boolean；false = 已 t.skip 报因，调用方须立即 return）——
-
-function assertGate(t: TestContext): boolean {
-  try {
-    assertPluginPreconditions({ nodeVersion: process.version, profile: PROFILE });
-  } catch (err) {
-    t.skip(`前置门（环境问题，非回归）：${err.message}`);
-    return false;
-  }
-  // 门内硬断言（失败 = 真失败，不是 skip）：执行体形态确定性 + registry 版本对账 + pnpm 可用
-  assert.equal(
-    commandExists('dsh', { pathEnv: integrationPath() }),
-    false,
-    '集成 PATH 内不应存在 dsh（否则 npx 执行体形态不确定）——请检查 node 安装目录',
-  );
-  const probe = probeRegistryVersion();
-  if (!probe.published) {
-    t.skip(probe.skipReason);
-    return false;
-  }
-  assert.equal(
-    probe.version,
-    DEMO_PKG.version,
-    `registry 最新版本（${probe.version}）与仓库 ${PKG} 版本（${DEMO_PKG.version}）不一致——发布漂移，需对齐后再跑集成`,
-  );
-  const pnpmReason = probePnpm();
-  if (pnpmReason !== undefined) {
-    t.skip(pnpmReason);
-    return false;
-  }
-  return true;
-}
+// —— 前置门：单点 helper（test/e2e/skip-gate.ts，package-reconcile 形）——
 
 // —— CLI 新命令面安装（plugin add，npx 回退形态真实拉官方）——
 
@@ -304,7 +233,7 @@ function bootAndWatch(t: TestContext, { profile, dshHome, projectRoot }: { profi
 }
 
 test(`[FR-1|集成级] ${PKG} 经 plugin add 真装进测试 profile 并真启动：apply 日志可见 + 幂等重装`, async (t) => {
-  if (!assertGate(t)) return;
+  if (!assertGate(t, { mode: 'package-reconcile' })) return;
 
   // —— 安装段：临时项目 + 临时 DSH_HOME，新命令面 plugin add（对齐真实用法：git 项目根）——
   const projectRoot = makeTempDir(t, 'infra-integration-proj-');
@@ -381,7 +310,7 @@ test(`[FR-1|集成级] ${PKG} 经 plugin add 真装进测试 profile 并真启�
 // 集成 PATH 无 dsh + registry 版本对账 + pnpm 可用），门不过显式报因跳过、不伪绿。
 
 test(`[FR-2|集成级] ${PKG} 真装后 plugin rm 真卸：profile 两落点真实消失、锁文件清账且骨架保留`, (t) => {
-  if (!assertGate(t)) return;
+  if (!assertGate(t, { mode: 'package-reconcile' })) return;
 
   // —— 装段：临时项目 + 临时 DSH_HOME，plugin add 真装（锁文件记账为卸侧账面来源）——
   const projectRoot = makeTempDir(t, 'infra-integration-proj-');
@@ -445,28 +374,9 @@ test(`[FR-2|集成级] ${PKG} 真装后 plugin rm 真卸：profile 两落点真�
 // 漂移，需对齐后再跑集成。
 
 test(`[FR-5|集成级] ${MCP_PKG.name} 真装：profile 依赖树无 manager 副本、装后核验缺副本 fail-loud 退出非零`, async (t) => {
-  // 门（node-test-skip-gate 纪律：门函数返回 boolean / 内联 return 截断；门内硬断言照常抛错）
-  try {
-    assertPluginPreconditions({ nodeVersion: process.version, profile: PROFILE });
-  } catch (err) {
-    t.skip(`前置门（环境问题，非回归）：${err.message}`);
-    return;
-  }
-  const probe = probeRegistryVersion(MCP_PKG.name);
-  if (!probe.published) {
-    t.skip(probe.skipReason);
-    return;
-  }
-  assert.equal(
-    probe.version,
-    MCP_PKG.version,
-    `registry ${MCP_PKG.name} 版本（${probe.version}）与仓库包（${MCP_PKG.version}）不一致——发布漂移，需对齐后再跑集成`,
-  );
-  const pnpmReason = probePnpm();
-  if (pnpmReason !== undefined) {
-    t.skip(pnpmReason);
-    return;
-  }
+  // 门（node-test-skip-gate 纪律：单点 assertGate manager-reconcile 形——node floor +
+  // manager 包 registry 版本对账 + pnpm 可用；门函数返回 boolean / 内联 return 截断）
+  if (!assertGate(t, { mode: 'manager-reconcile' })) return;
 
   const projectRoot = makeTempDir(t, 'infra-integration-proj-');
   spawnSync('git', ['init', '-q'], { cwd: projectRoot });

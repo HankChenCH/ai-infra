@@ -33,6 +33,14 @@ description: 把已通过评审的分支交付出去：合并候选验收前置�
    缺什么："ticket 0007 还没有 approved 评审覆盖，先 /dev-review 出报告"；
    还是 draft → "评审 0002 还是 draft，先 /dev-review 走完三轴清零"。
 3. 工作树必须干净（`git status --porcelain` 为空）；不干净 → 停下，让用户先处理。
+4. **入口读主干健康（观测点①，红即停）**：入口门禁通过后读 BASE_REF 最近一次 CI
+   run 的终态。GitHub / GitLab 出口用 `gh` / `glab` 等价命令（GitHub 实证形态：
+   `gh run list --branch <BASE_REF> --limit 1`，status `completed` 即终态，conclusion
+   读 `success` / `failure`；运行中 status `in_progress`、conclusion 为空——未终态
+   不作判，等至终态再读）；local 出口或仓库无 CI 工作流 → 如实声明「无 CI 观测面」
+   后跳过读数，不虚构终态、不拦截。终态非 success → **停下报告红项、指路修红**；
+   用户显式豁免并在 PR Evidence 留痕后才续接，**沉默不算豁免**——修红交付自身经
+   豁免续接。
 
 ## 2. 装载上下文
 
@@ -41,7 +49,7 @@ description: 把已通过评审的分支交付出去：合并候选验收前置�
 信息的写法以它为准（工单引用语法随平台，平台编号 ≠ 盘上编号）。
 
 然后用三五句话向用户复述：要交付哪几张工单、大致动了什么、链序怎么走
-（fresh 全量检查 → 合并候选验收 → PR → pre-push → 合并门）。
+（fresh 全量检查 → 合并候选验收 → PR → PR 检查终态门 → pre-push → 合并门）。
 有偏差，用户此刻纠正的成本最低。
 
 ## 3. 合并候选验收与 PR 准备
@@ -78,7 +86,9 @@ description: 把已通过评审的分支交付出去：合并候选验收前置�
 验收 passed 后写 PR 正文，三节固定：
 - `## Summary`：伪代码 / 调用树 / 文件树 / mermaid，选**最小可表达**的视图讲清改动。
 - `## Evidence`：Before/After 证据——引用 §3.1 全量检查的输出、关键测试结果或
-  截图，**加验收报告编号、终态 passed 与硬伤/瑕疵结论摘要**。
+  截图，**加验收报告编号、终态 passed 与硬伤/瑕疵结论摘要**；入口主干红经用户
+  显式豁免续接的（§1.4），本节写明豁免留痕（红项与豁免）——豁免未经留痕不得
+  续接合并段。
 - `## Merge Danger`：单向门 / 双向门判定 + 影响半径（谁依赖它）。判定对象是**改动本身的功能可逆性**——合入后回滚的路径与代价（revert 即净 / 需数据迁移或对外接口回滚 / 需下游配置联动）；分支与工票清理是每次合并都发生的流程惯例，不作判定依据。
 落点跟 `.sdlc/config.sh` 里 setup 定下的 `TRACKER` 走，不自行预设：
 - `github` / `gitlab` → push 分支，用 `gh` / `glab` 创建（或更新）PR；CLI 未认证
@@ -86,7 +96,15 @@ description: 把已通过评审的分支交付出去：合并候选验收前置�
 - `local`，或 `codeup`（publish 适配器只做产物投影，不承载 PR 创建）→ 把正文作为合并清单在会话中完整
   呈现，不让用户盲批。
 
-### 3.5 pre-push 门
+### 3.5 PR 检查终态门（观测点②，红即停）
+
+PR 准备后、pre-push 门与合并确认前：**等 PR 自身检查至终态**（GitHub：`gh pr
+checks <PR 号>`——逐检查列 name / state / 耗时 / 链接，state `pass` / `fail` 为
+终态、`pending` 未终态；`--watch` 等待检查至终态，检查 pending 时退出码 8）。
+**未终态不进合并确认**——不以「还没出结果」放行。终态非 success → 停下报告红项，
+指路 /dev-fix，不进 pre-push 门与合并确认。
+
+### 3.6 pre-push 门
 
 `.sdlc/check.sh pre-push` 必须通过——它机械校验分支上全部 implemented 工单都有
 approved 评审覆盖（子命令机械校验语义不变，仅调用时点自入口移至此——PR 后、合并
@@ -107,6 +125,12 @@ fast-forward，跟仓库历史约定给建议）；② 是否打 tag（默认不
 TRACKER 指向平台且 PR 已建 → 按确认的方式在平台合并；否则本地执行：push 分支 →
 切到 BASE_REF → 按确认方式合并（merge commit 首行讲清合入什么，squash 按首行
 规范重写，fast-forward 历史即提交本身，见 ref-git-commit）→ push BASE_REF。
+
+执行合并完成后：**观测 BASE_REF 触发的 run 至终态（观测点③，红即停）**（GitHub：
+`gh run watch <run-id> --exit-status`——观测 run 至完成、失败退非零；或
+`gh run view <run-id> --json status,conclusion` 轮询至 status `completed` 读
+conclusion），**结论写入收口留痕**（PR Evidence 或工单 Progress）。终态红 →
+停下报告红项，**收口序列（§4.3）不带主干红继续**。
 
 ### 4.3 工单 → done 与收尾承载（合并后）
 

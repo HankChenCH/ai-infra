@@ -416,6 +416,16 @@ git worktree add "<repo>-runs/<spec-id>-t<NNNN>" -b "run/<spec-id>-t<NNNN>" "run
 
 ## 7. 机械合回
 
+**合回段入口读数（观测点①，与 dev-ship 同款门序；观测主体 = 执行合回的代理，
+不是泛指维护者）**：首张票合回前，执行合回的代理读 BASE_REF 最近一次 CI run 的
+终态。GitHub / GitLab 出口用 `gh` / `glab` 等价命令（GitHub 实证形态：`gh run
+list --branch <BASE_REF> --limit 1`，status `completed` 即终态，conclusion 读
+`success` / `failure`；运行中 status `in_progress`、conclusion 为空——未终态
+不作判，等至终态再读）；local 出口或仓库无 CI 工作流 → 如实声明「无 CI 观测面」
+后跳过读数，不虚构终态、不拦截。终态非 success → 停下报告红项，用户显式豁免并
+留痕后才续接、沉默不算豁免（同款人的显式决策，无人值守不自动豁免）——修红交付
+自身经豁免续接。
+
 票评审 approved 且依赖满足后，在**运行 worktree** 内合回；每次合回前先做两件预备
 （次序固定：先同步翻转副本，再 merge-tree 干跑预检序）。档 1 本节由脚本票阶段链
 承载，命令、次序与判据不变；候选序全部冲突按值守模式处置（有人值守升级提问停下
@@ -534,6 +544,12 @@ fix 票合回——预演失败既有机制同款），顺序**"修复 → 评�
 - 落点跟 TRACKER（dev-ship §3 同款）：github / gitlab → push 运行分支，`gh pr
   create` / `glab mr create`，CLI 未认证 → 抛决策问题，默认建议回落本地合并，
   不静默降级；local / codeup → 正文作为合并清单在会话中完整呈现。
+- **PR 检查终态门（观测点②，与 dev-ship 同款门序；观测主体 = 执行合回的代理）**：
+  PR 准备后、pre-push 门与合并确认前，执行合回的代理**等 PR 自身检查至终态**
+  （GitHub：`gh pr checks <PR 号>`——逐检查列 name / state / 耗时 / 链接，state
+  `pass` / `fail` 为终态、`pending` 未终态；`--watch` 等待检查至终态，检查
+  pending 时退出码 8）。**未终态不进合并确认**——不以「还没出结果」放行；终态
+  非 success → 停下报告红项、指路 dev-fix，不进 pre-push 门与合并确认。
 - push 只推运行分支；票分支不推（随清理删本地）。
 - `.sdlc/check.sh pre-push` 在运行 worktree 执行：它取运行分支领先 BASE_REF
   的提交，逐个 [#NNNN] 校验 implemented 票有 approved 评审覆盖（评审报告
@@ -565,6 +581,12 @@ fix 票合回——预演失败既有机制同款），顺序**"修复 → 评�
 - 合并冲突（BASE_REF 在运行期间前进了）→ SKILL.md §8 合回冲突同款：停下问人，
   标准动作 `git merge --abort`；冲突解决后**不重新验收、已 passed 判定维持**
   （spec 20261110-b2fc 风险 A1 拍板）。
+- **合并后观测（观测点③，与 dev-ship 同款门序；观测主体 = 执行合回的代理）**：
+  执行合并后，执行合回的代理观测 BASE_REF 触发的 run 至终态（GitHub：`gh run
+  watch <run-id> --exit-status`——观测 run 至完成、失败退非零；或 `gh run view
+  <run-id> --json status,conclusion` 轮询至 status `completed` 读 conclusion），
+  结论写入收口留痕（出口报告运行摘要）。终态红 → 停下报告红项，**passed 收口
+  序列（§8.7）不带主干红继续**。
 
 ### 8.5 票 → done
 

@@ -32,8 +32,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { assertPluginPreconditions, commandExists } from '../../src/kernel/dsh-command.ts';
 import { withPackLock } from './dsh-mcp-pack-lock.ts';
+import { assertGate, integrationPath } from './skip-gate.ts';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLUGIN_DIR = path.join(packageRoot, 'agents', 'dsh', 'plugins', 'dsh-demo');
@@ -60,12 +60,6 @@ function makeTempDir(t: TestContext, prefix: string) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
-}
-
-// 集成 PATH = node bin 目录 + 标准系统目录：npx/npm/pnpm 可解析，官方命令链内部经 sh
-// 拉起 pnpm；三处目录均不应有 dsh（下方守卫断言把关）——执行体必落 npx 回退形态。
-function integrationPath() {
-  return [path.dirname(process.execPath), '/usr/bin', '/bin'].join(path.delimiter);
 }
 
 interface RunResult {
@@ -99,116 +93,8 @@ function failDetail(result: { error?: Error; status?: number | null; signal?: No
   return `${cause}${tail ? `；输出尾部：${tail}` : ''}`;
 }
 
-// —— 前置门（每测试独立自检；不满足显式报因跳过，非伪失败）——
-
-// registry 探测：官方 @deepseek-ai/dsh 版本。失败 = registry/环境问题，显式报因跳过。
-function probeOfficialDshVersion(): { version: string } | { skipReason: string } {
-  const probe = spawnSync('npm', ['view', '@deepseek-ai/dsh', 'version'], {
-    encoding: 'utf8',
-    timeout: 60 * 1000,
-    env: { ...process.env, PATH: integrationPath() },
-  });
-  if (probe.status === 0 && (probe.stdout ?? '').trim().length > 0) {
-    return { version: probe.stdout.trim() };
-  }
-  const reason = probe.error
-    ? `npm 不可用（${(probe.error as NodeJS.ErrnoException).code ?? probe.error.message}）`
-    : `${probe.stdout ?? ''}${probe.stderr ?? ''}`.trim().split('\n').slice(-3).join('；') || `退出码 ${probe.status}`;
-  return { skipReason: `前置门：registry 探测失败（环境问题，非回归）——${reason}` };
-}
-
-// pnpm 探测：官方 `dsh plugin` 命令把安装参数转发给 pnpm（缺 pnpm 时官方命令以退出码 127 失败）；
-// 打包段同样经 pnpm pack 执行插件包 prepack 生命周期。
-function probePnpm(): { skipReason?: string } {
-  const probe = spawnSync('pnpm', ['--version'], {
-    encoding: 'utf8',
-    timeout: 30 * 1000,
-    env: { ...process.env, PATH: integrationPath() },
-  });
-  if (probe.status === 0) return {};
-  const reason = probe.error?.message ?? `退出码 ${probe.status}`;
-  return { skipReason: `前置门：pnpm 不可用（官方 dsh plugin 命令转发 pnpm 执行，PATH=${integrationPath()}）——${reason}` };
-}
-
-// 插件 engines.dsh 下限核对（期望值来源 = 仓库插件包清单）：实测官方版本必须满足，
-// 否则本次实测对象不是 spec 契约锁定的宿主版本——显式报因跳过。
-// 比较器覆盖本仓实际用到的形态：核心三元组 + semver 预发布（如 0.2.2-rc.1）。
-type SemverLike = { core: number[]; pre: string[] };
-
-function parseSemverLike(text: string, what: string): SemverLike {
-  const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(text.trim());
-  assert.ok(match, `${what}「${text}」不是可比较的 x.y.z[-预发布] 形态`);
-  return {
-    core: [Number(match[1]), Number(match[2]), Number(match[3])],
-    pre: match[4] ? match[4].split('.') : [],
-  };
-}
-
-// semver 预发布逐段比较：数字段比数值、字母段比字典序、数字段 < 字母段、前缀相等时更长者为大
-function comparePre(left: string[], right: string[]): number {
-  if (left.length === 0 || right.length === 0) return right.length - left.length; // 无预发布 > 有预发布
-  for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
-    const a = left[i];
-    const b = right[i];
-    if (a === undefined) return -1; // 前缀相等，短者小
-    if (b === undefined) return 1;
-    const aNum = /^\d+$/.test(a);
-    const bNum = /^\d+$/.test(b);
-    if (aNum && bNum) {
-      const diff = Number(a) - Number(b);
-      if (diff !== 0) return diff > 0 ? 1 : -1;
-    } else if (aNum !== bNum) {
-      return aNum ? -1 : 1; // 数字段 < 字母段
-    } else if (a !== b) {
-      return a > b ? 1 : -1;
-    }
-  }
-  return 0;
-}
-
-function satisfiesEngineFloor(version: string, range: string): boolean {
-  assert.ok(range.trim().startsWith('>='), `engines.dsh 范围「${range}」超出比较器支持的 >= 形态`);
-  const floor = parseSemverLike(range.trim().slice(2), 'engines.dsh 下限');
-  const actual = parseSemverLike(version, '官方 dsh 版本');
-  for (let i = 0; i < 3; i += 1) {
-    if (actual.core[i] !== floor.core[i]) return actual.core[i] > floor.core[i];
-  }
-  return comparePre(actual.pre, floor.pre) >= 0;
-}
-
-// 返回 false = 门未过已 t.skip（调用方须立即 return，勿再执行测试体）——node:test 的
-// t.skip 只标注最终状态不停止执行，skip 后继续跑会白耗网络/时钟并把矛盾喷进报告
-//（评审修复：前置门 skip 截断语义）。硬断言（执行体确定性/版本对账）照常抛错失败。
-function assertGate(t: TestContext, profile: string): boolean {
-  try {
-    assertPluginPreconditions({ nodeVersion: process.version, profile });
-  } catch (err) {
-    t.skip(`前置门（环境问题，非回归）：${err.message}`);
-    return false;
-  }
-  assert.equal(
-    commandExists('dsh', { pathEnv: integrationPath() }),
-    false,
-    '集成 PATH 内不应存在 dsh（否则 npx 执行体形态不确定）——请检查 node 安装目录',
-  );
-  const registry = probeOfficialDshVersion();
-  if ('skipReason' in registry) {
-    t.skip(registry.skipReason);
-    return false;
-  }
-  const pnpm = probePnpm();
-  if (pnpm.skipReason) {
-    t.skip(pnpm.skipReason);
-    return false;
-  }
-  const floor = DEMO_PKG.engines?.dsh;
-  assert.equal(typeof floor, 'string', '仓库插件包清单应声明 engines.dsh 下限');
-  assert.ok(
-    satisfiesEngineFloor(registry.version, floor as string),
-    `官方 dsh 版本（${registry.version}）低于插件 engines.dsh 下限（${floor}）——实测对象漂移，需对齐后再跑集成`,
-  );
-  return true;
-}
+// —— 前置门：单点 helper（test/e2e/skip-gate.ts，official-floor 形），每测试独立自检；
+// 不满足显式报因跳过，非伪失败——
 
 // —— apply 日志观测仪器（cordis logger 默认只进环形缓冲，不落控制台）——
 
@@ -354,7 +240,7 @@ function installViaOfficialCommand(t: TestContext, { tarball, profile, dshHome, 
 }
 
 test(`[FR-7|集成级] ${PKG} 发布面预编译形态（pnpm pack 产物）经官方命令安装并真实启动 profile：插件 apply 日志可见`, async (t) => {
-  if (!assertGate(t, PROFILE_PRECOMPILED)) return;
+  if (!assertGate(t, { mode: 'official-floor' })) return;
   const projectRoot = makeTempDir(t, 'dsh-js-e2e-proj-');
   const dshHome = makeTempDir(t, 'dsh-js-e2e-home-');
   const packDir = makeTempDir(t, 'dsh-js-e2e-pack-');

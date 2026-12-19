@@ -3,10 +3,11 @@
 // seam = .github/workflows/regression-gate.yml 文件本身——声明式工件的外部可观察面，
 // 断言只打在文件解析后的结构与原文上，不执行任何步骤。
 // 期望值全部来自 spec CI workflow 契约字面（触发 push+pull_request、node 24 经 .nvmrc、
-// 步骤链 checkout → node setup → 依赖安装 → tsc --noEmit → 全量测试 → verify:pack、
-// 无 secrets 键），不从实现推导。
-// 步骤链 checkout → node setup → corepack enable → 依赖安装 → tsc --noEmit → 全量测试
-// → verify:pack（corepack enable 见票 20261116-c5f5）。
+// 步骤链 checkout → node setup → 依赖安装 → tsc --noEmit → unit 测试 → e2e 测试 →
+// verify:pack、无 secrets 键），不从实现推导。
+// 步骤链 checkout → node setup → corepack enable → 依赖安装 → tsc --noEmit → unit 测试
+// → e2e 测试 → verify:pack（corepack enable 见票 20261116-c5f5；unit/e2e 拆步与 e2e 步
+// 的 !cancelled 门见复盘 20261219-f581 C3——unit 红不短路 e2e，两段各自报告结论）。
 // pnpm 契约（spec 20261115-ed9f，RQ2 方案）：依赖安装 = pnpm install --frozen-lockfile
 // （显式传参留痕——CI 本就自动 frozen；incompatible lockfile / pnpm-lock.yaml 漏提交
 // 直接红，RQ2 异常流 A #6 的正确红）；pnpm 版本两处钉——全局安装步钉主版本 12（仅供
@@ -238,6 +239,7 @@ interface Step {
   uses?: string;
   shell?: string;
   run?: string;
+  if?: string;
   with: Record<string, string>;
 }
 
@@ -269,6 +271,7 @@ function readWorkflowSteps(doc: YamlNode): Step[] {
       uses: step['uses'] === undefined ? undefined : String(step['uses']),
       shell: step['shell'] === undefined ? undefined : String(step['shell']),
       run: step['run'] === undefined ? undefined : String(step['run']),
+      if: step['if'] === undefined ? undefined : String(step['if']),
       with: withMap,
     };
   });
@@ -311,7 +314,7 @@ test('node 24 取版声明在位：setup-node 读 .nvmrc，且 .nvmrc 钉住 nod
   );
 });
 
-test('步骤链契约齐备且有序：checkout → node setup → corepack enable → pnpm install --frozen-lockfile → typecheck → test → verify:pack', () => {
+test('步骤链契约齐备且有序：checkout → node setup → corepack enable → pnpm install --frozen-lockfile → typecheck → unit → e2e → verify:pack', () => {
   const steps = readWorkflowSteps(readWorkflowDoc());
   const chain: Array<{ label: string; match: (s: Step) => boolean }> = [
     {
@@ -331,7 +334,11 @@ test('步骤链契约齐备且有序：checkout → node setup → corepack enab
       match: (s) => s.run === 'pnpm install --frozen-lockfile',
     },
     { label: 'typecheck（tsc --noEmit 经脚本）', match: (s) => s.run === 'pnpm run typecheck' },
-    { label: '全量测试 pnpm test', match: (s) => s.run === 'pnpm test' },
+    { label: 'unit 测试（pnpm run test:unit，独立步骤）', match: (s) => s.run === 'pnpm run test:unit' },
+    {
+      label: 'e2e 测试（pnpm run test:e2e，独立步骤且后于 unit）',
+      match: (s) => s.run === 'pnpm run test:e2e',
+    },
     {
       label: 'verify:pack 对账（先 pnpm pack 出 tarball 再对账；shell: bash 带 -eo pipefail，pack 失败不被 tail 掩码；pnpm 12 起 `pnpm run` 原样转发 `--`，传参不带 `--`——本机 12.15.0 实测）',
       match: (s) =>
@@ -352,6 +359,24 @@ test('步骤链契约齐备且有序：checkout → node setup → corepack enab
   }
 });
 
+test('e2e 步不以 unit 成功为前置：e2e 步带 !cancelled 门，unit 红不短路 e2e（两段各自报告结论）', () => {
+  // GitHub Actions 步骤默认仅在前序步骤全绿时执行——unit 红会静默跳过后续 e2e 步，
+  // e2e 结论被遮蔽（复盘 20261219-f581：遮蔽期内 e2e 段连续 11 次 run 未执行仍有 PR 合并）。
+  // 契约 = e2e 步显式携带 if: !cancelled()（失败照跑、取消不跑）；job 终态仍随任一段红，
+  // 两段各自报告结论。
+  const steps = readWorkflowSteps(readWorkflowDoc());
+  const unitStep = steps.find((s) => s.run === 'pnpm run test:unit');
+  assert.ok(unitStep, '缺 unit 测试步骤（pnpm run test:unit）');
+  const e2eStep = steps.find((s) => s.run === 'pnpm run test:e2e');
+  assert.ok(e2eStep, '缺 e2e 测试步骤（pnpm run test:e2e）');
+  assert.equal(
+    e2eStep.if,
+    '${{ !cancelled() }}',
+    'e2e 步须带 if: ${{ !cancelled() }}——缺门时 unit 红即短路 e2e，e2e 结论被遮蔽，实际 if：' +
+      JSON.stringify(e2eStep.if)
+  );
+});
+
 test('交互 e2e 的 expect 前置由安装步骤真实供应（装了就真跑，非跳过）', () => {
   const steps = readWorkflowSteps(readWorkflowDoc());
   const expectIdx = steps.findIndex(
@@ -361,18 +386,18 @@ test('交互 e2e 的 expect 前置由安装步骤真实供应（装了就真跑�
     expectIdx >= 0,
     '缺 expect 安装步骤（apt-get install expect）——ubuntu runner 不保证预装 expect，缺装时交互 e2e 直接红而非跳过'
   );
-  const testIdx = steps.findIndex((s) => s.run === 'pnpm test');
+  const e2eIdx = steps.findIndex((s) => s.run === 'pnpm run test:e2e');
   assert.ok(
-    expectIdx < testIdx,
-    'expect 安装步骤必须先于 pnpm test——否则交互 e2e 跑时 expect 仍未就绪'
+    expectIdx < e2eIdx,
+    'expect 安装步骤必须先于 e2e 步——否则交互 e2e 跑时 expect 仍未就绪'
   );
 });
 
 test('pnpm 全局安装步先于 setup-node（setup-node cache: pnpm 取版哈希的前置；dsh 集成前置由 corepack shim 承担，票 20261116-c5f5）', () => {
   // 缺陷钉住（fix 票 20261115-1a89）：Actions 首跑红——既有 FR-5 集成测试真跑段经官方
   // dsh plugin add 转发 pnpm，runner PATH 无 pnpm 时 spawn ENOENT 使安装中止（exit 127），
-  // 断言红（run 43722887029）。pnpm 安装步骤必须先于 pnpm test，装了就真跑（与 expect
-  // 同款定夺：补前置门跳过会让集成覆盖永久缺失）。
+  // 断言红（run 43722887029）。pnpm 安装步骤必须先于 unit 与 e2e 两个测试步骤，装了就真跑
+  // （与 expect 同款定夺：补前置门跳过会让集成覆盖永久缺失）。
   // 本步前置定位 = setup-node cache: pnpm 的取版哈希（spec 20261115-ed9f FR-4）——
   // 故顺序契约加一条：先于 setup-node。dsh 集成前置已由 corepack enable 重建的 shim
   // 承担（切版后全局 pnpm 出 PATH，票 20261116-c5f5）。
@@ -384,10 +409,15 @@ test('pnpm 全局安装步先于 setup-node（setup-node cache: pnpm 取版哈�
     pnpmIdx >= 0,
     '缺 pnpm 安装步骤（npm install -g pnpm@<主版本>）——runner 镜像不预装 pnpm，缺装时官方 dsh plugin 命令转发 pnpm 执行即 ENOENT，FR-5 集成测试红'
   );
-  const testIdx = steps.findIndex((s) => s.run === 'pnpm test');
+  const unitIdx = steps.findIndex((s) => s.run === 'pnpm run test:unit');
   assert.ok(
-    pnpmIdx < testIdx,
-    'pnpm 安装步骤必须先于 pnpm test——否则 dsh 集成测试跑时 pnpm 仍未就绪'
+    pnpmIdx < unitIdx,
+    'pnpm 安装步骤必须先于 unit 步——否则测试跑时 pnpm 仍未就绪'
+  );
+  const e2eIdx = steps.findIndex((s) => s.run === 'pnpm run test:e2e');
+  assert.ok(
+    pnpmIdx < e2eIdx,
+    'pnpm 安装步骤必须先于 e2e 步——否则 dsh 集成测试跑时 pnpm 仍未就绪'
   );
   const setupIdx = steps.findIndex(
     (s) => typeof s.uses === 'string' && s.uses.startsWith('actions/setup-node@')
