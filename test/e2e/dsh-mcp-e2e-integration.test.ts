@@ -22,17 +22,19 @@
 //   完整工具调用链（tools.execute 经官方 PTC executor + 模型步进）属官方执行面，不在
 //   管理插件交付 seam 上，不在本测试断言范围（票 Progress 落点取舍留痕）。
 //
-// 版本选择口径（开工动作 2 定稿）：latest 安装面（当前 rc.1）无兼容 manager，真跑分支
-// 不取 latest；优先显式钉 next/rc 同版星座（npm view dist-tags.next 探测，当前 0.2.2-rc.4）
-// + profile 内显式钉同版 manager（插件依赖 ^0.2.2-rc.2 经 pnpm 实测只解析到 rc.2）。
+// 版本选择口径（显式钉版，2026-12-19 起替代运行时浮动取版——上游发版不再无预警打红
+// 主干）：真跑分支取文件内钉版常量（钉版依据与复核触发点见常量声明处），profile
+// 内显式钉同版 manager（宿主与 manager 同版才满足 manager peer 精确钉星座）。
 // @hankchen/dsh-mcp 未发布期间主流程走本地 tarball（官方 plugin add <tarball> 真装）；
 // registry 发布版对账见本文件第二个 test（发布后运行）。
 //
 // 前置门跳过纪律（docs/standards/node-test-skip-gate.md）：环境门写成返回 boolean 的门
 // 函数 + 测试体内联 return 截断——t.skip 只标注不截断，门函数返回 false 时调用方必须
-// 立即 return；门内硬断言照常抛错 = 真失败。四环境口径（工单 AC4 续做同步）：
-// node <24 / registry 不可达 / 包未发布（本 test 走 tarball 不拦，由第二个 test 的
-// 发布对账承担 skip 口径）/ 官方 dsh 与 dsh-mcp-manager 兼容星座不可达。
+// 立即 return；门内硬断言照常抛错 = 真失败。环境口径：node <24 / pnpm 不可用 /
+// registry 不可达或钉版组合失达（pinned-constellation 门对钉版常量做在架探测，失达 skip
+// 留因指向复核钉版依据）/ 包未发布（本 test 走 tarball 不拦，由第二个 test 的发布对账
+// 承担 skip 口径）。兼容星座可达性由显式钉版取代浮动探测——钉版组合经实判取证（官方
+// 行为取证与判定见票 Progress），上游换版走常量复核触发点人工重钉。
 //
 // 替身保真（docs/standards/stub-fidelity-integration.md）：真实协作者 = 官方 dsh 宿主 +
 // 官方 mcp-manager/mcp-client/settings 链路；受控替身只两件——测试自带的 echo MCP server
@@ -63,15 +65,28 @@ const PKG = PKG_MANIFEST.name;
 const PROFILE = 'dsh-mcp-e2e'; // 测试 profile 名固定（可重复确定；非官方保留名）
 const SERVER_NAME = 'probeecho'; // 主流程 server 名（echo 工具 → mcp__probeecho__echo）
 const DEAD_NAME = 'deadsvr'; // 异常流 server 名（不可达 url）
+// 钉版组合上官方 sdk 组合的 server 配置域命名空间（官方 manager 行 id 派生的独立期望值，
+// 与插件运行时派生互为印证）。2026-12-19 钉版组合真跑取证：dsh-sdk-app bundle patch 自带
+// id: mcp-manager 的 manager 行（0.2.2 时代 sdk 组合官方不预挂 manager 行、由插件补位行
+// id mcp 供域，旧断言钉 ns mcp 已随官方演进过时），settings ns 随官方行 id 派生。钉法参照
+// web 形态文件同名常量；官方换版致 ns 漂移时随钉版常量复核触发点一并复核。
+const OFFICIAL_MCP_NS = 'mcp-manager';
 
 // npx 冷启动要拉官方星座，profile 准备给足 10 分钟；每段 boot 观测 3 分钟（含连接等待 90s）
 const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
 const STAGE_TIMEOUT_MS = 3 * 60 * 1000;
 const CONNECT_TIMEOUT_MS = 90 * 1000;
 
-// 前置门探测出的兼容星座版本（显式钉组合；probeConstellation 成功后赋值）
-let dshPinnedVersion = '';
-let managerPinnedVersion = '';
+// 显式钉版常量（真跑分支唯一版本来源，替代运行时浮动取版——上游发版不再无预警打红主干）。
+// 钉版依据（2026-12-19 npm view 官方标签实判取证）：@deepseek-ai/dsh latest 与 next 标签
+// 同指 0.3.0-rc.4；@deepseek-ai/dsh-mcp-manager next 标签 0.3.0-rc.4（manager latest
+// 0.2.2-rc.2 未随迁，不取）；manager@0.3.0-rc.4 peer 精确钉同 rc 套件
+// （dsh-tools/dsh-mcp-client/dsh-credentials/dsh-util-values/dsh-typert-protocol 全
+// 0.3.0-rc.4），宿主与 manager 同版星座成立。复核触发点：上游发布 0.3.0 正式版或下一大
+// 版本 rc 时，人工 npm view 复核星座并重钉（官方 mcp-manager 域行为一并复核）；钉版失达
+// 由 pinned-constellation 前置门 skip 留因兜底。
+const DSH_PINNED_VERSION = '0.3.0-rc.4';
+const MANAGER_PINNED_VERSION = '0.3.0-rc.4';
 
 function makeTempDir(t: TestContext, prefix: string) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -134,7 +149,7 @@ async function packPluginTarball(t: TestContext): Promise<string> {
 // 初始化 sdk profile（官方模板；--dump-config 只组合落盘不挂载宿主）
 function initSdkProfile(dshHome: string) {
   const result = runCommand(
-    'npx', ['--yes', `@deepseek-ai/dsh@${dshPinnedVersion}`, '--profile', PROFILE, '--from-default-profile', 'sdk', '--dump-config'],
+    'npx', ['--yes', `@deepseek-ai/dsh@${DSH_PINNED_VERSION}`, '--profile', PROFILE, '--from-default-profile', 'sdk', '--dump-config'],
     { timeout: INSTALL_TIMEOUT_MS, dshHome },
   );
   assertCommandOk('官方 dsh 初始化 sdk profile', result);
@@ -143,18 +158,18 @@ function initSdkProfile(dshHome: string) {
 // 官方 `dsh plugin add <tarball>` 真装（官方命令 + pnpm 转发真实拉取）
 function pluginAddTarball(dshHome: string, tarball: string) {
   const result = runCommand(
-    'npx', ['--yes', `@deepseek-ai/dsh@${dshPinnedVersion}`, 'plugin', '--profile', PROFILE, 'add', tarball],
+    'npx', ['--yes', `@deepseek-ai/dsh@${DSH_PINNED_VERSION}`, 'plugin', '--profile', PROFILE, 'add', tarball],
     { timeout: INSTALL_TIMEOUT_MS, dshHome },
   );
   assertCommandOk(`官方 dsh plugin add ${PKG} tarball`, result);
 }
 
-// profile 内显式钉同版 manager（插件依赖 ^0.2.2-rc.2 的 pnpm 解析实测只落 rc.2——
-// 票 Progress 留痕；宿主与 manager 同 rc 才满足 manager peer 精确钉）
+// profile 内显式钉同版 manager（宿主与 manager 同版才满足 manager peer 精确钉星座；
+// 钉版常量声明处注明依据与复核触发点）
 function pinManager(dshHome: string) {
   const profileDir = path.join(dshHome, 'profiles', PROFILE);
-  const result = runCommand('pnpm', ['add', `@deepseek-ai/dsh-mcp-manager@${managerPinnedVersion}`], { timeout: INSTALL_TIMEOUT_MS, cwd: profileDir });
-  assertCommandOk(`profile 显式钉 manager@${managerPinnedVersion}`, result);
+  const result = runCommand('pnpm', ['add', `@deepseek-ai/dsh-mcp-manager@${MANAGER_PINNED_VERSION}`], { timeout: INSTALL_TIMEOUT_MS, cwd: profileDir });
+  assertCommandOk(`profile 显式钉 manager@${MANAGER_PINNED_VERSION}`, result);
 }
 
 // 两落点断言（docs/plugin-assets.md §2.3：dependencies 依赖行 + dsh.profile.bundles 行）。
@@ -174,7 +189,7 @@ function assertProfileMountPoints(dshHome: string) {
   const managerInstalledVersion = JSON.parse(
     fs.readFileSync(path.join(dshHome, 'profiles', PROFILE, 'node_modules', '@deepseek-ai', 'dsh-mcp-manager', 'package.json'), 'utf8'),
   ) as { version: string };
-  assert.equal(managerInstalledVersion.version, managerPinnedVersion, 'profile 内实装 manager 版本应等于显式钉版（同 rc 兼容星座）');
+  assert.equal(managerInstalledVersion.version, MANAGER_PINNED_VERSION, 'profile 内实装 manager 版本应等于显式钉版（同 rc 兼容星座）');
   assert.ok(
     Array.isArray(profilePkg.dsh?.profile?.bundles) && profilePkg.dsh.profile.bundles.includes(PKG),
     `bundles 行应含包名：${JSON.stringify(profilePkg.dsh?.profile?.bundles)}`,
@@ -409,7 +424,7 @@ function bootStage(t: TestContext, options: { dir: string; dshHome: string; stag
   fs.rmSync(resultFile, { force: true });
   const child: ChildProcess = spawn(
     'npx',
-    ['--yes', `@deepseek-ai/dsh@${dshPinnedVersion}`, '--profile', PROFILE, '--patch', path.join(dir, OBSERVER_PATCH_FILE)],
+    ['--yes', `@deepseek-ai/dsh@${DSH_PINNED_VERSION}`, '--profile', PROFILE, '--patch', path.join(dir, OBSERVER_PATCH_FILE)],
     {
       cwd: dir,
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -481,7 +496,7 @@ function assertMarkerReached(step: string, outcome: StageOutcome, marker: string
 }
 
 test(`[FR-8|集成级] ${PKG} 真跑官方 dsh 端到端：装插件 → /mcp add → mcp__<名>__<工具> 出现 → 落盘 → 重启保留；含连接失败异常流（FR-4）`, async (t) => {
-  if (!assertGate(t, { mode: 'constellation', onPinned: (dshVersion, managerVersion) => { dshPinnedVersion = dshVersion; managerPinnedVersion = managerVersion; } })) return;
+  if (!assertGate(t, { mode: 'pinned-constellation', dshVersion: DSH_PINNED_VERSION, managerVersion: MANAGER_PINNED_VERSION })) return;
 
   // —— 准备段：临时 DSH_HOME（绝不指向 ~/.dsh——前轮环境事故教训）+ 官方链路装插件 ——
   const dshHome = makeTempDir(t, 'dsh-mcp-e2e-home-');
@@ -503,9 +518,13 @@ test(`[FR-8|集成级] ${PKG} 真跑官方 dsh 端到端：装插件 → /mcp ad
   // 双入口注册（/mcp 人类命令 + mcp_manage 模型工具）
   assert.match(stage1.result, /commands\.find\(mcp\): FOUND/, '插件 /mcp 命令应在官方宿主注册（handler 形态，官方解析面可发现）');
   assert.match(stage1.result, /tools\.get\(mcp_manage\): FOUND/, '插件 mcp_manage 工具应在官方宿主注册');
-  // 添加（settings 命名空间 mcp 写通道真跑——前轮「No configurable plugin entry」已随 manager 行挂载消失）
+  // 添加（官方 settings 写通道真跑；ns 为钉版组合官方 manager 行 id 派生域——见 OFFICIAL_MCP_NS）
   assert.match(stage1.result, new RegExp(`add ${SERVER_NAME}: kind=success`), `/mcp add stdio ${SERVER_NAME} 应成功提交（官方 settings 写通道）`);
-  assert.match(stage1.result, /已写官方 settings（命名空间 mcp）/, '成功回复应指明官方 settings 写通道与命名空间 mcp');
+  assert.match(
+    stage1.result,
+    new RegExp(`已写官方 settings（命名空间 ${OFFICIAL_MCP_NS}）`),
+    `成功回复应指明官方 settings 写通道与命名空间 ${OFFICIAL_MCP_NS}（钉版组合官方实际域）`,
+  );
   // 即时生效：官方 reconcile 挂载 + mcp-client 连接 + 工具拉取（toolCount ≥ 1 = 可调用投影）
   assert.match(
     stage1.result,

@@ -16,7 +16,9 @@
 // - package-reconcile    仓库 demo 插件 registry 版本对账 + 执行体确定性 + pnpm（dsh-plugin-integration 主门）
 // - manager-reconcile    仓库 dsh-mcp 插件 registry 版本对账 + pnpm（dsh-plugin-integration manager 供给锚）
 // - published-reconcile  仓库 dsh-mcp 插件 registry 版本对账（发布对账段，dsh-mcp-e2e-integration）
-// - constellation        pnpm + 官方 dsh/manager 兼容星座探测并钉版（dsh-mcp-e2e-integration、dsh-mcp-web-e2e-integration）
+// - constellation        pnpm + 官方 dsh/manager 兼容星座探测并钉版（dsh-mcp-web-e2e-integration）
+// - pinned-constellation pnpm + 显式钉版组合在架探测（dsh-mcp-e2e-integration：版本来自该文件钉版
+//                        常量，非运行时浮动发现；钉版失达 = 钉版失效或网络不可达，skip 留因指向复核）
 
 import { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -134,6 +136,23 @@ function probePublishedVersion(pkgName: string): { published: true; version: str
   return { published: false, skipReason: `前置门：registry 探测失败（环境问题，非回归）——${probe.reason}` };
 }
 
+// 显式钉版组合在架探测（版本由调用方钉版常量直供，非运行时浮动发现）：npm 版本一经发布即
+// 不可变，失达只有两种成因——网络不可达（环境问题，skip 留因）或钉版依据失效需人工复核重钉。
+// 返回值与请求版本比对（registry 异常返回非请求版本同样按失达处置），不做浮动代换。
+function probePinnedVersion(pkg: string, version: string): { ok: true } | { ok: false; reason: string } {
+  const probe = npmViewJson(`${pkg}@${version}`, 'version');
+  if (probe.ok && probe.json === version) {
+    return { ok: true };
+  }
+  const detail = probe.ok
+    ? `registry 返回 ${JSON.stringify(probe.json)} ≠ 钉版 ${version}`
+    : probe.reason;
+  return {
+    ok: false,
+    reason: `前置门：钉版组合不可达（${pkg}@${version}——${detail}）——网络问题重试即可；钉版被上游移除则人工复核钉版依据后重钉`,
+  };
+}
+
 /**
  * 兼容星座探测（真跑分支版本口径，ADR ad91）：官方 dsh dist-tags.next 与 manager
  * dist-tags.next 必须同 rc 同版（manager peer 精确钉同 rc 套件，同版组合才满足 peer 星座）。
@@ -219,7 +238,8 @@ export type AssertGateOptions =
   | { mode: 'package-reconcile' }
   | { mode: 'manager-reconcile' }
   | { mode: 'published-reconcile' }
-  | { mode: 'constellation'; onPinned: (dshVersion: string, managerVersion: string) => void };
+  | { mode: 'constellation'; onPinned: (dshVersion: string, managerVersion: string) => void }
+  | { mode: 'pinned-constellation'; dshVersion: string; managerVersion: string };
 
 export function assertGate(t: TestContext, options: AssertGateOptions): boolean {
   // node 版本门（全模式公共段）：环境级检查，kernel 前置函数的 profile 槽位必填但不参与判定
@@ -324,6 +344,24 @@ export function assertGate(t: TestContext, options: AssertGateOptions): boolean 
         return false;
       }
       options.onPinned(star.dshVersion, star.managerVersion);
+      return true;
+    }
+    case 'pinned-constellation': {
+      const pnpmReason = probePnpm();
+      if (pnpmReason !== undefined) {
+        t.skip(pnpmReason);
+        return false;
+      }
+      const dshPin = probePinnedVersion('@deepseek-ai/dsh', options.dshVersion);
+      if (!dshPin.ok) {
+        t.skip(dshPin.reason);
+        return false;
+      }
+      const managerPin = probePinnedVersion('@deepseek-ai/dsh-mcp-manager', options.managerVersion);
+      if (!managerPin.ok) {
+        t.skip(managerPin.reason);
+        return false;
+      }
       return true;
     }
   }
