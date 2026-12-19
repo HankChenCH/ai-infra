@@ -271,7 +271,7 @@ test('ref-implementation 注释标准第 8 条窄例外句：守护测试与迁�
 //    红证留痕见票 20261219-4c23 Progress（16/16 各恰 1 红）。
 
 const devAcceptEvidence = uniqueLineContaining(devAccept, '**证据形态 = 实操记录', 'skills/dev-accept/SKILL.md（证据形态条）');
-const devAcceptFormLine = uniqueLineWithContinuation(devAccept, '验收形态：<恰一个隔离验收代理', 'skills/dev-accept/SKILL.md（报告形态行）');
+const devAcceptFormLine = uniqueLineWithContinuation(devAccept, '验收形态：<每轴恰一个隔离验收代理', 'skills/dev-accept/SKILL.md（报告形态行）');
 const devAcceptTemplateRow = uniqueLineWithContinuation(devAccept, '（逐条：场景 / FR / 证据（自动化场景：承载测试名与真实运行输出', 'skills/dev-accept/SKILL.md（报告证据列行）');
 const runMechanicsBackfill = sliceBetween(
   runMechanics.text,
