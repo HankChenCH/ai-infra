@@ -457,7 +457,7 @@ cmd_ticket() {
 engines_node_value() {
   awk '
     /"engines"[[:space:]]*:[[:space:]]*\{/ {
-      rest = substr($0, index($0, "{") + 1)
+      rest = substr($0, RSTART + RLENGTH - 1)
       if (rest ~ /"node"[[:space:]]*:/) { print engines_value(rest); exit }
       # engines 值恒为字符串、不含右括号，行内见 } 即块闭
       ineng = (rest ~ /\}/ ? 0 : 1)
@@ -468,6 +468,9 @@ engines_node_value() {
       if ($0 ~ /\}/) ineng = 0
     }
     function engines_value(s) {
+      # 先截 engines 块闭括号前的文本（值恒为字符串不含 }）——minified 单行里块后的
+      # node 键（如 dependencies）不得参与取值，配合 rest 锚块自身 { 实现任意键序
+      sub(/\}.*/, "", s)
       sub(/^.*"node"[[:space:]]*:[[:space:]]*"/, "", s)
       sub(/".*/, "", s)
       return s
@@ -476,9 +479,10 @@ engines_node_value() {
 }
 
 # engines_floor VALUE：从 engines.node 字面值提取下限 X.Y.Z（首个版本核，缺段补 0）；
-# 无版本核输出空——*、latest 等无下限形态无可判定值，门不拦。
+# 无下限形态输出空不拦——上限（首字符 <，只封顶不设下限）、*、latest 均无可判定下限。
 engines_floor() {
   awk '{
+    if ($0 ~ /^[[:space:]]*</) next
     if (match($0, /[0-9]+(\.[0-9]+)?(\.[0-9]+)?/)) {
       n = split(substr($0, RSTART, RLENGTH), p, "[.]")
       printf "%d.%d.%d\n", p[1]+0, p[2]+0, p[3]+0
