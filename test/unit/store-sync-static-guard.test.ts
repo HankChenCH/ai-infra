@@ -8,7 +8,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,7 +25,7 @@ const copies = [
 
 test('store.md 五份拷贝逐字一致（md5 归一 = 1；任一份漂移即红）', () => {
   const hashes = copies.map((rel) =>
-    execFileSync('md5', ['-q', path.join(packageRoot, rel)], { encoding: 'utf8' }).trim(),
+    createHash('md5').update(fs.readFileSync(path.join(packageRoot, rel))).digest('hex'),
   );
   const unique = new Set(hashes);
   assert.equal(
