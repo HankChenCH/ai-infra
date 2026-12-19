@@ -38,6 +38,8 @@ docs/reviews/ 中"留档供 retro 参考"的 findings → docs/acceptance/ 报�
   逐条 `git show --stat --name-only` 看证据。判定基准 = GLOSSARY 的 [trivial]
   定义（限 typo 与纯文档改动）。滥用信号：正文没有豁免理由、涉及非文档文件、
   规模明显超出小修。结论只有三态：合规 / 滥用 / 存疑；存疑只列证据，不下结论。
+  通道判定细则与「受守护文本钉点同批翻转」例外见
+  `docs/standards/commit-channel-selection.md`。
 - **绕过信号**：范围内 subject 既无 `[#NNNN]` 又无 `[trivial]` 的提交 =
   `--no-verify` 嫌疑，逐条列出。这是蓝图 §3"诚实边界"承诺的兜底审计。
 - **证据原则**：审计结论必须引用 diff 证据（文件清单、行数、路径），
