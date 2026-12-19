@@ -5,7 +5,7 @@
 把「团队 + AI 协作开发」的流程规矩变成机器门禁：42 个技能（全部已实现，随 npm 包 `@hankchen/infra` 原样分发）驱动一条脊柱流水线，九类落盘产物承载全部流程状态，`.sdlc/check.sh` 把规矩变成机器判断。一次软件变更从想法送到验收，全程可中断、可审计、可续接：
 
 ```
-need（澄清）→ spec（规格）→ plan（拆票）→ implement（实现）→ review（评审）→ ship（交付）→ accept（验收）
+need（澄清）→ spec（规格）→ plan（拆票）→ implement（实现）→ review（评审）→ accept（验收 = 合并候选放行门）→ ship（交付 = 合并 + 收口）
 ```
 
 设计动机与特色设计见[设计动机与特色](./docs/design-rationale.md)；全部技能的分组职责表见[技能清单](./docs/skills.md)。
@@ -32,8 +32,10 @@ npx @hankchen/infra plugin ls                     # 列已装插件（按 profil
 一轮最小闭环：
 
 ```
-/dev-clarify → /dev-spec → /dev-plan → /dev-implement → /dev-review → /dev-ship → /dev-accept
+/dev-clarify → /dev-spec → /dev-plan → /dev-implement → /dev-review → /dev-ship
 ```
+
+/dev-ship 内部自动串联合并候选验收（/dev-accept，passed 才放行合并单向门）与合并后收口；需在主干上手动补验收时才单独运行 /dev-accept。
 
 ## 文档
 

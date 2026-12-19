@@ -139,8 +139,10 @@ npx @hankchen/infra plugin list-remote   # 列包内可装插件：正名 + 描�
 一轮最小闭环：
 
 ```
-/dev-clarify → /dev-spec → /dev-plan → /dev-implement → /dev-review → /dev-ship → /dev-accept
+/dev-clarify → /dev-spec → /dev-plan → /dev-implement → /dev-review → /dev-ship
 ```
+
+/dev-ship 内部自动串联合并候选验收（/dev-accept，passed 才放行合并单向门）与合并后收口；需在主干上手动补验收时才单独运行 /dev-accept。
 
 ## 接入后的工作区
 
