@@ -4,7 +4,9 @@
 #   取版）→ node setup（node-version-file 读 .nvmrc；cache: pnpm 随 pnpm-lock.yaml）
 #   → corepack enable（切版后按 packageManager 在新 node bin 重建 pnpm shim，票
 #   20261116-c5f5）→ 依赖安装（pnpm install --frozen-lockfile）→ tsc --noEmit（pnpm run typecheck）
-#   → 全量测试（pnpm test）→ verify:pack 对账（pnpm pack 出 tarball 后 reconcile）。
+#   → unit 测试（pnpm run test:unit）→ e2e 测试（pnpm run test:e2e，if: !cancelled()——unit 红
+#   不短路 e2e，两段各自报告结论，复盘 20261219-f581 C3 拆步）→ verify:pack 对账
+#   （pnpm pack 出 tarball 后 reconcile）。
 # 静态契约由 test/unit/ci-workflow.test.ts 守护（seam ②）：文件本身即被测面，
 # 改本文件须同步过该测试。
 #
@@ -77,8 +79,15 @@ jobs:
       - name: Typecheck (tsc --noEmit)
         run: pnpm run typecheck
 
-      - name: Full test suite (dsh/interactive preconditions gate themselves, see header)
-        run: pnpm test
+      - name: Unit tests (node:test, test/unit)
+        run: pnpm run test:unit
+
+      - name: E2E tests (node:test, test/e2e; dsh/interactive preconditions gate themselves, see header)
+        # 复盘 20261219-f581 C3：拆步前 pnpm test 单步内 unit 红即短路 e2e，e2e 结论被遮蔽
+        # （遮蔽期内 11 次 run 无 e2e 执行仍有 PR 合并）。e2e 步带 !cancelled 门——unit 红
+        # 不短路 e2e，两段各自报告结论；job 终态仍随任一段红（默认失败传播不变）。
+        if: ${{ !cancelled() }}
+        run: pnpm run test:e2e
 
       - name: Verify pack manifest (pnpm pack then reconcile against repo inventory)
         # shell: bash = GitHub 端以 -eo pipefail 执行：pnpm pack 失败立即使本步红，
