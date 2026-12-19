@@ -248,3 +248,11 @@ test('dev-accept 取证纪律句：集成级取证命令出具前核套件约束
     '选段输出不得作场景判定依据',
   ]);
 });
+// ── 正向：ref-implementation 注释标准窄例外句（spec 20261219-a18b / 票 20261219-72d1 之 FR-2 锚）──
+
+test('ref-implementation 注释标准第 8 条窄例外句：守护测试与迁移谱系注释豁免产物编号、正文叙事仍禁编号', () => {
+  assertAnchored([loadSurface('skills/ref-implementation/SKILL.md')], [
+    '守护测试注释与迁移谱系注释中的产物编号',
+    '正文叙事注释仍禁编号',
+  ]);
+});
