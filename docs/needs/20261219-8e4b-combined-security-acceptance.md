@@ -1,8 +1,9 @@
 ---
 id: 20261219-8e4b
-status: confirmed
+status: fulfilled
 created: 2026-12-19
 confirmed: 2026-12-19
+fulfilled: 2026-12-20
 ---
 # dev-accept 安全组合走查轴：轮级跨票组合安全收口（need 20261219-1dbe round 2 · 组合安全验收）
 
