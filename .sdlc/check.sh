@@ -823,12 +823,15 @@ cmd_validate() {
       # 识别两形态（排除集全 ASCII，规避 BSD grep 多字节字符类歧义；文件名允许中文）：
       # ① 内嵌图 ](assets/…)——场景行内嵌相对路径，须为在盘文件；
       # ② 反引号完整路径 `docs/acceptance/assets/…`——含归档目录声明，存在即过（-e）。
+      # 含尖括号占位符或省略号字面的引用是纪律模板占位字面（报告引模板句为说明性引用非真实
+      # 资产引用），跳过校验——bash case 字面比对无多字节字符类歧义。
       local assets_refs ref asset_path
       assets_refs="$(sec_body "$file" "场景结果" | grep -oE '\]\(assets/[^)[:space:]]+\)|`docs/acceptance/assets/[^`[:space:]]+' || true)"
       if [ -n "${assets_refs}" ]; then
         while IFS= read -r ref; do
           [ -n "${ref}" ] || continue
           case "${ref}" in
+            *'<'*|*'…'*) continue ;;
             "](assets/"*)
               asset_path="${ref#'](assets/'}"
               asset_path="${asset_path%\)}"
