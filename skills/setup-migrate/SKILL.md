@@ -1,6 +1,6 @@
 ---
 name: setup-migrate
-description: 存量项目套件迁移：识别 matt / superpower 两个点名套件的安装痕迹（全程只读），外来产物逐件翻译映射、tracker 开着的-issue 关闭并注明已迁移、生命周期技能处置，本套件门禁两态接入，对账清单逐件留痕落 docs/migrations/（按需服务，手动触发，不进 sdlc 路由表）。当用户要求把 matt / superpower 项目的仓库迁移接入本套件、清理外来技能与 issue 痕迹时使用——要求自动串联、擅自处置非点名套件痕迹或识别阶段改写仓库文件的请求会被拒绝。
+description: 存量项目套件迁移：识别 matt / superpower 套件的安装痕迹，外来产物逐件翻译映射、关闭已迁移 issue、处置生命周期技能，对账清单落 docs/migrations/。当用户要求把 matt / superpower 项目迁移接入本套件、清理外来技能与 issue 痕迹时使用。
 ---
 
 # setup-migrate：存量项目套件迁移

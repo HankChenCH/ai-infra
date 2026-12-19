@@ -1,6 +1,6 @@
 ---
 name: setup-workspace
-description: 交互式初始化或升级本仓库的 SDLC 开发流程工作区——识别当前智能体并按接入参考适配，区分单仓库/monorepo/多仓工作区形态扫描，生成 .sdlc/check.sh 门禁脚本、config.sh（含运行环境探测）、tracker 适配器、docs/METHOD.md、GLOSSARY.md 流程术语与状态、CODING_STANDARDS.md 索引，最后写 AGENTS.md 哨兵块与 git hooks；幂等可重跑，按所有权表决定覆盖或补缺，永不触碰源码与用户文件。当用户要求初始化工作区、接入开发流程、安装 sdlc 门禁、setup workspace 时使用——根目录非 git 仓库且第一层也无 git 仓库、或要求改动规范之外的东西时会拒绝。
+description: 交互式初始化或升级本仓库的 SDLC 开发流程工作区：生成门禁脚本、配置、tracker 适配器、流程文档与编码标准索引，装 git hooks；幂等可重跑，永不触碰源码与用户文件。当用户要求初始化工作区、接入开发流程、安装 sdlc 门禁、setup workspace 时使用。
 ---
 
 # setup-workspace：初始化/升级工作区

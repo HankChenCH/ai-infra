@@ -1,6 +1,6 @@
 ---
 name: dev-overview
-description: 在 dev-plan 出口之后、首票开工之前，把一张 approved spec 名下的 need、design（若有）与全部工单纯读合成为五节总览（全景一行/全景矩阵/黄金场景走查/样张/差距清单）落 docs/overviews/，陪用户走查并把暴露的缝隙三路归置到 spec 与工单上；经用户显式确认后置 reviewed，名下票 ≥2 的 spec 开工须有 reviewed 总览。当用户要求出总览、开工前走查、看功能会实现成什么样，或由 dev-plan 出口自动链式进入（携带 spec 编号，免点名）时使用——spec 未批准或名下无 ready 票会在入口被拦下。
+description: 开工前把一张 approved spec 名下的 need、design 与全部工单合成为五节总览（docs/overviews/），陪用户走查并把暴露的缝隙归置回 spec 与工单。当用户要求出总览、开工前走查、看功能会实现成什么样时使用。
 ---
 
 # dev-overview：开工前总览合成与走查

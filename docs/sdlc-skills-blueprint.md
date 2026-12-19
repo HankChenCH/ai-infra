@@ -7,7 +7,7 @@
 
 # SDLC 技能集设计蓝图
 
-> 版本 1.63 · 2026-12-19（初版 1.0 · 2026-10-25）· 本文档是这套技能集的唯一设计真相源。
+> 版本 1.64 · 2026-12-19（初版 1.0 · 2026-10-25）· 本文档是这套技能集的唯一设计真相源。
 >
 > **v1.1 修订记录（setup-workspace 实现前定稿）**：§5.2 新增 docs/standards/，升级 GLOSSARY.md 与 CODING_STANDARDS.md 语义；§5.3 哨兵块文本更新（去 src/ 假定，增 GLOSSARY 与标准索引引用）；§5.4 ticket 允许 in-progress 重入、all 增加零检查命令行为与 RUN_PREFIX 包裹、publish 适配器缺失行为；§5.5 config.sh 新增 BASE_REF / RUN_ENV / RUN_PREFIX / PKG_MGR / CODE_DIRS；§6.1 增列表字段单行注记；§11.1 setup-workspace 规格全面细化（智能体识别、单仓/monorepo、环境探测、标准导入、按需加载）；§13.1 附件分 assets/ 与 references/ 两类；§14 starters 定稿落点与新增待定项。实现期间补记：轻门禁由 pre-commit 修正为 **commit-msg** hook（git 时点事实：pre-commit 阶段消息未写入，机械校验无从执行）。
 >
@@ -90,6 +90,8 @@
 >
 > **v1.62 修订记录（验收报告升格验收留存档治理先行——分档定义成文，acceptance 移出过程档，2026-12-19，spec 20261219-5832 / 票 20261219-fc7e / ADR 20261219-76b1）**：治理先行票（治理规则「先改文档再改技能」）——验收报告归置改判的定义面先行落册：acceptance 移出过程档、升格**验收留存档**（收口后该 spec 名下全部报告留盘，含重验环前轮 rejected 与历史轮，互引不悬空），收口清扫面收窄为 tickets / overviews / reviews；机械门（check.sh 残留扫描收窄）与技能序列文本（dev-accept / dev-ship / run-mechanics）随后续票 20261219-48fd 以本版为唯一依据落盘，本版不动。① 分档定义面四处改写：§5.1 原则 2 分档原则行、§5.2 目录树 acceptance/ 归置标签（【过程档】→【验收留存档】）与「过程档目录」段（清扫面收窄 + acceptance 留存档括注）、§5.7 不做清单同向条——过程档枚举收窄为（ticket、review、overview），acceptance 标注为验收留存档（归置同过程档——gitignore 化、不进提交、tracker 投影照旧——收口后留盘不随清扫删除；ADR 20261219-76b1）（本版）。② 项目主册共享术语节「过程档」「清扫」两词条同向改写（acceptance 移出枚举、清扫面收窄为 tickets / overviews / reviews）（本版）。③ skills 入口册关键决策关联「过程档 gitignore 化 + 蒸馏清扫」条目同向改写（本版）。④ docs/METHOD.md 四处（§4.1 三条总原则分档句、§4.3 不做清单同向条、§5 spec 状态表 done 行补验收报告留存例外括注、§7 validate 行残留扫描口径注记不含验收留存档）与 GLOSSARY.md 两处（acceptance 词条补验收留存档归置标注、spec.done 行补同款括注）改写；skills/setup-workspace/assets/ 的 METHOD.md 与 GLOSSARY.md 双份同批逐字一致（dual-copy-assets 整文件复制）（本版）。⑤ 清单对账静态锚同批更新：蓝图头部版本行 1.61 → 1.62（mock-tier-static-guard / run-mechanics-gate-discipline / codeup-projection-sync 三测试钉点同批翻转——红绿循环先改文档观察红再收口，红证留票 Progress）（本版）。⑥ 零改动声明：check.sh 全部子命令与 hooks 资产零改动（残留扫描收窄随票 20261219-48fd 落盘）；dev-accept / dev-ship / dev-execute / dev-quick-implement 技能文本零改动；ADR 0003 运行面与物化清单零改动（acceptance 仍是门禁输入目录，物化清单 = 门禁输入目录全集不变）；§6 状态机与产物规范零改动；§8 决策点表零改动；tracker 投影受理面与蒸馏五路落点零改动（spec 非目标）。
 > **v1.63 修订记录（dev-accept 取证纪律注记——集成级取证命令套件约束核对，2026-12-19，spec 20261219-a18b / 票 20261219-72d1）**：上轮验收（报告 20261219-c46a）残余风险 2 实录的方法论纪律化——集成级场景取证命令对顺序敏感迁移套件使用选段形态产生假红进入验收现场。① §11.9 做什么句取证枚举内补句：集成级场景取证命令出具 / 执行前，先读目标测试套件的执行约束声明（如顺序敏感迁移套件声明禁选择性执行），按套件声明语义取证——选段输出不得作场景判定依据（本版）。② dev-accept SKILL.md §3「证据形态 = 实操记录」条同语义句同批（本版）。③ 清单对账静态锚同批更新：蓝图头部版本行 1.62 → 1.63（mock-tier-static-guard / run-mechanics-gate-discipline / codeup-projection-sync 三测试钉点随批翻转——红绿循环先改文档观察红再收口，红证与反向审计留票 Progress）（本版）。④ §7.1 ref-implementation 要点行同向补窄例外口径（守护测试注释与迁移谱系注释豁免产物编号、正文叙事仍禁编号）——spec FR-2「蓝图 §7.1 同批核对，若有同语义行同向」条款所指，先于技能文本同批落册（本版）。⑤ 零改动声明：check.sh 全部子命令、判定分级判据、介质三态规则、验收承载契约、报告模板与产物契约、passed 出口固定序列、dev-execute 派发单模板与 run-mechanics 面均不动；取证纪律不进机械门（spec 实现决策非目标）。
+
+> **v1.64 修订记录（技能描述瘦身标准先行——description 收敛为「职责句 + 触发句」，2026-12-19，spec 20261219-51cc / 票 20261219-bcae）**：治理规则「先改文档再改技能」先行批次；42 条描述重写与机械门归票 20261219-fc6f，本版只改规格不改实物。① §12 末段写法要求改两段式——description 只写职责句 + 触发句，宽在触发词，流程与衔接归正文；软上限 150 字（评审口径）、硬上限 200 字（机械门口径）、必须单行，写法细则指向新增标准分册 docs/standards/skill-description.md（写什么 / 不写什么 / 体量 / 好——差对照四段，经编码标准索引可查）（本版）。② §13.1 第二条同口径：不写拒绝/衔接行为，由正文承载（本版）。③ §12 范文 frontmatter 的 dev-implement 描述同步为两段式新描述（spec 附录 A 逐字落盘），范文自身符合新标准（本版）。④ §10.1 sdlc 条「description 写宽」改称「触发句写宽」，示例句不动（本版）。⑤ §10.1 design-\* 套件条：何时使用写进触发句，何时会拒绝写进正文入口门禁（本版）。⑥ §11.30 arch-assess 划界条：三支划界写进正文适用性亮牌节，不进 description（本版）。⑦ §7.3 与 §10.1 参考层条：参考技能 description 只写「内部参考，不独立响应请求」身份句，被谁在何时加载不进 description，装载关系成文单点 = §7.2 引用矩阵 + 各流程技能正文装载行（本版）。⑧ 挂载标准 skill-reference-mounting 规则 1 改正文单落点——挂载只要求正文装载行 + §7.2 引用矩阵登记，description 含挂载语不再是要求，反例段同批改写；编码标准索引该分册行同步（本版）。⑨ docs/concepts.md「description 第一道网」词条「故意写得宽」同步为「触发句写得宽」（本版）。⑩ 清单对账静态锚同批更新：蓝图头部版本行 1.63 → 1.64（mock-tier-static-guard / run-mechanics-gate-discipline / codeup-projection-sync 三测试钉点随批翻转——红绿循环先改文档观察红再收口，红证与反向审计留票 Progress）（本版）。
 > **用法**：在新会话中实现某个技能时，将本文档（至少 §2–§8 通用规范、目标技能的规格节、§12 文风基准）作为输入提供给 AI。实现过程中发现设计缺陷：**先改本文档，再改技能**，保证文档与实物不漂移。
 
 ## 1. 背景与目标
@@ -421,7 +423,7 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 
 ### 7.3 参考技能的调用规则
 
-- 不设 `disable-model-invocation`（需被 Skill 工具显式调用），但 description 写明"内部参考，由 XX 在 YY 时机加载，不直接响应独立请求"；用户直呼 ref-* 时，引导到对应流程技能。
+- 不设 `disable-model-invocation`（需被 Skill 工具显式调用），但 description 写明"内部参考，不独立响应请求"身份句；被谁在何时加载不进 description——装载关系的成文单点 = §7.2 引用矩阵 + 各流程技能正文装载行；用户直呼 ref-* 时，引导到对应流程技能。
 - "什么是好"的知识只存一份、按需进上下文，不污染每个会话。
 
 ## 8. 自动化契约
@@ -579,12 +581,12 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 - `next` 模式：自动推进到下一个决策点为止（§8）。路由表（盘上状态 → 下一个该调用的技能 → 停在哪）落技能 `references/next-mode.md`，按优先级匹配、命中即停；路由表行 3（implemented 工单已有 approved 评审覆盖 → dev-ship）的停点 = 合并候选验收 rejected 停点（指路 /dev-fix）+ 合并确认（单向门），行 10 不变（工票全 done 无 acceptance → dev-accept 缺省形态，承接已合并 spec 补验收）（v1.55）；多张 ready 工单必须问询（带默认建议——同属一张 approved spec 时默认整 spec 编排调 dev-execute，选单票则按 dev-implement 规定由用户点名、总控不得代挑）；目标技能未安装 → 报告断链并指路（蓝图批次或按 METHOD.md 手动推进），禁止越权代劳其写入动作。
 - **上下文 token 水位线**（`references/context-watermark.md`）：每次调用目标技能前评估会话上下文 token 用量占窗口的百分比——**绿 <30%** 正常推进；**黄 30%–50%** 只推进单阶段、出口不自动串联下一技能；**红 ≥50%** 停止推进，建议新开会话重跑 /sdlc 从盘上续接。拿不准按更高档执行；水位收窄的是推进距离，不是决策纪律。
 - **RUP 阶段判读（v1.10）**：默认模式报告追加"项目阶段"一句，按 need 的轮次与验收状态对齐 RUP 四里程碑，锚点全部复用现有状态（零新增状态、零新增门禁，纯判读层）：**LCO** 生命周期目标 = need confirmed（"值得做"已拍板）→ **LCA** 生命周期架构 = round 1 验收通过（架构基线立住、最大风险消掉）→ **IOC** 初始运行能力 = 每一轮验收通过（可运行增量检查点）→ **PR** 产品发布 = need fulfilled（发布退出，循环收口）。配套**工作流强度表**（初始/细化/构造/交付四期 × clarify、spec+design、plan+implement、review+ship、accept 五组技能的 ●◐○ 强度）用于建议措辞：如构造期 design 默认跳过（除非冒出新 ADR 级决策）、clarify 不重开、重心在 implement/review。RUP 重量级仪式（SAD 文档、阶段评审门禁、九工作流映射技能）不接。
-- description 写宽："当用户问'现在该做什么''下一步''项目进展'，或要求继续推进开发流程时使用"。
+- 触发句写宽："当用户问'现在该做什么''下一步''项目进展'，或要求继续推进开发流程时使用"。
 
 ### 11.3 ref-writing / ref-testing / ref-implementation / ref-review
 
 - 内容要点见 §7.1；每个 30–60 行，格式=内嵌范例 + 反例对照（好/差并列展示），比抽象规则更有约束力。ref-implementation 例外放宽至 ~70 行（v1.61 注释标准增补——内嵌范例是既定约束力形态，不为其精简既有范例）。
-- frontmatter description 注明内部参考身份与被谁在何时加载（§7.3）。
+- frontmatter description 注明内部参考身份句（"内部参考，不独立响应请求"，§7.3）；被谁在何时加载不进 description，落 §7.2 引用矩阵与各流程技能正文装载行。
 - **ref-testing 两级结构（v1.4）**：SKILL.md（≤60 行）只留总标准、通则、六场景路由表、反模式表与自查口令；references/ 六文件（red-green / table-driven / integration / e2e / stress-capacity / chaos）各 30–60 行，统一骨架=首句声明加载时机 → 好用例标准 → 好/差对照 → 反模式 → 自查口令。进入具体测试场景前才 Read 对应文件，一次只载一个（按需加载先例：sdlc 的 next-mode.md、setup-workspace 的 references/ 声明）。
 
 ### 11.4 dev-spec
@@ -767,7 +769,7 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 - **check.sh 与 trackers 适配器零改动；蓝图与清单同步即本节落点**：§10.1 清单 22 → 23、§5.2 目录树与所有权表补 docs/migrations/（轻产物待遇同 docs/retros/）、版本修订记录一条（v1.19）、README 技能表 setup-\* 区加一行、GLOSSARY 项目术语章登记「翻译映射」词条。
 - **禁止事项**：识别阶段改动目标仓库任何文件；擅自处置非点名套件痕迹；以原样归档替代翻译；为迁移新增状态机状态或产物类型（翻译产物用既有模板同构 + 正文来源行）；未经用户确认处置全局安装的技能；进 sdlc next-mode 路由表。
 
-**design-\* 界面设计套件（§11.20–§11.23，spec 0015）**：四技能构成「场景约束 → 基线 → 设计 → 述标」链——界面设计有使用者依据（design-brief）、风格跟随有据可依（design-baseline）、四态完备且过硬指标（design-ui）、交付可述标评审（design-deliver）。四技能同构骨架沿管线技能结构：前置工作区校验 / 入口门禁 / 装载上下文 / 纪律 / 出口门禁 / 中断交接 / 禁止事项；description 写宽（何时使用 + 何时会拒绝）；中断纪律同构——停前以 draft 状态落盘，重入从盘上续接；带 references/ 处按条目注明，按需装载。链上出口只指路下游、不自动串联；脊柱三点建议（dev-spec 出口"先述标再拆票" / dev-implement 装载基线分册与设计原则 / dev-accept 对照述标核销）落在三个脊柱技能、随其实现票同步，不在本套件条目内。与 dev-design 分工：技术方案 vs 界面设计，并存时各写各的节互不覆盖（§6.5）。
+**design-\* 界面设计套件（§11.20–§11.23，spec 0015）**：四技能构成「场景约束 → 基线 → 设计 → 述标」链——界面设计有使用者依据（design-brief）、风格跟随有据可依（design-baseline）、四态完备且过硬指标（design-ui）、交付可述标评审（design-deliver）。四技能同构骨架沿管线技能结构：前置工作区校验 / 入口门禁 / 装载上下文 / 纪律 / 出口门禁 / 中断交接 / 禁止事项；何时使用写进触发句，何时会拒绝写进正文入口门禁；中断纪律同构——停前以 draft 状态落盘，重入从盘上续接；带 references/ 处按条目注明，按需装载。链上出口只指路下游、不自动串联；脊柱三点建议（dev-spec 出口"先述标再拆票" / dev-implement 装载基线分册与设计原则 / dev-accept 对照述标核销）落在三个脊柱技能、随其实现票同步，不在本套件条目内。与 dev-design 分工：技术方案 vs 界面设计，并存时各写各的节互不覆盖（§6.5）。
 
 ### 11.20 design-brief
 
@@ -899,7 +901,7 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 ### 11.30 arch-assess
 
 - **触发**：用户手动（"给这个既有项目盘一盘架构现状""理一下模块清单和依赖方向"）；手动触发，不进 sdlc next-mode 路由表（arch-\* 同款）。
-- **划界（FR-9，三支）**：既有代码库现状分析归本技能；功能级技术方案（给单个功能做技术方案）→ 指路 dev-design——dev-design 管 spec 语境内功能级技术方案，arch-\* 管项目级架构；方案文档评审（对架构方案文档查基线一致性与决策覆盖）→ 指路 arch-review 方案模式；实施偏离审计（实施期对照基线查跑偏）→ 指路 arch-review 审计模式——三支划界写进 description，四技能互指无环路。
+- **划界（FR-9，三支）**：既有代码库现状分析归本技能；功能级技术方案（给单个功能做技术方案）→ 指路 dev-design——dev-design 管 spec 语境内功能级技术方案，arch-\* 管项目级架构；方案文档评审（对架构方案文档查基线一致性与决策覆盖）→ 指路 arch-review 方案模式；实施偏离审计（实施期对照基线查跑偏）→ 指路 arch-review 审计模式——三支划界写进正文适用性亮牌节，不进 description，四技能互指无环路。
 - **输入**：仓库根（或用户指定目录）；项目蓝图册（docs/blueprints/ 在盘时装载对照，模块地图失配即偏离预检行）；既有架构基线（docs/standards/architecture.md，有则对照，无则报告注明）。
 - **做什么（扫描纪律）**：全程只读。扫描口径 = dev-plan 改动面同款（目录或模块名）；模块清单从目录簇与入口归属实录；依赖方向实录 = import/调用关系逐簇列举，证据逐条给 `文件:行`；有基线 → 逐模块三态结论（跟随 / 偏离 / 基线未覆盖），偏离预检清单逐条带证据；无基线 → 报告注明「无基线对照」，并明示报告可作 arch-design 走查素材底稿。
 - **产物**：现状报告落 docs/reviews/，A3 形态复用，slug = `arch-<YYYYMMDD-4hex>-<slug>.md`（claim review 取号 + 重命名承载，arch-review 先例同款）；frontmatter 无 `tickets:` 字段、终态 done；标注 assess 模式（frontmatter `mode: assess`，区别 arch-review 的 `audit|plan` 两态）；有基线时报告附逐模块偏离预检清单。
@@ -978,7 +980,7 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 ````markdown
 ---
 name: dev-implement
-description: 按 docs/tickets/ 中的工单实现功能。入口校验工单状态、依赖与规格批准情况，不满足即拒绝并指路；实现遵守垂直切片与红绿测试纪律；出口跑全量检查、逐条勾验收标准并自动转入 dev-review。当用户要求实现功能、写代码、继续开发时使用——无工单的请求会在入口被拒绝并引导至 dev-spec。
+description: 按 docs/tickets/ 中的工单实现功能：遵守垂直切片与红绿测试纪律，完成后跑全量检查并逐条勾验收标准。当用户要求实现功能、写代码、继续开发时使用。
 ---
 
 # dev-implement：按工单实现
@@ -1060,14 +1062,14 @@ ADR → GLOSSARY.md → CODING_STANDARDS.md。
 - 实现验收标准之外的功能。
 ````
 
-**范文体现的写法要求（所有技能照此）**：开头一句定性职责并预告拒绝行为；门禁步骤可执行且拒绝路径写得和 happy path 一样认真；纪律用操作性规则不用口号；每个出口动作明确（自动调用/问人/拦停指路三选一）；全文 70 行左右——技能全文每次进上下文，长篇教科书是每个会话的税。description 是第一道网：写得宽，让直连请求（"帮我写代码"）也能命中，然后在入口被拦下指路。
+**范文体现的写法要求（所有技能照此）**：开头一句定性职责并预告拒绝行为；门禁步骤可执行且拒绝路径写得和 happy path 一样认真；纪律用操作性规则不用口号；每个出口动作明确（自动调用/问人/拦停指路三选一）；全文 70 行左右——技能全文每次进上下文，长篇教科书是每个会话的税。description 是第一道网：只写职责句 + 触发句两段式，宽在触发词——让直连请求（"帮我写代码"）也能命中，然后在入口被拦下指路；流程与衔接归正文；软上限 150 字、硬上限 200 字、必须单行，写法分册 docs/standards/skill-description.md。
 
 ## 13. 实现规范与验收清单
 
 ### 13.1 文件与格式
 
 - 安装位置：`~/.zcode/skills/<技能名>/SKILL.md`；frontmatter 只有 `name` 与 `description`（不设 disable-model-invocation，流程技能要可被模型自动调用）。
-- slug 英文、内容中文；description 中文，写得宽（承接直连请求），并说明拒绝/衔接行为；参考技能按 §7.3 注明内部身份。
+- slug 英文、内容中文；description 中文，只写职责句 + 触发句两段式（宽在触发词，承接直连请求），不写拒绝/衔接行为，由正文承载；软上限 150 字、硬上限 200 字、必须单行，写法分册 docs/standards/skill-description.md；参考技能按 §7.3 注明内部身份句。
 - 附件分两类放同目录：`assets/`（逐字拷贝进目标仓库的模板，如 check.sh、METHOD.md、GLOSSARY.md、trackers、standards）与 `references/`（执行者按需加载的操作参考，不进目标仓库，如 scan-signals、decisions、generation、agent-adapters）。SKILL.md 只留控制流：进入阶段前才 Read 对应 reference，一次一个。
 
 ### 13.2 每个技能建完的自测清单

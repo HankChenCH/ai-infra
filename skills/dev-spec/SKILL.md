@@ -1,6 +1,6 @@
 ---
 name: dev-spec
-description: 把 need 或对话中的需求整理成 docs/specs/ 的规格文档——固定模板、带验证层级的验收场景、与用户定 MVP 分轮范围。入口校验工作区与上游 need（开放问题必须清零），出口过 check.sh validate 并经用户显式批准后置 approved、publish、转入 dev-plan。当用户要求写 spec、起草规格、把需求定成规格、开下一轮时使用——缺 need 且对话信息不足会在入口被引导至 dev-clarify。
+description: 把 need 或对话中的需求整理成 docs/specs/ 的规格文档：固定模板、带 FR 追溯的验收场景、与用户定 MVP 分轮范围，经用户批准后生效。当用户要求写 spec、起草规格、把需求定成规格、开下一轮时使用。
 ---
 
 # dev-spec：把需求定成规格

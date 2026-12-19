@@ -1,6 +1,6 @@
 ---
 name: ref-git-commit
-description: 内部参考，定义规范的提交与合并信息：一次提交一件事、首行 [#NNNN] 结构、正文写为什么、合并信息随合并方式收敛。由 dev-implement 开工时装载（提交节奏），dev-ship 在准备 PR 与合并时装载；不响应独立的提交或合并请求——用户直接要求提交或合并时，转 dev-implement / dev-ship 流程技能。
+description: 内部参考，定义规范的提交与合并信息：一次提交一件事、首行 [#NNNN] 结构、正文写为什么；不独立响应提交或合并请求。
 ---
 
 # ref-git-commit：什么是好的提交与合并信息

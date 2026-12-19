@@ -1,9 +1,10 @@
 ---
 id: 20261219-a18b
-status: approved
+status: done
 round: 1
 created: 2026-12-19
 approved: 2026-12-19
+done: 2026-12-19
 ---
 # 验收遗留处置批：取证纪律注记 + 测试注释溯源定案
 
