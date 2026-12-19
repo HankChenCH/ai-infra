@@ -1,8 +1,9 @@
 ---
 id: 20261219-51cc
-status: approved
+status: done
 round: 1
 created: 2026-12-19
+done: 2026-12-19
 approved: 2026-12-19
 ---
 # 技能描述瘦身：description 收敛为「职责句 + 触发句」（蓝图先行同步）
