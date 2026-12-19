@@ -3,11 +3,17 @@
 // 文档半（分档定义 / METHOD / GLOSSARY / 蓝图分档枚举与头部版本行钉点）已由票 20261219-fc7e
 // 落盘并由既有锚守护（blueprint-wiring-static-guard / mock-tier-static-guard），本文件不重复钉。
 //
-// 守护边界（哪些文件哪些句受守护）——被守护文件五份：
-// - skills/dev-accept/SKILL.md §4.4.2 清扫条（单行长句，以「2. **清扫**」唯一行定位）：
+// 守护边界（哪些文件哪些句受守护）——被守护文件六份（spec 20261219-a18b / 票 20261219-72d1 扩展）：
+// - skills/dev-accept/SKILL.md 两落点：§4.4.2 清扫条（单行长句，以「2. **清扫**」唯一行定位）：
 //   正向 = 清扫面收窄表述（tickets / overviews / reviews 枚举 + 验收留存档括注：本次 / 历史轮 /
 //   rejected 前轮留盘互引不悬空 + ADR 指针 + 投影不回删）；负向 = 旧删除语义退役字样
 //   「与本次验收报告文件」「含本次报告」（旧句独有连续子串，全文负向含 frontmatter 与模板面）。
+//   证据形态条（「证据形态 = 实操记录」唯一行定位，spec 20261219-a18b FR-1）：正向 = 取证纪律句
+//   两锚（集成级取证命令出具前核套件约束声明、选段输出不作场景判定依据）；无退役句负锚，
+//   审计形态 = 逐处删除各恰 1 红。
+// - skills/ref-implementation/SKILL.md 第 8 条窄例外句（spec 20261219-a18b FR-2）：正向 = 例外句
+//   两锚（守护测试注释与迁移谱系注释豁免产物编号、正文叙事注释仍禁编号）；无退役句负锚，
+//   审计形态 = 逐处删除各恰 1 红。
 // - skills/dev-ship/SKILL.md 收口序列清扫句：正向 = 「删除该 spec 名下全部过程档：tickets /
 //   overviews / reviews；验收报告为验收留存档，收口后留盘、不在清扫面」跨括号整句；
 //   负向 = 旧句稳定子串「过程档与验收报告」（全文）。
@@ -237,5 +243,22 @@ test('负向：check.sh spec_residue 段旧枚举「for dir in acceptance」与�
   assertRetiredAbsent([specResidue], [
     'for dir in acceptance',
     'ticket / acceptance / overview 的 spec 字段',
+  ]);
+});
+
+// ── 正向：dev-accept 取证纪律句（spec 20261219-a18b / 票 20261219-72d1 之 FR-1 锚）──
+
+test('dev-accept 取证纪律句：集成级取证命令出具前核套件约束声明、选段输出不作判定依据（证据形态条）', () => {
+  assertAnchored([loadSurface('skills/dev-accept/SKILL.md')], [
+    '集成级场景取证命令出具 / 执行前，先读目标测试套件的执行约束声明',
+    '选段输出不得作场景判定依据',
+  ]);
+});
+// ── 正向：ref-implementation 注释标准窄例外句（spec 20261219-a18b / 票 20261219-72d1 之 FR-2 锚）──
+
+test('ref-implementation 注释标准第 8 条窄例外句：守护测试与迁移谱系注释豁免产物编号、正文叙事仍禁编号', () => {
+  assertAnchored([loadSurface('skills/ref-implementation/SKILL.md')], [
+    '守护测试注释与迁移谱系注释中的产物编号',
+    '正文叙事注释仍禁编号',
   ]);
 });

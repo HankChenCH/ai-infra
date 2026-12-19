@@ -6,7 +6,7 @@
 # 状态累积与旧套件同构（115 条用例依赖前序 setup 的 shell 变量，独立 bash 无法等价）。
 # 执行体见 legacy_harness.py / test_migration.py；签名核验见 tools/verify_equivalence.py。
 
-# ── 会话 preamble（run-tests.sh 源行逐字；line 9 HERE 依赖 $0，由 harness 注入等值）──
+# ── 会话 preamble（run-tests.sh 源行逐字；HERE 行——preamble 内唯一 heredoc 注入——依赖 $0，由 harness 注入等值）──
 PREAMBLE = [
     {"line": 7, "text": "set -u"},  # run-tests.sh:7
     {"line": 9, "kind": "here"},  # run-tests.sh:9
@@ -170,7 +170,7 @@ STREAM = [
     {"id": "run-tests.sh:1118", "line": 1118, "kind": "t", "desc": "approved spec 不触发残留扫描", "prelude": [], "want": 0, "cmd": "check.sh validate docs/specs/0002-fresh.md", "cmd_raw": "\"check.sh validate docs/specs/0002-fresh.md\"", "substr": "通过"},
     {"id": "run-tests.sh:1120", "line": 1120, "kind": "t", "desc": "清扫后 done spec 校验通过（验收报告留盘不在清扫面，spec 20261219-5832）", "prelude": [{"kind": "chunk", "line": 1119, "text": "rm \"$TMP/docs/tickets/0001-old-cart.md\" \"$TMP/docs/reviews/0001-old-review.md\" \"$TMP/docs/tickets/0003-slug-ref.md\""}], "want": 0, "cmd": "check.sh validate docs/specs/0001-swept.md", "cmd_raw": "\"check.sh validate docs/specs/0001-swept.md\"", "substr": "通过"},
     # 1116 翻转（验收报告升格留存档，spec 20261219-5832）：原「验收残留被点名」反转为留盘通过，
-    # 移位至 :1120 清扫步之后——其余过程档已删、仅 passed 报告在盘的态恰为留盘通过前提；
+    # 移位至「清扫后 done spec 校验通过」用例（清扫步）之后——其余过程档已删、仅 passed 报告在盘的态恰为留盘通过前提；
     # cmd 加 test -f 守卫，validate 通过时报告必在盘（后移不改断言语义，仅钉时序前提）。
     {"id": "run-tests.sh:1116", "line": 1116, "kind": "t", "desc": "done spec 名下验收报告留盘通过（残留扫描不再计 acceptance，spec 20261219-5832）", "prelude": [], "want": 0, "cmd": "test -f \"$TMP/docs/acceptance/0001-old-round1.md\" && check.sh validate docs/specs/0001-swept.md", "cmd_raw": "\"test -f \\\"$TMP/docs/acceptance/0001-old-round1.md\\\" && check.sh validate docs/specs/0001-swept.md\"", "substr": "通过"},
     {"id": "run-tests.sh:1121", "line": 1121, "kind": "tn", "desc": "其他 spec 名下工单不误报为残留", "prelude": [], "want": 0, "cmd": "check.sh validate docs/specs/0001-swept.md", "cmd_raw": "\"check.sh validate docs/specs/0001-swept.md\"", "absent": "0002-new-cart"},

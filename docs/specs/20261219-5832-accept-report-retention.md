@@ -1,9 +1,10 @@
 ---
 id: 20261219-5832
-status: approved
+status: done
 round: 1
 created: 2026-12-19
 approved: 2026-12-19
+done: 2026-12-19
 ---
 # 验收报告升格留存档（清扫不再删除）
 
@@ -44,7 +45,7 @@ acceptance 从过程档枚举移出、升格为验收留存档：验收报告过
 - seam 1（机械，legacy_stream 夹具仓库）：翻转用例——done spec + passed 验收报告在盘、无其他过程档 → validate 通过；同夹具补 ticket 残留 → validate 照旧点名该票（残留门拒绝路径回归）；dev-accept 端到端夹具序列的清扫断言同步。红→绿，红证留票 Progress。
 - seam 2（文本契约，test/unit 静态守卫，mock-tier-static-guard / blueprint-wiring-static-guard 先例）：dev-accept / dev-ship / run-mechanics 清扫表述无"删除验收报告"字样；ADR 0002 frontmatter superseded 且指向新 ADR；blueprints / METHOD 分档枚举句不含 acceptance；蓝图头部版本行钉点翻转。
 - seam 3（双份一致性，既有断言照旧兜底）：check.sh、METHOD、GLOSSARY 仓库正源与 assets 逐字一致。
-- 全量出口：pnpm test 全绿 + .sdlc/check.sh all 全绿。
+- 全量出口：pnpm test 全绿 + .sdlc/check.sh all 全绿。（验收期边界注记：pnpm test 的 e2e 段需 node≥24.9 与 registry，config.sh 明示不进门禁面、归 CI/regression-gate 承载——本地绿面 = dep-gate + tsc + pytest + test:unit，与 check.sh all 口径一致。）
 
 ## 验收场景
 
@@ -55,6 +56,7 @@ acceptance 从过程档枚举移出、升格为验收留存档：验收报告过
 - [FR-5 | 工单级] Given 技能文本修订落盘 When 检索 dev-accept / dev-ship / run-mechanics Then 清扫条不再含"含本次报告""与验收报告""acceptance 报告全删"字样、续接判读句不含"报告已随清扫删除"前提；dev-quick-implement 零字节变化。
 - [FR-6 | 工单级] Given assets 与测试同步 When pnpm test Then 双份逐字一致断言、legacy_stream 翻转用例、蓝图钉点测试全绿；check.sh all 全绿。
 - [FR-1、FR-2 | 集成级 | 人工：本 spec 自身验收即首个实证，收口后人工核对报告留盘与 fulfilled 门复审可得] Given 本 spec 走完自身验收 When passed 收口序列执行 Then 验收报告留盘、validate 通过；此后 docs/acceptance/ 持有本报告，fulfilled 门停点复审可得。
+  - 验收实证（2026-12-19，验收报告 20261219-c46a passed）：留存行为全量套件语义实证（报告留盘、清扫恰删三过程档、rejected+passed 双报告互引可追溯、validate 残留门新口径与拒绝路径回归）；本 spec 自身收口后本报告留盘 docs/acceptance/ 不随清扫删除——清扫面收窄后的首个活实证。
 
 ## 非目标
 
