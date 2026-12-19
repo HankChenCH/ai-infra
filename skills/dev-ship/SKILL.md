@@ -31,7 +31,7 @@ description: 把已通过评审的分支交付出去：合并候选验收前置�
 2. **确定评审**：在 docs/reviews/ 找覆盖当前分支 implemented 工单的评审
    （`branch` 字段定位分支），`status` 必须是 `approved`。找不到 → 停止并转述
    缺什么："ticket 0007 还没有 approved 评审覆盖，先 /dev-review 出报告"；
-   还是 draft → "评审 0002 还是 draft，先 /dev-review 走完两轴清零"。
+   还是 draft → "评审 0002 还是 draft，先 /dev-review 走完三轴清零"。
 3. 工作树必须干净（`git status --porcelain` 为空）；不干净 → 停下，让用户先处理。
 4. **入口读主干健康（观测点①，红即停）**：入口门禁通过后读 BASE_REF 最近一次 CI
    run 的终态。GitHub / GitLab 出口用 `gh` / `glab` 等价命令（GitHub 实证形态：

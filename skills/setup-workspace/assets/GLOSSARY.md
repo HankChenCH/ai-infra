@@ -13,7 +13,7 @@
 | design | 技术方案与系统分析：分析段按 need 场景从候选视图池（流程模型 / 对象模型 / 数据模型 / 状态机图；时序图入池声明、分册待增补）选视图产系统分析，方案段产模块划分、seam 清单（数据流、ADR 索引可点名裁剪）；「缺口与矛盾」「共同拍板记录」为正文级固定节、两段共用（方案形态独立起草、无分析段时同样建立）。配合 ADR 记录架构决策。 |
 | ticket | 工单：一张可独立开工、可独立验收的实现单元，分 feature / fix 两类，同池编号。 |
 | overview | 总览：开工前对单张 spec 名下产物的纯读合成文档，固定五节（全景一行、全景矩阵、黄金场景走查、样张、差距清单）；样张 UI 分支按保真两档制走预览级（口径见蓝图主册共享术语节）；过程档归置，详见项目术语章。 |
-| review | 评审报告：双轴（标准轴 + Spec 轴）findings 汇总，`tickets: []` 声明覆盖面。docs/reviews/ 另收架构审查报告 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review / arch-assess 落点，arch- 独立前缀与 spec 谱系前缀区分）。 |
+| review | 评审报告：三轴（标准轴 + Spec 轴 + 安全轴）findings 汇总，`tickets: []` 声明覆盖面。docs/reviews/ 另收架构审查报告 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review / arch-assess 落点，arch- 独立前缀与 spec 谱系前缀区分）。 |
 | acceptance | 验收报告：集成后逐条运行集成级场景、逐 FR 核销、风险复审的结果。归置为验收留存档：过程中同过程档（`.gitignore` 排除、不进提交、tracker 投影照旧），收口后留盘、不随清扫删除（ADR 20261219-76b1）。 |
 | adr | 架构决策记录：难逆转、无上下文会困惑、真实权衡的决策，accepted → superseded。 |
 | research | 调研报告：带来源引用的参考资料，无状态机。 |
@@ -39,7 +39,7 @@
 | ticket.implemented | 实现完成、全量检查绿，待评审 | dev-implement |
 | ticket.done | 已合并（终态） | dev-ship |
 | overview.draft / reviewed | 总览合成中 / 走查完成（用户显式确认后推进，沉默不算） | dev-overview |
-| review.draft / approved / blocked | 评审中 / 两轴阻断清零 / 设计级阻断待处置（修复后复审） | dev-review |
+| review.draft / approved / blocked | 评审中 / 三轴阻断清零 / 设计级阻断待处置（修复后复审） | dev-review |
 | acceptance.draft / passed / rejected | 验收中 / 通过 / 不通过 | dev-accept |
 | adr.accepted / superseded | 生效中 / 被新 ADR 取代 | dev-design |
 | retro.draft / done | 复盘中 / 复盘定稿（终态） | dev-retro |
@@ -59,7 +59,7 @@
 - **红绿循环**：每个行为先写一个失败的测试（红），再写刚好让它通过的实现（绿）的实现节奏；标准细则见 ref-testing 技能。
 - **分诊定级**：dev-fix 对缺陷的定级（阻断：主流程不可用/数据错误或丢失/安全漏洞；重要：功能受损有绕行、影响面大；一般：影响面小；轻微：文案样式纯文档）与处置决策（现在修/排期/不修），落进 fix 票正文。
 - **seam**：测试边界——测试只写在预先约定的接口处，不穿实现内部。design 的 seam 清单是 spec 测试决策的细化，dev-implement 在其上落测试（细则见 ref-testing）。
-- **评审轴**：dev-review 的一条独立评审纪律单元 = 轴名 + 判断依据（该轴允许装载的材料清单）+ 产出节；当前清单两条（标准轴、Spec 轴）。每轴派发恰一个独立子代理、只装本轴材料，隔离靠独立上下文（v1.24）。
+- **评审轴**：dev-review 的一条独立评审纪律单元 = 轴名 + 判断依据（该轴允许装载的材料清单）+ 产出节；当前清单三条（标准轴、Spec 轴、安全轴）。每轴派发恰一个独立子代理、只装本轴材料，隔离靠独立上下文（v1.24；安全轴 v1.68）。
 - **面向人的文档**：README、用户文档、API 文档等描述仓库实际行为、给人读的文档，dev-docs 的维护对象；与流程产物（docs/ 各产物目录）、METHOD.md（归 setup）、CHANGELOG（归 dev-release）分界；不含源码内注释与 docstring——那属源码文件，改动走工单。
 
 ## 项目术语

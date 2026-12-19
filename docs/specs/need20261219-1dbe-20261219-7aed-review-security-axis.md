@@ -1,10 +1,11 @@
 ---
 id: 20261219-7aed
-status: approved
+status: done
 need: 20261219-1dbe
 round: 1
 created: 2026-12-19
 approved: 2026-12-19
+done: 2026-12-19
 ---
 # dev-review 安全轴：第三评审轴落地与安全审查基线册
 
