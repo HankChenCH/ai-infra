@@ -916,7 +916,7 @@ cmd_validate() {
       [ -n "$(fm_get "$file" branch)" ] || err "缺 frontmatter 字段 branch"
       ;;
     acceptance)
-      check_sections "$file" "场景结果|假设验证|残余风险|下一轮建议"
+      check_sections "$file" "场景结果|安全组合走查|假设验证|残余风险|下一轮建议"
       spec_id="$(fm_get "$file" spec)"
       if [ -n "$spec_id" ]; then
         artifact_file spec "$spec_id" >/dev/null 2>&1 || err "关联 spec $spec_id 不存在"
