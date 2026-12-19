@@ -118,7 +118,7 @@ TRACKER 指向平台且 PR 已建 → 按确认的方式在平台合并；否则
 2. 验收报告已 passed（正常链序合并后的必经步）→ **承载调用 dev-accept passed
    出口固定序列**（内容与固定序不变，按 dev-accept §4.4 执行，时点由本段承载）：
    蒸馏五路（need 假设验证与残余风险折回 → spec「验收场景」修订 → ADR →
-   standards/ → 蓝图回写）→ 清扫（删除该 spec 名下全部过程档与验收报告）→
+   standards/ → 蓝图回写）→ 清扫（删除该 spec 名下全部过程档：tickets / overviews / reviews；验收报告为验收留存档，收口后留盘、不在清扫面）→
    spec 置 done（frontmatter 改 `done`、追加 `done: <今日>`，validate 必须过、
    publish 照旧）→ 恰一个 `[trivial]` 原子提交（蒸馏编辑 + 清扫删除 + 置 done
    合为一次提交，不产生中间态提交；流程状态落盘，不是绕门禁——dev-retro 可审计）。

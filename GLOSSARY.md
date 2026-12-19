@@ -14,7 +14,7 @@
 | ticket | 工单：一张可独立开工、可独立验收的实现单元，分 feature / fix 两类，同池编号。 |
 | overview | 总览：开工前对单张 spec 名下产物的纯读合成文档，固定五节（全景一行、全景矩阵、黄金场景走查、样张、差距清单）；样张 UI 分支按保真两档制走预览级（口径见蓝图主册共享术语节）；过程档归置，详见项目术语章。 |
 | review | 评审报告：双轴（标准轴 + Spec 轴）findings 汇总，`tickets: []` 声明覆盖面。docs/reviews/ 另收架构审查报告 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review / arch-assess 落点，arch- 独立前缀与 spec 谱系前缀区分）。 |
-| acceptance | 验收报告：集成后逐条运行集成级场景、逐 FR 核销、风险复审的结果。 |
+| acceptance | 验收报告：集成后逐条运行集成级场景、逐 FR 核销、风险复审的结果。归置为验收留存档：过程中同过程档（`.gitignore` 排除、不进提交、tracker 投影照旧），收口后留盘、不随清扫删除（ADR 20261219-76b1）。 |
 | adr | 架构决策记录：难逆转、无上下文会困惑、真实权衡的决策，accepted → superseded。 |
 | research | 调研报告：带来源引用的参考资料，无状态机。 |
 | retro | 复盘报告：dev-retro 落盘 docs/retros/ 的复盘记录——豁免审计结论、改动清单与采纳记录。轻产物，不进 check.sh 门禁。 |
@@ -29,7 +29,7 @@
 | need.reconstructed | 逆向扫描 / 迁移沉淀的 need 落盘即置：不进正向待办流（frontier 不受理），phase 照常显示 | setup-reconstruct / setup-migrate |
 | spec.draft | 规格起草中 | dev-spec |
 | spec.approved | 用户已显式批准，可拆工单 | dev-spec |
-| spec.done | 验收通过，且名下过程档已清扫（终态） | dev-accept |
+| spec.done | 验收通过，且名下过程档已清扫——验收报告除外：验收留存档收口后留盘（ADR 20261219-76b1）（终态） | dev-accept |
 | spec.reconstructed | 逆向扫描 / 迁移沉淀的 spec 落盘即置：不进正向待办流（frontier 不受理），phase 照常显示 | setup-reconstruct / setup-migrate |
 | design.draft | 设计起草中（分析段或方案段；need / spec 至少引用其一） | dev-design / design-deliver |
 | design.analyzed | 分析走查已批准、方案节未补（中间态；必有 need 引用） | dev-design |

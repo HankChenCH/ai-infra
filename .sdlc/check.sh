@@ -256,7 +256,8 @@ ticket_cycles() {
 }
 
 # spec_residue SPECID：输出该 spec 名下仍在盘上的过程档路径（相对仓库根，每行一个）。
-# 名下关系：ticket / acceptance / overview 的 spec 字段指向该 spec；review 的 tickets 与名下工单有交集。
+# 名下关系：ticket / overview 的 spec 字段指向该 spec；review 的 tickets 与名下工单有交集。
+# 验收报告（acceptance）为验收留存档、收口后留盘，不属残留扫描面（ADR 20261219-76b1）。
 # SPECID 经 ref_key 规整，新旧双格式等值比较（spec 0017）。
 # 供 validate 清扫门禁使用：done 的 spec 名下过程档必须为零。
 spec_residue() {
@@ -271,7 +272,7 @@ spec_residue() {
     tid="$(artifact_id_of_name "$(basename "$f" .md)")" || continue
     tids="$tids$tid "
   done
-  for dir in acceptance overviews; do
+  for dir in overviews; do
     for f in "$DOCS"/"$dir"/*.md; do
       [ -f "$f" ] || continue
       tspec="$(ref_key "$(fm_get "$f" spec)" 2>/dev/null)" || continue

@@ -1,9 +1,11 @@
 ---
 id: 0002
-status: accepted
+status: superseded
 created: 2026-10-29
 ---
 # 0002: 过程档 gitignore 化叠加蒸馏清扫，替代 ADR 0001
+
+> 本 ADR 已被 [ADR 20261219-76b1](20261219-76b1-accept-report-retention-tiering.md)（验收报告升格验收留存档）取代（status: superseded）——acceptance 移出过程档、清扫面收窄为 tickets / overviews / reviews；其 gitignore 化、蒸馏清扫机制与 `[trivial]` 原子收口提交由 ADR 20261219-76b1 沿用。下文过程档枚举含 acceptance 为历史时点实录，以新 ADR 为准。
 
 流程产物分两档归置：知识档（need、spec、design、adr、research、standards）进库永久留存；过程档（ticket、review、acceptance）自创建起被 `.gitignore` 排除、不进任何提交，过程中盘上存在、门禁照常（状态在盘上不在 git 里），验收通过后随蒸馏清扫从盘上删除。审计链主承载为 tracker 投影与源码提交 `[#NNNN]` 引用。本 ADR 替代 [ADR 0001](0001-artifact-tiering-atomic-closeout.md) 的归置裁决；其"蒸馏折回 + 清扫删除 + spec 置 done 合为恰一个 `[trivial]` 原子提交"的收口机制照旧沿用。
 
