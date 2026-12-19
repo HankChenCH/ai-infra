@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SDLC 门禁脚本——全部机械判断的单一落点（由 setup-workspace 安装，重跑可整体覆盖）。
-# 依赖：bash 3.2+、awk、grep、sed、git；所有判断以 docs/ 产物 frontmatter 为唯一事实。
+# 依赖：bash 3.2+、awk、grep、sed、git（node 仅当项目 package.json 声明 engines.node 时用于自检）；所有判断以 docs/ 产物 frontmatter 为唯一事实。
 # 用法：check.sh <子命令> [参数]，help 查看全部子命令。
 set -u
 
@@ -449,12 +449,94 @@ cmd_ticket() {
   return "$rc"
 }
 
+# ---------- engines.node 运行前自检（cmd_all 检查循环前置） ----------
+
+# engines_node_value FILE：打印 package.json engines.node 的字符串字面值；未声明输出空。
+# awk 提取只承结构契约（engines 块内 node 键值面），不做 package.json 可解析性判据——
+# 可解析性归 npm/node 工具链，本门不越权拦它。
+engines_node_value() {
+  awk '
+    # match() 才置 RSTART/RLENGTH（pattern 匹配不置）——rest 必须锚 engines 块自身的 {
+    # ，minified 单行里块前/块后另有 node 键时键序无关
+    match($0, /"engines"[[:space:]]*:[[:space:]]*\{/) {
+      rest = substr($0, RSTART + RLENGTH - 1)
+      if (rest ~ /"node"[[:space:]]*:/) { print engines_value(rest); exit }
+      # engines 值恒为字符串、不含右括号，行内见 } 即块闭
+      ineng = (rest ~ /\}/ ? 0 : 1)
+      next
+    }
+    ineng {
+      if ($0 ~ /"node"[[:space:]]*:/) { print engines_value($0); exit }
+      if ($0 ~ /\}/) ineng = 0
+    }
+    function engines_value(s) {
+      # 先截 engines 块闭括号前的文本（值恒为字符串不含 }）——块外（前后）的 node 键
+      # 不得参与取值，与 match 锚定构成双防线：锚定管块内起点、截闭管块内终点
+      sub(/\}.*/, "", s)
+      sub(/^.*"node"[[:space:]]*:[[:space:]]*"/, "", s)
+      sub(/".*/, "", s)
+      return s
+    }
+  ' "$1" 2>/dev/null
+}
+
+# engines_floor VALUE：从 engines.node 字面值提取下限 X.Y.Z（首个版本核，缺段补 0）；
+# 无下限形态输出空不拦——上限（首字符 <，只封顶不设下限）、*、latest 均无可判定下限。
+engines_floor() {
+  awk '{
+    if ($0 ~ /^[[:space:]]*</) next
+    if (match($0, /[0-9]+(\.[0-9]+)?(\.[0-9]+)?/)) {
+      n = split(substr($0, RSTART, RLENGTH), p, "[.]")
+      printf "%d.%d.%d\n", p[1]+0, p[2]+0, p[3]+0
+    }
+  }' <<<"$1" 2>/dev/null
+}
+
+# ver_at_least CUR FLOOR：CUR >= FLOOR 退出 0（逐段数值比较、缺段补 0——语义同安装内核
+# CLI 版本守卫）。
+ver_at_least() {
+  awk -v cur="$1" -v floor="$2" 'BEGIN {
+    n = split(cur, c, "[.]"); m = split(floor, f, "[.]")
+    for (i = 1; i <= 3; i += 1) {
+      ci = (i <= n ? c[i] + 0 : 0)
+      fi = (i <= m ? f[i] + 0 : 0)
+      if (ci != fi) exit (ci > fi ? 0 : 1)
+    }
+    exit 0
+  }'
+}
+
+# engines.node 自检：项目声明 engines.node 且当前 node 低于下限 → 明确报错退出并给升级
+# 处置命令（升级命令形态沿安装内核 CLI 版本守卫先例：报当前版本、下限值、升级动作），
+# 不静默换运行时、检查循环零执行；未声明 → 原样返回，行为逐字不变（零新增输出、零拦截
+# ——package.json 读不了同样按未声明处理，理由同上：可解析性非本门职责）。
+selfcheck_engines_node() {
+  local pkg="$ROOT/package.json"
+  [ -f "$pkg" ] || return 0
+  local value
+  value="$(engines_node_value "$pkg")"
+  [ -n "$value" ] || return 0
+  command -v node >/dev/null 2>&1 \
+    || die "package.json 声明 engines.node（${value}），但 PATH 上找不到 node——无法核验版本下限，拒绝运行检查。请先安装 node 后重试。"
+  local cur cur_rc
+  cur="$(node --version 2>/dev/null)"
+  cur_rc=$?
+  [ "$cur_rc" -eq 0 ] || die "node --version 失败（退出码 ${cur_rc}）——无法核验 engines.node（${value}）下限，拒绝运行检查。"
+  local floor
+  floor="$(engines_floor "$value")"
+  [ -n "$floor" ] || return 0
+  cur="${cur#v}"
+  ver_at_least "$cur" "$floor" && return 0
+  die "node 版本 v${cur} 低于项目 engines.node 下限 ${floor}，拒绝运行检查（低于下限的 node 会产出无法归因的成片测试红）。请先升级 node 再重试：fnm use ${floor}，或 nvm install ${floor} && nvm use ${floor}"
+}
+
 cmd_all() {
   local cfg="$SDL/config.sh"
   [ -f "$cfg" ] || die "缺 $SDL/config.sh——先运行 /setup-workspace"
   # shellcheck disable=SC1090
   . "$cfg"
   : "${CHECK_LINT:-}" "${CHECK_TYPE:-}" "${CHECK_TEST:-}" "${RUN_PREFIX:-}"
+  selfcheck_engines_node
   local any=0 rc=0
   local name cmd
   for name in CHECK_LINT CHECK_TYPE CHECK_TEST; do
