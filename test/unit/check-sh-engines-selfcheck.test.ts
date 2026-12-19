@@ -86,16 +86,26 @@ function makeFixture(
   return { proj, fakeNodeBin };
 }
 
-/** 跑受控环境下的 check.sh all：PATH 前置假 node bin（受控 node 环境的注入点）。
+/** 跑受控环境下的 check.sh all：PATH 由 pathDirs 全量构造（受控 node 环境的注入点——
+ * 前置假 node bin 或不含 node 的系统基础路径都经此处注入）。
  * stdout+stderr 合并口径同 worktree-fixture.ts runCheck（该 helper 不支持 env 注入，
  * 本场景必须控 PATH，故就地落本文件局部 helper）。 */
-function runAllInControlledEnv(proj: string, fakeNodeBin: string): { status: number; out: string } {
+function runAllInControlledEnv(proj: string, pathDirs: string[]): { status: number; out: string } {
   const res = spawnSync('bash', [path.join(proj, '.sdlc', 'check.sh'), 'all'], {
     cwd: proj,
     encoding: 'utf8',
-    env: { ...process.env, PATH: `${fakeNodeBin}${path.delimiter}${process.env.PATH ?? ''}` },
+    env: { ...process.env, PATH: pathDirs.join(path.delimiter) },
   });
   return { status: res.status ?? -1, out: `${res.stdout}${res.stderr}` };
+}
+
+/** 受控 PATH 下 node 是否不可达（第四态前置门：环境不含 node 才可实测「找不到 node」分支）。 */
+function nodeAbsentInPath(pathDirs: string[]): boolean {
+  const res = spawnSync('sh', ['-c', 'command -v node >/dev/null 2>&1'], {
+    encoding: 'utf8',
+    env: { ...process.env, PATH: pathDirs.join(path.delimiter) },
+  });
+  return res.status !== 0;
 }
 
 test('engines.node 下限 24.9.0 而 node 为 22.x：all 报错退出，含当前版本/下限/升级处置，零检查命令执行', (t) => {
@@ -104,7 +114,7 @@ test('engines.node 下限 24.9.0 而 node 为 22.x：all 报错退出，含当�
     return;
   }
   const { proj, fakeNodeBin } = makeFixture(t, { packageJson: ENGINES_DECL, nodeVersion: 'v22.5.0' });
-  const { status, out } = runAllInControlledEnv(proj, fakeNodeBin);
+  const { status, out } = runAllInControlledEnv(proj, [fakeNodeBin, '/usr/bin', '/bin']);
   assert.notEqual(status, 0, `node 低于 engines.node 下限时 all 应报错退出（非 0）\n输出全文：\n${out}`);
   assert.ok(
     out.includes('v22.5.0'),
@@ -135,7 +145,7 @@ test('未声明 engines.node：all 行为与现状逐字一致（检查循环照
     return;
   }
   const { proj, fakeNodeBin } = makeFixture(t, { packageJson: NO_ENGINES_DECL, nodeVersion: 'v22.5.0' });
-  const { status, out } = runAllInControlledEnv(proj, fakeNodeBin);
+  const { status, out } = runAllInControlledEnv(proj, [fakeNodeBin, '/usr/bin', '/bin']);
   assert.equal(status, 0, `未声明 engines.node 时 all 应原样放行（exit 0）\n输出全文：\n${out}`);
   assert.equal(
     out,
@@ -150,11 +160,84 @@ test('node 恰等于 engines.node 下限（24.9.0）：all 放行照常执行检
     return;
   }
   const { proj, fakeNodeBin } = makeFixture(t, { packageJson: ENGINES_DECL, nodeVersion: 'v24.9.0' });
-  const { status, out } = runAllInControlledEnv(proj, fakeNodeBin);
+  const { status, out } = runAllInControlledEnv(proj, [fakeNodeBin, '/usr/bin', '/bin']);
   assert.equal(status, 0, `node 恰等于下限应放行（exit 0）\n输出全文：\n${out}`);
   assert.equal(
     out,
     LOOP_ONLY_OUTPUT,
     'node 恰等于下限时输出须为既有检查循环原样（放行执行、零拦截零新增）',
+  );
+});
+
+test('上限形态声明（<25、<=24）：无可判定下限，all 放行零拦截照常执行检查循环', (t) => {
+  if (!gitAvailable()) {
+    t.skip('报因：PATH 无 git——check.sh 依赖 git rev-parse 定位仓库根，集成实证缺失须补环境后重跑');
+    return;
+  }
+  // 期望值来自语义事实：上限声明只封顶不设下限，其覆盖内版本均合法——
+  // <25 覆盖 24.x、<=24 覆盖 23.x，逐行取覆盖内版本受控实测（误提取上限为下限即红）。
+  const cases = [
+    { name: '<25 声明 + node 24.9.0（覆盖内）放行', decl: '<25', nodeVersion: 'v24.9.0' },
+    { name: '<=24 声明 + node 23.5.0（覆盖内）放行', decl: '<=24', nodeVersion: 'v23.5.0' },
+  ];
+  for (const c of cases) {
+    const pkg = `{"name": "sdlc-selfcheck-fixture", "engines": {"node": "${c.decl}"}}\n`;
+    const { proj, fakeNodeBin } = makeFixture(t, { packageJson: pkg, nodeVersion: c.nodeVersion });
+    const { status, out } = runAllInControlledEnv(proj, [fakeNodeBin, '/usr/bin', '/bin']);
+    assert.equal(status, 0, `${c.name}：上限形态不应被提取成下限误拦（exit 0）\n输出全文：\n${out}`);
+    assert.equal(out, LOOP_ONLY_OUTPUT, `${c.name}：输出须为检查循环原样（零拦截零新增）`);
+  }
+});
+
+test('minified 单行声明且 engines 块后另有 node 键：下限仍取 engines.node（误取块后值即红）', (t) => {
+  if (!gitAvailable()) {
+    t.skip('报因：PATH 无 git——check.sh 依赖 git rev-parse 定位仓库根，集成实证缺失须补环境后重跑');
+    return;
+  }
+  // 期望值独立于实现：engines.node = ">=24.9.0" 是唯一有效下限声明，块后
+  // dependencies 的 "node": "0.1.2" 是依赖键非声明——node 22.5.0 必须被拦。
+  const pkg = '{"name":"x","engines":{"node":">=24.9.0"},"dependencies":{"node":"0.1.2"}}\n';
+  const { proj, fakeNodeBin } = makeFixture(t, { packageJson: pkg, nodeVersion: 'v22.5.0' });
+  const { status, out } = runAllInControlledEnv(proj, [fakeNodeBin, '/usr/bin', '/bin']);
+  assert.notEqual(status, 0, `node 22.5.0 低于 engines.node 下限应被拦（exit 非 0）\n输出全文：\n${out}`);
+  assert.ok(
+    out.includes('24.9.0'),
+    `报错下限值应取 engines.node 的 24.9.0（误取块后依赖版本 0.1.2 即 fail-open）\n输出全文：\n${out}`,
+  );
+  assert.ok(!out.includes('0.1.2'), `报错输出不得出现块后依赖版本 0.1.2\n输出全文：\n${out}`);
+  assert.ok(
+    !out.includes('== CHECK_'),
+    `报错退出时不得执行任何检查命令（发现检查表头行）\n输出全文：\n${out}`,
+  );
+});
+
+test('声明 engines.node 而 PATH 无 node：all 报错退出含「找不到 node」且零检查命令执行（第四态）', (t) => {
+  if (!gitAvailable()) {
+    t.skip('报因：PATH 无 git——check.sh 依赖 git rev-parse 定位仓库根，集成实证缺失须补环境后重跑');
+    return;
+  }
+  // 受控 PATH = 空 bin + 系统基础路径（git/awk/bash 供给，node 排除）；
+  // 环境前置门：该 PATH 下 node 不可达才可实测（node-test-skip-gate：skip 留因）。
+  const emptyBin = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sdlc-no-node-')));
+  t.after(() => fs.rmSync(emptyBin, { recursive: true, force: true }));
+  const pathDirs = [emptyBin, '/usr/bin', '/bin'];
+  if (!nodeAbsentInPath(pathDirs)) {
+    t.skip('报因：受控 PATH（/usr/bin:/bin）可达 node——第四态「找不到 node」分支无法实测，须补隔离环境后重跑');
+    return;
+  }
+  const { proj } = makeFixture(t, { packageJson: ENGINES_DECL, nodeVersion: 'v22.5.0' });
+  const { status, out } = runAllInControlledEnv(proj, pathDirs);
+  assert.notEqual(status, 0, `声明 engines.node 而 PATH 无 node 应报错退出（exit 非 0）\n输出全文：\n${out}`);
+  assert.ok(
+    out.includes('找不到 node'),
+    `报错输出应含「找不到 node」（fail-loud，不静默放行）\n输出全文：\n${out}`,
+  );
+  assert.ok(
+    !out.includes('== CHECK_'),
+    `报错退出时不得执行任何检查命令（发现检查表头行）\n输出全文：\n${out}`,
+  );
+  assert.ok(
+    !out.includes('check-ran-marker'),
+    `报错退出时不得执行任何检查命令（发现检查标记行）\n输出全文：\n${out}`,
   );
 });
