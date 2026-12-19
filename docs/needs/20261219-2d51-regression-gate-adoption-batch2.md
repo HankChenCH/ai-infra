@@ -1,7 +1,8 @@
 ---
 id: 20261219-2d51
-status: draft
+status: confirmed
 created: 2026-12-19
+confirmed: 2026-12-19
 ---
 # 回归门观测与验收归因纪律落地（复盘 20261219-f581 采纳项第二批）
 
@@ -9,7 +10,7 @@ created: 2026-12-19
 
 复盘 20261219-f581（`docs/retros/20261219-f581-e2e-preexisting-red.md`）查实三件事。其一，回归门自 2026-12-12 起连红，红窗内 13 个 PR 零个等到绿即合并，复盘进行中又添 PR #377 一例。其二，两份验收报告把 agent shell 的 node 22 造出的 25 条环境红判成「main 预存红」放行。其三，CI 的 `pnpm test` 在 unit 段红即短路，e2e 段连续 11 次 run 没有执行。
 
-采纳项 C1、C4、K1、K2 与 S1 守护测试的规格已随蓝图 v1.66 先行落册，技能条文与机械面尚未落盘。业务目标：把规格落成执行代理实际会经过的技能步骤与机械门，并消除 CI 侧「unit 红遮蔽 e2e」的结构。
+采纳项 C1、C4、K1、K2 与 S1 守护测试的规格已随蓝图 v1.66 先行落册，技能条文与机械面尚未落盘。业务目标：把规格落成执行代理实际会经过的技能步骤与机械门，并消除 CI 侧「unit 红遮蔽 e2e」的结构。清红三处修复（F1/F2/F3）随本 need 一并落地（D1 拍板并入）：FR-1 观测纪律落地即可用，不因主干红全员停摆。
 
 ## 干系人与用户
 
@@ -27,25 +28,31 @@ created: 2026-12-19
 - FR-4 Given 复盘改动清单含义务主体为执行代理的采纳项，When 落实，Then 只有技能步骤或机械门在盘才记已落实，延后项带载体。
 - FR-5 Given 项目 `package.json` 声明 `engines.node`，When 运行 `check.sh all`，Then node 低于下限即报错退出并给处置命令；未声明时行为不变。
 - FR-6 Given CI 工作流执行，When unit 段失败，Then e2e 段仍然执行，两段各自报告结论。
-- FR-7 Given `docs/standards/node-test-skip-gate.md` 的门清单，When 跑守护测试，Then 已带门的四个 e2e 文件缺门调用即红；待补门行在册，随补门票销项。
+- FR-7 Given `docs/standards/node-test-skip-gate.md` 的门清单，When 跑守护测试，Then 已带门的四个 e2e 文件缺门调用即红；待补门行随 FR-8 补门落地销项，销项后守护测试对在册 e2e 文件全绿。
+- FR-8 Given `test/e2e/plugin-install.test.ts`，When node 低于下限环境执行，Then 环境前置门使测试体内联跳过（node-test-skip-gate 分册口径：门返回 boolean + 测试体内联 return），失败断言消息带 stderr 尾部（复盘 F3）。
+- FR-9 Given `test/unit/store-sync-static-guard.test.ts`，When 在 darwin 与 linux 分别执行，Then 一致性归一用 node:crypto 运行时内建哈希（test-portability 分册），两平台结论一致，unit 段不因平台外部命令缺失而红（复盘 F1）。
+- FR-10 Given `test/e2e/dsh-mcp-e2e-integration.test.ts`，When 取官方 dsh 与 mcp-manager 版本，Then 用显式钉版替代 dist-tags.next 运行时浮动探测；断言与官方实际 `mcp-manager` 域对齐——先判产品行为，再改断言或实现（复盘 F2）。
 
 ## 场景
 
 - Given BASE_REF 最近一次 run 为 failure，When 代理启动 dev-ship，Then 入口停下并报告主干红，不带主干红进入合并确认。
 - Given PR 自身检查仍在运行，When 到达合并确认前，Then 等待终态，不以「还没出结果」放行。
+- Given CI linux 环境，When 跑 unit 段，Then store-sync 守护测试以 node:crypto 内建哈希得出与 darwin 一致的结论，不因外部命令缺失红（FR-9）。
+- Given plugin-install e2e 在 node 低于下限环境运行，When 前置门判定，Then 内联跳过并标注原因，守护测试据此对在册 e2e 文件全绿（FR-7/FR-8）。
 
 ## 假设与风险
 
 - 假设：`gh pr checks` 与 `gh run list` 的输出形态按 first-party-api-probing 标准在实现时探针实证，不凭文档转述。
-- 风险（代价中，确定度高）：FR-1 落地时主干处于红态，所有 dev-ship 会在入口停下。须先清红，或由用户显式豁免。清红的载体见开放问题①。
+- 风险（代价中，确定度高）：FR-1 落地时主干处于红态，所有 dev-ship 会在入口停下。须先清红，或由用户显式豁免。清红载体随 D1 拍板并入本 need（FR-8/FR-9/FR-10），修红交付自身经 FR-1 豁免链续接。
 - 风险（代价中，确定度中）：FR-5 改动随 npm 包分发的 `check.sh`，影响使用方项目。须限定为仅声明 `engines.node` 的项目生效，并通过 setup-workspace 测试套件。
+- 风险（代价中，确定度中）：FR-10 的「先判产品行为」若判定官方语义即浮动版位，改动面可能从断言扩到实现，拆票时圈定。
 
 ## 范围与非目标
 
-- 范围：蓝图 v1.66 已先行规格的技能条文（dev-ship、dev-execute 的 run-mechanics、dev-accept、dev-retro）、`check.sh` 双态资产、CI 工作流与其契约测试、S1 守护测试。
-- 非目标：F1（`md5 -q` 改 `node:crypto`）、F2（FR-8 e2e 断言与钉版）、F3（`plugin-install.test.ts` 补门）三项修复，复盘中未采纳开票，是否并入见开放问题①；平台侧必过检查的启用（C2，F1、F2 清红后人工操作）；主册蓝图册回写（归 /dev-blueprint）。
+- 范围：蓝图 v1.66 已先行规格的技能条文（dev-ship、dev-execute 的 run-mechanics、dev-accept、dev-retro）、`check.sh` 双态资产、CI 工作流与其契约测试、S1 守护测试、F1/F2/F3 三处修复（store-sync guard 哈希、dsh-mcp e2e 断言与钉版、plugin-install e2e 补门）。
+- 非目标：平台侧必过检查的启用（C2——FR-9/FR-10 清红后的人工仓库设置操作，不属代码交付）；主册蓝图册回写（归 /dev-blueprint）。
 
 ## 开放问题
 
-- ① F1、F2、F3 是否并入本 need。F3 是 S1 守护测试覆盖 `plugin-install.test.ts` 的前提，F1、F2 是启用必过检查（C2）的前提。并入则 FR-7 的待补门行可在本 need 内销项；不并入则该行继续挂账。
-- ② FR-1 的「主干红先修红」与修红交付自身的衔接：修红交付经用户显式豁免续接，豁免留痕落 PR Evidence。是否足够，定稿时确认。
+- D1 → F1/F2/F3 全并入本 need（修红是 FR-1 可用性前提、F3 是 FR-7 直接前提、复盘不开票后本 need 是唯一在册载体；去向 FR-7 尾句、FR-8/FR-9/FR-10、场景节、范围节）。
+- D2 → FR-1 维持现文（修红交付同样走豁免链是现文自然读法，风险节「由用户显式豁免」兜底；去向 FR-1 不动）。
