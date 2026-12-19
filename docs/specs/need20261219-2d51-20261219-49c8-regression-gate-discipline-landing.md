@@ -1,6 +1,7 @@
 ---
 id: 20261219-49c8
-status: approved
+status: done
+done: 2026-12-19
 need: 20261219-2d51
 round: 1
 created: 2026-12-19
