@@ -823,7 +823,7 @@ cmd_validate() {
       fi
       ;;
     review)
-      check_sections "$file" "标准轴 findings|Spec 轴 findings|汇总"
+      check_sections "$file" "标准轴 findings|Spec 轴 findings|安全轴 findings|汇总"
       fm_bare_key "$file" "tickets" && err "tickets 须单行书写：[0007, 0008]"
       any=0
       for t in $(fm_list "$file" tickets); do

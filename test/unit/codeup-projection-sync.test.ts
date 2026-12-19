@@ -256,7 +256,7 @@ test('蓝图主册：投影词条三腿聚合口径齐备，「名义归属」�
 test('蓝图 v1.45：聚合口径三腿归一修订记录齐备；头部版本行随最新修订更新', () => {
   const blueprint = read(path.join('docs', 'sdlc-skills-blueprint.md'));
   assert.ok(blueprint.includes('v1.45 修订记录'), '蓝图应含 v1.45 修订记录');
-  assert.ok(blueprint.includes('版本 1.67'), '蓝图版本行应随最新修订升至当前版（v1.67，验收证据内嵌形态收紧——图片语法写死 + 机械门图片必内嵌，fix 票 20261219-4c9f）');
+  assert.ok(blueprint.includes('版本 1.68'), '蓝图版本行应随最新修订升至当前版（v1.68，dev-review 实加安全轴——评审轴清单三轴，票 20261219-9cd7）');
   assert.ok(blueprint.includes('三腿统一聚合口径受理面'), '蓝图 §5.4 应含三腿统一受理面话术');
 });
 
