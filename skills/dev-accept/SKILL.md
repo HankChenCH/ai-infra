@@ -1,6 +1,6 @@
 ---
 name: dev-accept
-description: 对工单已全部交付（done）的 spec 做集成验收——在集成后的代码上逐条运行 spec 的集成级验收场景、逐 FR 核销、跑全量检查，写 docs/acceptance/ 验收报告（场景结果/假设验证/残余风险/下一轮建议），通过则按固定序列收口（编排形态时点延后到合并后、由调用方（dev-execute 收口链 / dev-ship）承载调用）：蒸馏（残余风险与下一轮建议折回 need、验收场景按实际边界修订、架构决策立 ADR、模式学习进标准、蓝图回写折册）→ 清扫（删除该 spec 名下全部过程档）→ spec 置 done → 恰一个 [trivial] 原子提交，够条件时 need 置 fulfilled，不通过则指路 dev-fix 并问用户开不开下一轮。当用户要求验收、核销需求、跑集成场景、检查 spec 是否交付完成时使用——工单未全部 done 或没有 approved spec 时会在入口被拒绝并指路 dev-ship；例外 = 调用方随派发声明的编排形态——验收承载 = 合并候选（dev-execute 收口链或 dev-ship 合并确认前调用）按工票全 implemented 门禁受理，重验声明（dev-execute 收口链重验环或 dev-ship 重入随派发声明）允许 rejected 后重开验收报告（入口承载分流与重验例外见正文 §1）。
+description: 对工单已全部交付的 spec 做集成验收：逐条运行集成级验收场景、逐 FR 核销、跑全量检查并写验收报告，通过则蒸馏清扫收口。当用户要求验收、核销需求、跑集成场景、检查 spec 是否交付完成时使用。
 ---
 
 # dev-accept：集成验收

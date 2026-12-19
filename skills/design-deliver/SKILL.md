@@ -1,6 +1,6 @@
 ---
 name: design-deliver
-description: 把界面设计定稿为述标——建/更新 design 产物「界面设计」节（四小节：设计意图/角色约束/风格跟随声明/硬指标自查结果），并把四态可点 HTML 原型定稿落 docs/designs/assets/<design-id>/（知识档进仓库，区别于样张临时目录）；design 的 approved 门即述标评审门，用户显式批准、沉默不算。被 dev-overview 联动调用时只做样张复述（不建改产物、不定稿）。design-* 套件「场景约束 → 基线 → 设计 → 述标」链的交付环节：design-ui 出口指路而来；简单 spec（无技术设计级问题）可由本技能直接建 design 产物述标，不必经 dev-design；与 dev-design 并存时各写各的节互不覆盖（技术节归 dev-design，「界面设计」节归本技能）。当用户说"交付述标""把设计整理成可评审的说明""出可点原型给验收方看"，或 design-ui 出口指路时使用。没有界面交付的任务、要出布局与原型草稿（指路 /design-ui）、要建基线分册（指路 /design-baseline）、或要写技术方案节（指路 /dev-design）时会亮牌拒绝；拿不到设计输入（无 ui 草稿，也无简单 spec 及其约束）不猜，直接拒绝并请用户补。
+description: 把界面设计定稿为述标：写 design 产物的「界面设计」节，并把可点 HTML 原型落 docs/designs/assets/，经用户显式批准定稿。当用户说"交付述标""把设计整理成可评审的说明""出可点原型给验收方看"时使用。
 ---
 
 # design-deliver：把界面设计定稿为述标

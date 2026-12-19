@@ -1,6 +1,6 @@
 ---
 name: dev-execute
-description: 整 spec 编排运行——点名一张 approved spec，把名下全部工票按 blocked-by 依赖序图自动实现：开工确认双点选定运行形态（并行档点选——可用档菜单 + 默认建议档 2 后台子代理，档 1 整图单运行仅点名进入；值守模式点选——有人值守默认零回归 / 无人值守除合并到主分支与验收二轮 rejected 待判断停点外由大模型按流程纪律自主选优并逐条留痕），同层票独立 worktree 并行，执行 dev-implement 纪律，逐票编排评审、机械合回运行分支并逐票预演（点名档 1 时一个工作流运行承载整张运行依赖顺序图——实现、图内评审子代理、预检序合回、预演确定性门、收口链全入图），全绿后转收口（收口门禁 fresh 全量检查 → **合并候选验收**——自动调 dev-accept 声明承载 = 合并候选，在运行 worktree 的运行分支上验收，验收报告每轮同步回主工作区；rejected 首轮自动开 fix 票入图重验限一轮、二轮 rejected 全模式停点待人，**passed 才放行合并门** → 一次 PR（Evidence 含验收报告编号与终态）→ 合并确认（单向门，全模式人工）→ 执行合并 → 票 done → 清理（验收未 passed 且合并未执行不清理）→ dev-accept passed 收口序列（蒸馏/清扫/spec 置 done，合并后由收口链承载调用）→ need 置 fulfilled 门停点等人 → 出口报告 = 运行摘要 + 验收报告编号与最终轮次终态）。当用户要求"把 spec NNNN 整个跑完""编排执行这张 spec""一次跑完整张 spec 的全部工票"时使用——spec 未 approved 或点名单张工票会在入口被拒绝并分别指路 dev-spec / dev-implement。
+description: 整 spec 编排运行：把一张 approved spec 名下的全部工票按依赖序自动实现、评审并做合并候选验收，全绿后走 PR 与合并，全程仅开工确认与合并确认两次人工交互。当用户说"把 spec NNNN 整个跑完""编排执行这张 spec"时使用。
 ---
 
 # dev-execute：整 spec 编排运行

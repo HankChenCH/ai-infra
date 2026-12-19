@@ -1,6 +1,6 @@
 ---
 name: dev-plan
-description: 把 approved 的 spec 拆成 tracer-bullet 垂直切片工单（docs/tickets/），定阻塞边，工单级验收场景映射进票、集成级场景按承载声明指定承载票（人工声明留 dev-accept 人工段）。入口校验 spec 批准状态，不满足即拒绝并指路；出口逐张 validate、publish；名下票 ≥2 时自动链式进 dev-overview 走查归置后再问从哪张开工，单票直接提示 frontier 并问用户从哪张开工。当用户要求拆工单、排任务、做实现计划、把 spec 变成可开工的票时使用——spec 未批准或缺失的请求会在入口被拦下并引导至 dev-spec。
+description: 把 approved 的 spec 拆成 tracer-bullet 垂直切片工单（docs/tickets/），定阻塞边，并把验收场景映射进票。当用户要求拆工单、排任务、做实现计划、把 spec 变成可开工的票时使用。
 ---
 
 # dev-plan：把 spec 拆成工单

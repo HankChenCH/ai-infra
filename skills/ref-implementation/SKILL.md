@@ -1,6 +1,6 @@
 ---
 name: ref-implementation
-description: 内部参考，定义什么是好的实现：深模块、显式错误处理、无投机泛化、diff 最小化。由 dev-implement 开工时装载，dev-review 在标准轴评审前装载；不响应独立的编码请求——用户直接要求写代码时，转 dev-implement 技能。
+description: 内部参考，定义什么是好的实现：深模块、显式错误处理、无投机泛化、diff 最小化、注释只说为什么；不独立响应编码请求。
 ---
 
 # ref-implementation：什么是好的实现
