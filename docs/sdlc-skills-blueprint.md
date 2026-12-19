@@ -7,7 +7,7 @@
 
 # SDLC 技能集设计蓝图
 
-> 版本 1.61 · 2026-12-19（初版 1.0 · 2026-10-25）· 本文档是这套技能集的唯一设计真相源。
+> 版本 1.62 · 2026-12-19（初版 1.0 · 2026-10-25）· 本文档是这套技能集的唯一设计真相源。
 >
 > **v1.1 修订记录（setup-workspace 实现前定稿）**：§5.2 新增 docs/standards/，升级 GLOSSARY.md 与 CODING_STANDARDS.md 语义；§5.3 哨兵块文本更新（去 src/ 假定，增 GLOSSARY 与标准索引引用）；§5.4 ticket 允许 in-progress 重入、all 增加零检查命令行为与 RUN_PREFIX 包裹、publish 适配器缺失行为；§5.5 config.sh 新增 BASE_REF / RUN_ENV / RUN_PREFIX / PKG_MGR / CODE_DIRS；§6.1 增列表字段单行注记；§11.1 setup-workspace 规格全面细化（智能体识别、单仓/monorepo、环境探测、标准导入、按需加载）；§13.1 附件分 assets/ 与 references/ 两类；§14 starters 定稿落点与新增待定项。实现期间补记：轻门禁由 pre-commit 修正为 **commit-msg** hook（git 时点事实：pre-commit 阶段消息未写入，机械校验无从执行）。
 >
@@ -87,6 +87,8 @@
 > **v1.59 修订记录（test-\* 测试技能族 round 1 蒸馏回写——批次翻转收口，2026-12-13，need 20261212-c05e / spec 20261212-f428 / 验收 20261213-4168 passed）**：round 1 全票交付（T1 治理 → T2 test-env → T3 test-case-gen（store.md 正本）→ T4 test-accept → T5 test-smoke（A2 环境缺失留痕）→ T6 test-regress → T7 test-triage（末份 + 五份口令闭环 + 常驻守护测试）→ T8 集成演练（A1 对照 3/3 全一致——首验通过带主体同源降级标注））后的清单现状化批次：① docs/skills.md test-\* 六行改指 SKILL.md（标题计数 42 不变、SKILL.md 链接唯一技能数 36 → 42 同批翻转）+ 节引措辞实态。② §10.1 六行行注「建设中」退役、§10.2 批外行转完成态（✅ 2026-12-13）、§7 L3 括注删。③ 蓝图册各册与 maintainer-guide 措辞实态同批（主册定位行/入口索引行/模块地图行 + 修订记录 v0.12 + 待回写漂移节已消解行、skills 入口册定位行/模块面行 + 修订记录 v0.3、adoption 入口册、maintainer-guide）。④ 静态锚同批：版本行 1.58 → 1.59 + 链接计数锚 36 → 42（mock-tier）/ run-mechanics / codeup-projection-sync——先观察红再收口。⑤ 零改动声明：§11.31–11.36 条目文本零改动（六技能与条目一致性经 round 1 各票评审与验收核销）、GLOSSARY/METHOD/check.sh/src 零改动。
 > **v1.60 修订记录（fix 修复会话 worktree 隔离治理先行——dev-implement 入口建现场分叉 + dev-ship 合并后清现场 + 命名段 fix/ 行，2026-12-13，need 20261213-455d / spec 20261213-0935 / 票 20261213-a6cb）**：治理先行票（治理规则「先改文档再改技能」）——fix 票修复链现场隔离的蓝图三处修订先行落册，技能条文（dev-implement / dev-ship 两处 SKILL.md）与 wt_owner() 机械面（check.sh 生成源 assets 双态同步）随后续票以本版为唯一依据落盘。① §11.6 dev-implement 补「fix 票入口建现场分叉」段：`type: fix` 票既有入口门禁全过、票翻 in-progress 后先核对隔离现场——无现场问人（默认建议建；用户显式拒绝 → 豁免留痕走主工作区现行路径行为零变化）、有现场视为重入续办不重建（票 ready 与现场在盘失配亮牌一次按现场对齐）；建现场按分册（查重 → add → 核对在位；目录 `<fix票ID段>-fix/`、分支 `fix/<fix票ID段>`，同构）→ 物化过程档四目录（ADR 0003 裁决 1 收编，untracked 不进提交）→ 现场目录内推进（实现 / 测试 / 提交 / 全量门禁一律在现场，主工作区零改动；票状态翻转落物化副本；提交带 `[#<fix票ID段>]` 过物化 commit-msg 门）；feature 票与手动直调路径零改动（need D1）、dev-fix 出口契约零改动（本版）。② §11.8 dev-ship 补「fix 票合并单向门后清现场」收口段：合并（用户确认单向门）后收口序列加三步——同步评审报告回主工作区 reviews（ADR 0003 裁决 4 同款）→ 主工作区票置 done（落盘不提交，ADR 0003 裁决 3 同款）→ 清现场（先 `git worktree remove` 后 `git branch -d`，拒删即停问人，`-D` / `--force` 不进机械路径，末现场清完目录空则移除目录）；合并前清理意图被清理门拒绝、现场保留供返工（本版）。③ worktree 命名规则落点（4410 落地记录处，项目主册共享术语节「worktree 全生命周期约定」词条）分支段枚举补 `fix/<fix票ID段>`（fix 修复会话）段 + 4410 分册 docs/standards/worktree-lifecycle.md 命名表加 fix/ 行（同构规则与既有两段一致，FR-2）+ 主册共享术语节新词条「fix 现场」双语态登记、主册修订记录 v0.13 同批（本版）。④ 清单对账静态锚同批更新：蓝图头部版本行 1.59 → 1.60（mock-tier-static-guard / run-mechanics-gate-discipline / codeup-projection-sync 三测试钉点同批翻转——红绿循环先改文档观察红再收口，红证留票 Progress）（本版）。⑤ 零改动声明：check.sh 与 hooks 资产零改动（wt_owner() fix 段映射与 sweep 归属识别随实现票双态落地）；skills/ 与 src/ 零改动（T2–T4 以本版为唯一依据）；GLOSSARY 根与 assets 双份零改动（共享术语登记主册共享术语节，蓝图在盘口径）；dev-fix 条目与 SKILL.md 零改动；§6 状态机与产物规范零改动；§8 决策点表零改动；ADR 0003 零修订（fix 现场是其物化机制第二个使用路径，无新裁决）（spec 实现决策 9）。
 > **v1.61 修订记录（ref-implementation 增补「注释只说为什么」标准——注释域规格空白收口，2026-12-19，spec 20261219-58ed / 票 20261219-ce8b）**：实现产出把 spec/票号/ADR 编号写进代码注释（存量实锤：src/ 多处头注连排票号、累计补丁式），根因是 ref-implementation 七条标准无一涉及注释——无好注释引导、无编号引用禁令，执行体自发把流程追溯性搬进代码。① §7.1 ref-implementation 要点行追加注释标准要点：注释只说代码说不出的为什么——spec/票/ADR 编号不进代码注释，追溯链路在提交信息与流程档案（本版）。② §11.3 ref-implementation 行数规格例外放宽至 ~70 行：现 59 行贴 30–60 上限，增补第 8 条与好/差对照后约 69 行；内嵌范例是既定约束力形态，不为其精简既有范例（用户拍板 a 态，本版）。③ 技能正源 skills/ref-implementation/SKILL.md 随本版落盘：「标准」节加第 8 条「注释只说为什么」+ 范例节紧凑好/差对照（沿投机泛化条先例形态）+ 自查口令补注释自问（本批）。④ 清单对账静态锚同批更新：蓝图头部版本行 1.60 → 1.61（mock-tier-static-guard / run-mechanics-gate-discipline / codeup-projection-sync 三测试钉点同批翻转——红绿循环先改文档观察红再收口，红证留票 Progress）（本版）。⑤ 零改动声明：check.sh 与 hooks 资产零改动；src/、bin/、scripts/ 零改动（存量票号注释清理不在本轮，spec 非目标）；docs/skills.md 清单行零改动（成员与角色一句话不变，verify-pack 名字级对账不触）；GLOSSARY/METHOD 零改动；§6 状态机与产物规范零改动；§8 决策点表零改动。
+>
+> **v1.62 修订记录（验收报告升格验收留存档治理先行——分档定义成文，acceptance 移出过程档，2026-12-19，spec 20261219-5832 / 票 20261219-fc7e / ADR 20261219-76b1）**：治理先行票（治理规则「先改文档再改技能」）——验收报告归置改判的定义面先行落册：acceptance 移出过程档、升格**验收留存档**（收口后该 spec 名下全部报告留盘，含重验环前轮 rejected 与历史轮，互引不悬空），收口清扫面收窄为 tickets / overviews / reviews；机械门（check.sh 残留扫描收窄）与技能序列文本（dev-accept / dev-ship / run-mechanics）随后续票 20261219-48fd 以本版为唯一依据落盘，本版不动。① 分档定义面四处改写：§5.1 原则 2 分档原则行、§5.2 目录树 acceptance/ 归置标签（【过程档】→【验收留存档】）与「过程档目录」段（清扫面收窄 + acceptance 留存档括注）、§5.7 不做清单同向条——过程档枚举收窄为（ticket、review、overview），acceptance 标注为验收留存档（归置同过程档——gitignore 化、不进提交、tracker 投影照旧——收口后留盘不随清扫删除；ADR 20261219-76b1）（本版）。② 项目主册共享术语节「过程档」「清扫」两词条同向改写（acceptance 移出枚举、清扫面收窄为 tickets / overviews / reviews）（本版）。③ skills 入口册关键决策关联「过程档 gitignore 化 + 蒸馏清扫」条目同向改写（本版）。④ docs/METHOD.md 四处（§4.1 三条总原则分档句、§4.3 不做清单同向条、§5 spec 状态表 done 行补验收报告留存例外括注、§7 validate 行残留扫描口径注记不含验收留存档）与 GLOSSARY.md 两处（acceptance 词条补验收留存档归置标注、spec.done 行补同款括注）改写；skills/setup-workspace/assets/ 的 METHOD.md 与 GLOSSARY.md 双份同批逐字一致（dual-copy-assets 整文件复制）（本版）。⑤ 清单对账静态锚同批更新：蓝图头部版本行 1.61 → 1.62（mock-tier-static-guard / run-mechanics-gate-discipline / codeup-projection-sync 三测试钉点同批翻转——红绿循环先改文档观察红再收口，红证留票 Progress）（本版）。⑥ 零改动声明：check.sh 全部子命令与 hooks 资产零改动（残留扫描收窄随票 20261219-48fd 落盘）；dev-accept / dev-ship / dev-execute / dev-quick-implement 技能文本零改动；ADR 0003 运行面与物化清单零改动（acceptance 仍是门禁输入目录，物化清单 = 门禁输入目录全集不变）；§6 状态机与产物规范零改动；§8 决策点表零改动；tracker 投影受理面与蒸馏五路落点零改动（spec 非目标）。
 > **用法**：在新会话中实现某个技能时，将本文档（至少 §2–§8 通用规范、目标技能的规格节、§12 文风基准）作为输入提供给 AI。实现过程中发现设计缺陷：**先改本文档，再改技能**，保证文档与实物不漂移。
 
 ## 1. 背景与目标
@@ -154,7 +156,7 @@
 ### 5.1 三条总原则
 
 1. **机器物与人文物分家**：`.sdlc/` 放流程基础设施，`docs/` 放流程产物，互不越界。
-2. **流程产物分档归置**：知识档（need、spec、design、adr、research、standards）进库永久留存；过程档（ticket、review、acceptance、overview）过程中盘上存在、被 `.gitignore` 排除、不进任何提交，验收通过后随蒸馏清扫删除——审计链主承载为 tracker 投影与源码提交 `[#NNNN]` 引用。
+2. **流程产物分档归置**：知识档（need、spec、design、adr、research、standards）进库永久留存；过程档（ticket、review、overview）过程中盘上存在、被 `.gitignore` 排除、不进任何提交，验收通过后随蒸馏清扫删除；acceptance（验收报告）为验收留存档——归置同过程档（被 `.gitignore` 排除、不进任何提交、tracker 投影照旧），收口后该 spec 名下全部报告留盘、不随清扫删除（ADR 20261219-76b1）——审计链主承载为 tracker 投影与源码提交 `[#NNNN]` 引用。
 3. **可升级、不覆盖**：setup-workspace 幂等重跑；"整体覆盖"还是"只补缺失"按 §5.2 所有权表严格执行。
 
 ### 5.2 目录总览与所有权
@@ -175,7 +177,7 @@
 │   ├── tickets/                # 工单（feature 与 fix 同池编号）【过程档】
 │   ├── overviews/              # 开工前总览   NNNN-slug.md【过程档】
 │   ├── reviews/                # 评审报告     NNNN-slug.md；架构审查 arch-<YYYYMMDD-4hex>-<slug>.md【过程档】
-│   ├── acceptance/             # 验收报告     NNNN-slug.md【过程档】
+│   ├── acceptance/             # 验收报告     NNNN-slug.md【验收留存档】
 │   ├── retros/                 # 复盘报告     NNNN-slug.md（轻产物，不进 check.sh 门禁）
 │   ├── migrations/             # 迁移对账清单 NNNN-slug.md（轻产物，不进 check.sh 门禁）
 │   ├── blueprints/             # 项目蓝图集   项目主册 + 全局册 + 模块册（轻产物，不进 check.sh 门禁）
@@ -193,7 +195,7 @@
 
 `docs/retros/`、`docs/migrations/` 与 `docs/blueprints/` 是非门禁产物目录：复盘报告由 dev-retro 落盘（§11.10），迁移对账清单由 setup-migrate 落盘（§11.19），项目蓝图集由 dev-blueprint 落盘（§11.25），`validate` / `phase` / `publish` 均不受理，符合 §5.7"门禁只管有真实代价的事"；审计链价值靠版本库留痕，不靠门禁。
 
-**过程档目录**：`docs/tickets/`、`docs/reviews/`、`docs/acceptance/`、`docs/overviews/` 自创建起被 `.gitignore` 排除、不进任何提交，过程中盘上存在、门禁照常（状态在盘上不在 git 里），验收通过后随蒸馏清扫删除（ADR 0002）；审计链主承载为 tracker 投影与源码提交 `[#NNNN]` 引用。清扫删除**按盘上路径执行、不依赖 git 跟踪状态**——过程档 gitignore 化后为 untracked，git 感知的删除（`git rm` / 按 `git ls-files` 枚举）对 untracked 文件无效（复盘 20261116-dcc7：口径缺失期 14 份 done 票过程档漏删在盘，已补清扫留痕）。
+**过程档目录**：`docs/tickets/`、`docs/reviews/`、`docs/overviews/` 自创建起被 `.gitignore` 排除、不进任何提交，过程中盘上存在、门禁照常（状态在盘上不在 git 里），验收通过后随蒸馏清扫删除；`docs/acceptance/` 为**验收留存档目录**——归置同过程档（`.gitignore` 排除、不进任何提交、门禁照常），收口后该 spec 名下全部报告留盘、不随清扫删除（ADR 0002 的 gitignore 化沿用 + ADR 20261219-76b1 留存改判）；审计链主承载为 tracker 投影与源码提交 `[#NNNN]` 引用。清扫删除**按盘上路径执行、不依赖 git 跟踪状态**——过程档 gitignore 化后为 untracked，git 感知的删除（`git rm` / 按 `git ls-files` 枚举）对 untracked 文件无效（复盘 20261116-dcc7：口径缺失期 14 份 done 票过程档漏删在盘，已补清扫留痕）。
 
 | 路径 | 首次创建 | 日常写入者 | setup-workspace 重跑时 |
 |---|---|---|---|
@@ -276,7 +278,7 @@ CHECK_TEST="npm run test"
 ### 5.7 明确的"不做"
 
 - 不设 `.scratch/` 草稿区：草稿就是 `status: draft` 的正式产物，杜绝第二真相源。
-- 不把知识档目录写进 .gitignore：过程档（ticket / review / acceptance / overview）自创建起被 .gitignore 排除、验收后随蒸馏清扫删除（ADR 0002）——审计链主承载为 tracker 投影与源码提交 `[#NNNN]` 引用。
+- 不把知识档目录写进 .gitignore：过程档（ticket / review / overview）自创建起被 .gitignore 排除、验收后随蒸馏清扫删除，验收报告（acceptance）为验收留存档——同样被 .gitignore 排除、收口后留盘不随清扫删除（ADR 0002 gitignore 化沿用、ADR 20261219-76b1 留存改判）——审计链主承载为 tracker 投影与源码提交 `[#NNNN]` 引用。
 - METHOD.md 不放产物模板：模板内嵌在写产物的技能里（执行者持有模板），METHOD.md 只写规则、状态机、目录规范，避免两处模板漂移。
 - 门禁只管有真实代价的事：分支名等约定不进 check.sh。
 
