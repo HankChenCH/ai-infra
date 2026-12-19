@@ -7,7 +7,7 @@
 
 # SDLC 技能集设计蓝图
 
-> 版本 1.60 · 2026-12-13（初版 1.0 · 2026-10-25）· 本文档是这套技能集的唯一设计真相源。
+> 版本 1.61 · 2026-12-19（初版 1.0 · 2026-10-25）· 本文档是这套技能集的唯一设计真相源。
 >
 > **v1.1 修订记录（setup-workspace 实现前定稿）**：§5.2 新增 docs/standards/，升级 GLOSSARY.md 与 CODING_STANDARDS.md 语义；§5.3 哨兵块文本更新（去 src/ 假定，增 GLOSSARY 与标准索引引用）；§5.4 ticket 允许 in-progress 重入、all 增加零检查命令行为与 RUN_PREFIX 包裹、publish 适配器缺失行为；§5.5 config.sh 新增 BASE_REF / RUN_ENV / RUN_PREFIX / PKG_MGR / CODE_DIRS；§6.1 增列表字段单行注记；§11.1 setup-workspace 规格全面细化（智能体识别、单仓/monorepo、环境探测、标准导入、按需加载）；§13.1 附件分 assets/ 与 references/ 两类；§14 starters 定稿落点与新增待定项。实现期间补记：轻门禁由 pre-commit 修正为 **commit-msg** hook（git 时点事实：pre-commit 阶段消息未写入，机械校验无从执行）。
 >
@@ -86,6 +86,7 @@
 > **v1.58 修订记录（test-triage 兜底台账落点登记——T7 评审阻断治理先行回写，2026-12-13，need 20261212-c05e / spec 20261212-f428 / 票 20261212-012a 修复批）**：§11.36「做什么」目①真缺陷档补两句台账口径——宿主无可用 tracker 工具时亮牌请用户手动开单凭 issue URL 补台账行继续；目标项目无 `.sdlc/` 目录（测试族独立管理不接套件门禁）时台账落 `docs/test/trackers.map`（同三字段格式），幂等查重在当前活动落点文件内按 TC 行执行、落点切换时旧落点行迁入新落点（消两落点互不查重的幂等断链）。治理顺序「先改文档再改技能」：技能文本（skills/test-triage/SKILL.md §3 同款口径 + 幂等句）随后续修复提交落盘。清单对账静态锚同批更新：蓝图头部版本行 1.57 → 1.58（mock-tier-static-guard / run-mechanics-gate-discipline / codeup-projection-sync 三测试钉点同批翻转）。零改动声明：check.sh、hooks、src/、skills/ 其余技能、GLOSSARY、METHOD、sdlc 路由表零改动。
 > **v1.59 修订记录（test-\* 测试技能族 round 1 蒸馏回写——批次翻转收口，2026-12-13，need 20261212-c05e / spec 20261212-f428 / 验收 20261213-4168 passed）**：round 1 全票交付（T1 治理 → T2 test-env → T3 test-case-gen（store.md 正本）→ T4 test-accept → T5 test-smoke（A2 环境缺失留痕）→ T6 test-regress → T7 test-triage（末份 + 五份口令闭环 + 常驻守护测试）→ T8 集成演练（A1 对照 3/3 全一致——首验通过带主体同源降级标注））后的清单现状化批次：① docs/skills.md test-\* 六行改指 SKILL.md（标题计数 42 不变、SKILL.md 链接唯一技能数 36 → 42 同批翻转）+ 节引措辞实态。② §10.1 六行行注「建设中」退役、§10.2 批外行转完成态（✅ 2026-12-13）、§7 L3 括注删。③ 蓝图册各册与 maintainer-guide 措辞实态同批（主册定位行/入口索引行/模块地图行 + 修订记录 v0.12 + 待回写漂移节已消解行、skills 入口册定位行/模块面行 + 修订记录 v0.3、adoption 入口册、maintainer-guide）。④ 静态锚同批：版本行 1.58 → 1.59 + 链接计数锚 36 → 42（mock-tier）/ run-mechanics / codeup-projection-sync——先观察红再收口。⑤ 零改动声明：§11.31–11.36 条目文本零改动（六技能与条目一致性经 round 1 各票评审与验收核销）、GLOSSARY/METHOD/check.sh/src 零改动。
 > **v1.60 修订记录（fix 修复会话 worktree 隔离治理先行——dev-implement 入口建现场分叉 + dev-ship 合并后清现场 + 命名段 fix/ 行，2026-12-13，need 20261213-455d / spec 20261213-0935 / 票 20261213-a6cb）**：治理先行票（治理规则「先改文档再改技能」）——fix 票修复链现场隔离的蓝图三处修订先行落册，技能条文（dev-implement / dev-ship 两处 SKILL.md）与 wt_owner() 机械面（check.sh 生成源 assets 双态同步）随后续票以本版为唯一依据落盘。① §11.6 dev-implement 补「fix 票入口建现场分叉」段：`type: fix` 票既有入口门禁全过、票翻 in-progress 后先核对隔离现场——无现场问人（默认建议建；用户显式拒绝 → 豁免留痕走主工作区现行路径行为零变化）、有现场视为重入续办不重建（票 ready 与现场在盘失配亮牌一次按现场对齐）；建现场按分册（查重 → add → 核对在位；目录 `<fix票ID段>-fix/`、分支 `fix/<fix票ID段>`，同构）→ 物化过程档四目录（ADR 0003 裁决 1 收编，untracked 不进提交）→ 现场目录内推进（实现 / 测试 / 提交 / 全量门禁一律在现场，主工作区零改动；票状态翻转落物化副本；提交带 `[#<fix票ID段>]` 过物化 commit-msg 门）；feature 票与手动直调路径零改动（need D1）、dev-fix 出口契约零改动（本版）。② §11.8 dev-ship 补「fix 票合并单向门后清现场」收口段：合并（用户确认单向门）后收口序列加三步——同步评审报告回主工作区 reviews（ADR 0003 裁决 4 同款）→ 主工作区票置 done（落盘不提交，ADR 0003 裁决 3 同款）→ 清现场（先 `git worktree remove` 后 `git branch -d`，拒删即停问人，`-D` / `--force` 不进机械路径，末现场清完目录空则移除目录）；合并前清理意图被清理门拒绝、现场保留供返工（本版）。③ worktree 命名规则落点（4410 落地记录处，项目主册共享术语节「worktree 全生命周期约定」词条）分支段枚举补 `fix/<fix票ID段>`（fix 修复会话）段 + 4410 分册 docs/standards/worktree-lifecycle.md 命名表加 fix/ 行（同构规则与既有两段一致，FR-2）+ 主册共享术语节新词条「fix 现场」双语态登记、主册修订记录 v0.13 同批（本版）。④ 清单对账静态锚同批更新：蓝图头部版本行 1.59 → 1.60（mock-tier-static-guard / run-mechanics-gate-discipline / codeup-projection-sync 三测试钉点同批翻转——红绿循环先改文档观察红再收口，红证留票 Progress）（本版）。⑤ 零改动声明：check.sh 与 hooks 资产零改动（wt_owner() fix 段映射与 sweep 归属识别随实现票双态落地）；skills/ 与 src/ 零改动（T2–T4 以本版为唯一依据）；GLOSSARY 根与 assets 双份零改动（共享术语登记主册共享术语节，蓝图在盘口径）；dev-fix 条目与 SKILL.md 零改动；§6 状态机与产物规范零改动；§8 决策点表零改动；ADR 0003 零修订（fix 现场是其物化机制第二个使用路径，无新裁决）（spec 实现决策 9）。
+> **v1.61 修订记录（ref-implementation 增补「注释只说为什么」标准——注释域规格空白收口，2026-12-19，spec 20261219-58ed / 票 20261219-ce8b）**：实现产出把 spec/票号/ADR 编号写进代码注释（存量实锤：src/ 多处头注连排票号、累计补丁式），根因是 ref-implementation 七条标准无一涉及注释——无好注释引导、无编号引用禁令，执行体自发把流程追溯性搬进代码。① §7.1 ref-implementation 要点行追加注释标准要点：注释只说代码说不出的为什么——spec/票/ADR 编号不进代码注释，追溯链路在提交信息与流程档案（本版）。② §11.3 ref-implementation 行数规格例外放宽至 ~70 行：现 59 行贴 30–60 上限，增补第 8 条与好/差对照后约 69 行；内嵌范例是既定约束力形态，不为其精简既有范例（用户拍板 a 态，本版）。③ 技能正源 skills/ref-implementation/SKILL.md 随本版落盘：「标准」节加第 8 条「注释只说为什么」+ 范例节紧凑好/差对照（沿投机泛化条先例形态）+ 自查口令补注释自问（本批）。④ 清单对账静态锚同批更新：蓝图头部版本行 1.60 → 1.61（mock-tier-static-guard / run-mechanics-gate-discipline / codeup-projection-sync 三测试钉点同批翻转——红绿循环先改文档观察红再收口，红证留票 Progress）（本版）。⑤ 零改动声明：check.sh 与 hooks 资产零改动；src/、bin/、scripts/ 零改动（存量票号注释清理不在本轮，spec 非目标）；docs/skills.md 清单行零改动（成员与角色一句话不变，verify-pack 名字级对账不触）；GLOSSARY/METHOD 零改动；§6 状态机与产物规范零改动；§8 决策点表零改动。
 > **用法**：在新会话中实现某个技能时，将本文档（至少 §2–§8 通用规范、目标技能的规格节、§12 文风基准）作为输入提供给 AI。实现过程中发现设计缺陷：**先改本文档，再改技能**，保证文档与实物不漂移。
 
 ## 1. 背景与目标
@@ -388,7 +389,7 @@ L1 基础设施：check.sh + trackers/ + config.sh + METHOD.md + AGENTS.md 块
 ### 7.1 七个参考技能的内容要点
 
 - **ref-writing（编写人类可理解文档）**：平实具体、例子优先、一段一个观点；术语一律来自 GLOSSARY 且首次出现给定义；禁用空洞抽象词（"提升效率""优化体验"），写成可验证的陈述；给数字、给命令、给文件名。
-- **ref-implementation（什么是好的实现）**：代码读起来像叙事；命名表意；模块深（接口窄、做的事多）；错误处理显式；边界情况被处理而不是被注释；无投机泛化；diff 最小化——只改工单要求的。
+- **ref-implementation（什么是好的实现）**：代码读起来像叙事；命名表意；模块深（接口窄、做的事多）；错误处理显式；边界情况被处理而不是被注释；注释只说代码说不出的为什么——spec/票/ADR 编号不进代码注释，追溯链路在提交信息与流程档案（v1.61）；无投机泛化；diff 最小化——只改工单要求的。
 - **ref-testing（什么是好的测试）**：通则——只测外部行为不测实现；期望值来自独立来源（已知字面量、算例、spec），禁止用与实现相同的逻辑算出；只在预定 seam 上测；一个测试一个行为；测试名即规格；失败信息能直接定位；可重复确定（不依赖执行顺序、真实时间与外部服务，随机须固定种子）。含反模式清单：实现耦合、同义反复、横向切片。细则按六类测试拆 references/（red-green 红绿循环、table-driven 表格驱动、integration 集成、e2e、stress-capacity 压力与容量、chaos 混沌），进入具体场景按 SKILL.md 路由表按需读取、一次只载一个（§11.3）。
 - **ref-review（什么是好的评审行为）**：只评 diff 范围内的事；每条 finding 可执行（文件:行 + 怎么改 + 为什么）；分级"阻断 / 建议"；区分"违反标准"与"个人品味"，后者不阻断；双轴独立不互相稀释；内置 Fowler 代码坏味道基线清单（每条：是什么 → 怎么修），repo 已文档化的标准优先于基线，工具已强制的跳过。
 - **ref-git-commit（规范的提交与合并信息）**：一次提交只做一件事（一个验收标准或一次红绿循环）；首行 `[#NNNN]`（豁免 `[trivial]`）+ 祈使句行为摘要，不报文件清单；正文写 diff 看不出来的"为什么"与证据；合并信息随合并方式收敛（merge commit 讲合入什么，squash 按首行规范重写，ff 历史即提交本身）；PR/MR 描述里的工单引用语法随平台，平台编号 ≠ 盘上工单编号（`Closes #N` 吃平台编号），三平台语法见 docs/research/0001。
@@ -579,7 +580,7 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 
 ### 11.3 ref-writing / ref-testing / ref-implementation / ref-review
 
-- 内容要点见 §7.1；每个 30–60 行，格式=内嵌范例 + 反例对照（好/差并列展示），比抽象规则更有约束力。
+- 内容要点见 §7.1；每个 30–60 行，格式=内嵌范例 + 反例对照（好/差并列展示），比抽象规则更有约束力。ref-implementation 例外放宽至 ~70 行（v1.61 注释标准增补——内嵌范例是既定约束力形态，不为其精简既有范例）。
 - frontmatter description 注明内部参考身份与被谁在何时加载（§7.3）。
 - **ref-testing 两级结构（v1.4）**：SKILL.md（≤60 行）只留总标准、通则、六场景路由表、反模式表与自查口令；references/ 六文件（red-green / table-driven / integration / e2e / stress-capacity / chaos）各 30–60 行，统一骨架=首句声明加载时机 → 好用例标准 → 好/差对照 → 反模式 → 自查口令。进入具体测试场景前才 Read 对应文件，一次只载一个（按需加载先例：sdlc 的 next-mode.md、setup-workspace 的 references/ 声明）。
 
