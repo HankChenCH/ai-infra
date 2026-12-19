@@ -51,6 +51,14 @@ const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
 const BOOT_TIMEOUT_MS = 2 * 60 * 1000;
 const BOOT_POLL_MS = 1000;
 
+// 显式钉版常量（真跑唯一版本来源，2026-12-19 起替代裸浮动包名）。钉版依据（2026-12-19
+// 实判取证）：裸浮动 `npx --yes @deepseek-ai/dsh` bootstrap 在 prerelease-only registry
+// 结构性 ETARGET（npm 对 `@*` 区间报 "No matching version found"——本包全部版本皆
+// -alpha/-rc，CI 冷缓存必红、暖缓存侥幸过）；latest 与 next 标签同指 0.3.0-rc.4，钉版
+// 组合全链路真跑成功。复核触发点：上游发布 0.3.0 正式版或下一大版本 rc 时，人工 npm view
+// 复核标签后重钉（dsh-mcp e2e 与 CLI 组装器钉版常量同款纪律）。
+const DSH_PINNED_VERSION = '0.3.0-rc.4';
+
 // 成功态签名：仪器捕获行（仪器对每条 logger 消息写一行 `CAPTURED-LOG [name] type: args`）
 const LOADED_SIG = new RegExp(`CAPTURED-LOG \\[[^\\]]+\\] info: 插件已加载：${PKG.replace('/', '\\/')}`);
 
@@ -71,7 +79,7 @@ interface RunResult {
 }
 
 function runNpxDsh(args: string[], { dshHome, cwd, timeout }: { dshHome: string; cwd: string; timeout: number }): RunResult {
-  const result = spawnSync('npx', ['--yes', '@deepseek-ai/dsh', ...args], {
+  const result = spawnSync('npx', ['--yes', `@deepseek-ai/dsh@${DSH_PINNED_VERSION}`, ...args], {
     cwd,
     encoding: 'utf8',
     timeout,
@@ -145,7 +153,7 @@ function bootAndWatch(t: TestContext, { profile, dshHome, projectRoot }: { profi
   // detached 起独立进程组：npx → dsh → 宿主孙进程整组可控（直接 SIGKILL npx 会留下
   // 存活的 dsh 孙进程，其继承的 stdio 管道不关闭，测试进程事件循环将无法排空而挂起——
   // round 1 票 20261115-13c4 实测留痕）。settle 时整组 SIGKILL 并销毁流。
-  const child: ChildProcess = spawn('npx', ['--yes', '@deepseek-ai/dsh', '--profile', profile, '--patch', patchPath], {
+  const child: ChildProcess = spawn('npx', ['--yes', `@deepseek-ai/dsh@${DSH_PINNED_VERSION}`, '--profile', profile, '--patch', patchPath], {
     cwd: projectRoot,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, DSH_HOME: dshHome, PATH: integrationPath() },

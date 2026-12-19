@@ -145,7 +145,7 @@ test('卸载转发形态：官方命令收到 plugin --profile dev remove <包>�
   assert.equal(lockfile.packageVersion, '0.1.0', '骨架 packageVersion 保留');
 });
 
-test('dsh 不在 PATH：执行体收到 npx --yes @deepseek-ai/dsh + 同款 remove 参数', (t) => {
+test('dsh 不在 PATH：执行体收到 npx --yes @deepseek-ai/dsh（钉版）+ 同款 remove 参数', (t) => {
   const projectRoot = makeProject(t);
   const profilesRoot = makeProfilesRoot(t);
   seedProfile(profilesRoot, 'dev', [PKG]);
@@ -155,7 +155,7 @@ test('dsh 不在 PATH：执行体收到 npx --yes @deepseek-ai/dsh + 同款 remo
   uninstall({ targets: [{ name: PKG, profile: 'dev' }], profilesRoot, projectRoot, dshInPath: false, run: sim.run });
 
   assert.equal(sim.calls[0].command, 'npx');
-  assert.deepEqual(sim.calls[0].args, ['--yes', '@deepseek-ai/dsh', 'plugin', '--profile', 'dev', 'remove', PKG]);
+  assert.deepEqual(sim.calls[0].args, ['--yes', '@deepseek-ai/dsh@0.3.0-rc.4', 'plugin', '--profile', 'dev', 'remove', PKG]);
 });
 
 test('--profile 覆盖：转发与对账都用给定 profile、锁文件清该名账面记录', (t) => {

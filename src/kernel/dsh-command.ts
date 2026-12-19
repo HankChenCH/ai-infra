@@ -13,6 +13,16 @@ export const NODE_FLOOR: number[] = [24, 9, 0];
 export const DSH_COMMAND = 'dsh';
 export const DSH_NPM_PACKAGE = '@deepseek-ai/dsh';
 
+// 显式钉版常量（npx 回退分支唯一版本来源，2026-12-19 起替代裸浮动包名——npm 对 `@*`
+// 区间在 prerelease-only registry（本包全部版本皆 -alpha/-rc）结构性 ETARGET：npx 冷缓存
+// 解析 `@deepseek-ai/dsh@*` 报 "No matching version found"，官方 latest/next 标签形同虚设，
+// 用户 plugin add 与集成链路在 CI 冷缓存必红、暖缓存侥幸过。钉版依据（2026-12-19 实判
+// 取证）：latest 与 next 标签同指 0.3.0-rc.4，钉版组合全链路真跑成功（官方命令装插件 +
+// profile 启动）；直跑分支不受此常量影响（PATH 上的 dsh 版本由使用者自管）。复核触发点：
+// 上游发布 0.3.0 正式版或下一大版本 rc 时，人工 npm view 复核标签后重钉（dsh-mcp e2e
+// 钉版常量同款纪律）。
+export const DSH_PINNED_VERSION = '0.3.0-rc.4';
+
 // --yes 裁量：npx 对未缓存包在 TTY 下默认弹安装确认，会卡死「免交互/脚本化复现」场景
 // （本特性目标即免交互）；只影响 npx 自身的拉取确认，不改变转发的官方命令语义。
 export const NPX_LAUNCH_FLAGS: string[] = ['--yes'];
@@ -40,7 +50,7 @@ export function resolveExecutor(dshInPath: boolean): Executor {
   if (dshInPath) {
     return { command: DSH_COMMAND, launcher: [] };
   }
-  return { command: 'npx', launcher: [...NPX_LAUNCH_FLAGS, DSH_NPM_PACKAGE] };
+  return { command: 'npx', launcher: [...NPX_LAUNCH_FLAGS, `${DSH_NPM_PACKAGE}@${DSH_PINNED_VERSION}`] };
 }
 
 export function buildPluginCommand(executor: Executor, profile: string, packageName: string): {

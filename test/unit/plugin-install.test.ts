@@ -103,7 +103,7 @@ for (const name of REAL_PLUGIN_NAMES) {
   });
 }
 
-test('dsh 不在 PATH：执行体收到 npx @deepseek-ai/dsh 形态', (t) => {
+test('dsh 不在 PATH：执行体收到 npx @deepseek-ai/dsh 钉版形态', (t) => {
   const projectRoot = makeProject(t);
   const profilePath = makeProfileDir(t);
   const sim = makeOfficialSim(t, profilePath);
@@ -111,7 +111,7 @@ test('dsh 不在 PATH：执行体收到 npx @deepseek-ai/dsh 形态', (t) => {
   install(t, { projectRoot, profilePath, run: sim.run, dshInPath: false });
 
   assert.equal(sim.calls[0].command, 'npx');
-  assert.deepEqual(sim.calls[0].args, ['--yes', '@deepseek-ai/dsh', 'plugin', '--profile', 'dev', 'add', PKG]);
+  assert.deepEqual(sim.calls[0].args, ['--yes', '@deepseek-ai/dsh@0.3.0-rc.4', 'plugin', '--profile', 'dev', 'add', PKG]);
 });
 
 test('锁文件插件区逐插件记 包名/版本/profile/安装时间', (t) => {
@@ -260,7 +260,7 @@ test('目标 profile 为 desktop：前置放行，全链照旧（官方命令转
 // ADR 20261118-ad91 一手实证）；四分支（同 rc / 异 rc / 缺副本 / 探测失败）各自独立可测。
 
 const DIRECT_EXECUTOR: Executor = { command: 'dsh', launcher: [] };
-const NPX_EXECUTOR: Executor = { command: 'npx', launcher: ['--yes', '@deepseek-ai/dsh'] };
+const NPX_EXECUTOR: Executor = { command: 'npx', launcher: ['--yes', '@deepseek-ai/dsh@0.3.0-rc.4'] };
 // 包根（处方契约的 README 锚词独立来源用）：e2e 同款 import.meta.url 推导
 const testPackageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -396,7 +396,7 @@ test('就绪核验：dsh 不在 PATH 时探测沿 npx 执行体同款 launcher',
 
   readiness({ profilePath, executor: NPX_EXECUTOR, run: probe.run });
 
-  assert.deepEqual(probe.calls, [{ command: 'npx', args: ['--yes', '@deepseek-ai/dsh', '--version'] }]);
+  assert.deepEqual(probe.calls, [{ command: 'npx', args: ['--yes', '@deepseek-ai/dsh@0.3.0-rc.4', '--version'] }]);
 });
 
 // 处方文本契约（seam ④）：三段可复制，与恢复配方文档逐段一致——
