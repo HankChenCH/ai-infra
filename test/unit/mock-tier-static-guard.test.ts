@@ -171,9 +171,9 @@ test('蓝图修订块：v1.50 版本行注明 spec 20261205-8685，§11.26 落�
   ]);
 });
 
-test('蓝图版本行随最新修订升至 1.64', () => {
-  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.64，技能描述瘦身标准先行——description 收敛为职责句+触发句，spec 20261219-51cc / 票 20261219-bcae）
-  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.64']);
+test('蓝图版本行随最新修订升至 1.65', () => {
+  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.65，验收证据纪律——介质分派表+落盘归档内嵌+机械门，spec 20261219-740f / 票 20261219-4c23）
+  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.65']);
 });
 
 // ── 正向：蓝图 §8 dev-overview 出口 cell（工票验收标准 1——联动出样契约与变更范围注记）──

@@ -819,6 +819,35 @@ cmd_validate() {
       fi
       round="$(fm_get "$file" round)"
       [ -n "$round" ] || err "缺 frontmatter 字段 round"
+      # --- 证据资产存在性（蓝图 v1.65）：引用即校验，零引用合法不强制带资产 ---
+      # 识别两形态（排除集全 ASCII，规避 BSD grep 多字节字符类歧义；文件名允许中文）：
+      # ① 内嵌图 ](assets/…)——场景行内嵌相对路径，须为在盘文件；
+      # ② 反引号完整路径 `docs/acceptance/assets/…`——含归档目录声明，存在即过（-e）。
+      local assets_refs ref asset_path
+      assets_refs="$(sec_body "$file" "场景结果" | grep -oE '\]\(assets/[^)[:space:]]+\)|`docs/acceptance/assets/[^`[:space:]]+' || true)"
+      if [ -n "${assets_refs}" ]; then
+        while IFS= read -r ref; do
+          [ -n "${ref}" ] || continue
+          case "${ref}" in
+            "](assets/"*)
+              asset_path="${ref#'](assets/'}"
+              asset_path="${asset_path%\)}"
+              asset_path="${DOCS}/acceptance/assets/${asset_path}"
+              [ -f "${asset_path}" ] || err "证据资产缺失（内嵌图须为在盘文件）：${ref}"
+              ;;
+            '`docs/acceptance/assets/'*)
+              asset_path="${ref#\`}"
+              asset_path="${ROOT}/${asset_path}"
+              [ -e "${asset_path}" ] || err "证据资产缺失（引用路径不在盘）：${ref}"
+              ;;
+            *)
+              err "证据资产引用形态不可解析（须为 ![…](assets/…) 内嵌图或反引号包裹的 docs/acceptance/assets/… 完整路径）：${ref}"
+              ;;
+          esac
+        done <<EOF_ASSET_REFS
+${assets_refs}
+EOF_ASSET_REFS
+      fi
       ;;
     design)
       # design frontmatter 三态约束（spec 20261120-fedf，蓝图 §6.1）：
