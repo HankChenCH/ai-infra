@@ -49,7 +49,7 @@
 └── CHANGELOG.md                # 懒创建，仅需要发布流程的项目
 ```
 
-三条总原则：机器物与人文物分家（`.sdlc/` vs `docs/`）；流程产物按价值是否越过终态分档归置——知识档（need、spec、design、adr、research、standards）进库永久留存，过程档（ticket、review、acceptance、overview）过程中盘上存在、被 `.gitignore` 排除、不进任何提交，验收通过后随蒸馏清扫删除——审计链主承载为 tracker 投影（评审/验收经 spec 名义归属挂对应聚合单评论）与源码提交 `[#NNNN]` 引用（票审计留痕 = commit 引用）；可升级不覆盖（setup 幂等重跑，按所有权表决定覆盖/保留/补缺）。`src/` 或其他源码目录——无论仓库实际布局如何——setup 永不触碰。
+三条总原则：机器物与人文物分家（`.sdlc/` vs `docs/`）；流程产物按价值是否越过终态分档归置——知识档（need、spec、design、adr、research、standards）进库永久留存，过程档（ticket、review、overview）过程中盘上存在、被 `.gitignore` 排除、不进任何提交，验收通过后随蒸馏清扫删除，验收报告（acceptance）为验收留存档——归置同过程档（`.gitignore` 排除、不进任何提交、tracker 投影照旧），收口后该 spec 名下全部报告留盘、不随清扫删除（ADR 20261219-76b1）——审计链主承载为 tracker 投影（评审/验收经 spec 名义归属挂对应聚合单评论）与源码提交 `[#NNNN]` 引用（票审计留痕 = commit 引用）；可升级不覆盖（setup 幂等重跑，按所有权表决定覆盖/保留/补缺）。`src/` 或其他源码目录——无论仓库实际布局如何——setup 永不触碰。
 
 **目录懒创建**：setup 只建 `.sdlc/` 与 `docs/`，九个产物目录由第一个产物落盘时创建，不留 `.gitkeep`；`designs/` 产物另含界面原型子目录 `designs/assets/<design-id>/`（design-\* 述标交付落点，知识档进仓库）；`reviews/` 目录另收架构审查报告，文件名 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review / arch-assess 落点，arch- 独立前缀与 spec 谱系前缀 `specNNNN-` 区分，过程档归置同 review）。
 
@@ -77,7 +77,7 @@
 ### 4.3 明确的"不做"
 
 - 不设 `.scratch/` 草稿区：草稿就是 `status: draft` 的正式产物，杜绝第二真相源。
-- 不 gitignore 知识档、不跟踪过程档：归置分档——知识档进库永久留存，过程档被 `.gitignore` 排除、验收后蒸馏清扫删除，审计链主承载为 tracker 投影（评审/验收挂聚合单评论）与源码提交 `[#NNNN]` 引用（票审计留痕 = commit 引用）。
+- 不 gitignore 知识档、不跟踪过程档：归置分档——知识档进库永久留存，过程档被 `.gitignore` 排除、验收后蒸馏清扫删除，验收报告为验收留存档（归置同过程档，收口后留盘、不随清扫删除，ADR 20261219-76b1），审计链主承载为 tracker 投影（评审/验收挂聚合单评论）与源码提交 `[#NNNN]` 引用（票审计留痕 = commit 引用）。
 - METHOD.md 不放产物模板：模板内嵌在写产物的技能里。
 - 门禁只管有真实代价的事：分支名等约定不进 check.sh。
 
@@ -88,7 +88,7 @@ frontmatter 是 check.sh 的解析依据，全流程单一真相。列表字段�
 | 产物 | frontmatter 字段 | 状态机（箭头上是推进者） |
 |---|---|---|
 | need | `id` `status` | draft →confirmed（dev-clarify）→fulfilled（dev-accept，末轮通过且成功标准核销、无未接受风险；或纯调研支经用户通读拍板记账置位——手动形态 dev-research 出口、就地联动形态 dev-clarify 出口）；逆向产物落盘即 reconstructed（setup-reconstruct / setup-migrate，不进正向待办流） |
-| spec | `id` `status` `need?` `round` | draft →approved（dev-spec，须用户批准）→done（dev-accept 验收通过，且名下过程档已清扫）；逆向产物落盘即 reconstructed（setup-reconstruct / setup-migrate，不进正向待办流） |
+| spec | `id` `status` `need?` `round` | draft →approved（dev-spec，须用户批准）→done（dev-accept 验收通过，且名下过程档已清扫——验收报告除外：验收留存档收口后留盘，ADR 20261219-76b1）；逆向产物落盘即 reconstructed（setup-reconstruct / setup-migrate，不进正向待办流） |
 | design | `id` `spec?` `need?` `status` | draft →analyzed（dev-design，分析走查批准）→approved（dev-design / design-deliver）；design-deliver 简单 spec 自 draft 直达 approved；analyzed 必有 need、approved 必有 spec、draft 两者至少其一 |
 | ticket | `id` `type: feature\|fix` `spec` `blocked-by: []` `repos?` `status` | ready（dev-plan）→in-progress / implemented（dev-implement）→done（dev-ship 合并后） |
 | overview | `id` `spec` `status` | draft →reviewed（dev-overview，须用户显式确认）；reviewed →draft（dev-overview，补票回置，不需显式确认） |
@@ -120,7 +120,7 @@ frontmatter 是 check.sh 的解析依据，全流程单一真相。列表字段�
 | `claim <type> <slug> [父类型 父ID]` | 原子取号：生成 YYYYMMDD-4hex 候选号、排他创建占位、撞号与历史号重掷，返回产物文件名（父为知识档自动带谱系前缀） | 各产物技能取号入口 |
 | `ticket NNNN 或 YYYYMMDD-4hex（或票 basename，可带谱系前缀与 .md 尾）` | 入口校验：工单 ready（或 in-progress 重入）、阻塞已清、spec approved | dev-implement 入口 |
 | `all` | 全量 lint / typecheck / test（按 config.sh，经 RUN_PREFIX 包裹）；未定义任何检查命令时响亮警告并视为发现（不静默跳过） | dev-implement 出口、dev-ship、dev-accept |
-| `validate <file>` | 模板完整性：必填节、frontmatter、id 与文件名、FR 追溯（孤儿报错）、依赖无环、总览五节与 spec 引用校验、done spec 名下过程档残留扫描（未清扫即报错并逐个列出文件） | 各产物技能的出口门禁 |
+| `validate <file>` | 模板完整性：必填节、frontmatter、id 与文件名、FR 追溯（孤儿报错）、依赖无环、总览五节与 spec 引用校验、done spec 名下过程档残留扫描（未清扫即报错并逐个列出文件；扫描口径不含验收留存档——验收报告收口后留盘，ADR 20261219-76b1） | 各产物技能的出口门禁 |
 | `commit-msg` | 轻门禁：message 带 `[#NNNN]` 且工单 in-progress/implemented，或带 `[trivial]`；Merge/Revert 信息头机械放行（合并/回退无工单可挂）（挂 git commit-msg hook） | git hook |
 | `pre-push` | 重门禁：分支上所有 implemented 工单都被某张 approved 评审覆盖 | git hook |
 | `publish <file>` | 按 §7.1 投影约定执行：TRACKER=codeup 且会话检测到 Codeup MCP 工具走 MCP 路径（投影零 REST 配置），其余按 TRACKER 调用 `.sdlc/trackers/<TRACKER>.sh`，两路径同口径受理面与终态关闭见 §7.1；适配器未安装或投影/关闭失败（CLI 缺失/未认证/API 报错/配置缺失）时明确警告并跳过，不阻断 | 各技能落盘后 |
