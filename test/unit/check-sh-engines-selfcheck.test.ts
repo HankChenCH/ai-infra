@@ -1,8 +1,13 @@
-// check.sh all 运行前 engines.node 自检三态实测（spec 20261219-49c8 FR-5，票 20261219-bc9b）。
+// check.sh all 运行前 engines.node 自检多形态实测（spec 20261219-49c8 FR-5，票 20261219-bc9b）。
+//
+// 测试面四组形态：① FR-5 三态（低版本报错 / 未声明不变 / 恰等于下限放行）；② 上限形态
+// 声明（<25、<=24 无可判定下限不拦）；③ minified 单行键序（engines 块后 / 块前另有
+// node 键，下限恒取 engines.node）；④ node 不可核真（PATH 无 node / node --version
+// 失败 → fail-loud 报错退出，spec 运行内授权补记钉行为）。
 //
 // seam：装配 .sdlc 与 package.json 的临时仓上 `check.sh all` 外部行为（退出码 + 输出 +
-// 检查循环是否执行）。受控 node 环境 = PATH 注入假 node 包装器（只答 --version，打印受控
-// 版本字面）——三态（低版本报错 / 未声明不变 / 恰等于下限放行）在受控版本下实测，不依赖
+// 检查循环是否执行）。受控 node 环境 = PATH 注入假 node 包装器（只答 --version：打印
+// 受控版本字面或 exit 7）或构造不含 node 的 PATH——全部形态在受控版本下实测，不依赖
 // 跑测机器的 node 版本；受控外部替身 = os.tmpdir() 临时仓 + 假 node（stub-fidelity-
 // integration 纪律的取舍留票 Progress）。
 //
@@ -58,12 +63,14 @@ const LOOP_ONLY_OUTPUT = [
 const ENGINES_DECL = '{"name": "sdlc-selfcheck-fixture", "engines": {"node": ">=24.9.0"}}\n';
 const NO_ENGINES_DECL = '{"name": "sdlc-selfcheck-fixture"}\n';
 
-/** 假 node 包装器 bin 目录：node 一律打印受控版本字面（check.sh 自检只调 node --version）。 */
-function makeFakeNodeBin(t: TestContext, version: string): string {
+/** 假 node 包装器 bin 目录：node 只答 --version——缺省打印受控版本字面；给 exitCode 时
+ * 以该退出码失败退出（--version 失败态的受控形态，spec 授权补记钉行为）。 */
+function makeFakeNodeBin(t: TestContext, version: string, exitCode?: number): string {
   const bin = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sdlc-fake-node-')));
   t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
   const fake = path.join(bin, 'node');
-  fs.writeFileSync(fake, `#!/bin/sh\nprintf '%s\\n' '${version}'\n`);
+  const body = exitCode === undefined ? `printf '%s\\n' '${version}'` : `exit ${exitCode}`;
+  fs.writeFileSync(fake, `#!/bin/sh\n${body}\n`);
   fs.chmodSync(fake, 0o755);
   return bin;
 }
@@ -72,7 +79,7 @@ function makeFakeNodeBin(t: TestContext, version: string): string {
  * mkdtemp 后立即 realpathSync 归一（macOS /var ↔ /private/var symlink——先例：73c7 演练段）。 */
 function makeFixture(
   t: TestContext,
-  opts: { packageJson: string; nodeVersion: string },
+  opts: { packageJson: string; nodeVersion: string; nodeExitCode?: number },
 ): { proj: string; fakeNodeBin: string } {
   const ws = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sdlc-engines-')));
   t.after(() => fs.rmSync(ws, { recursive: true, force: true }));
@@ -82,7 +89,7 @@ function makeFixture(
   fs.copyFileSync(LIVE_CHECK, path.join(proj, '.sdlc', 'check.sh'));
   fs.writeFileSync(path.join(proj, '.sdlc', 'config.sh'), FIXTURE_CONFIG_SH);
   fs.writeFileSync(path.join(proj, 'package.json'), opts.packageJson);
-  const fakeNodeBin = makeFakeNodeBin(t, opts.nodeVersion);
+  const fakeNodeBin = makeFakeNodeBin(t, opts.nodeVersion, opts.nodeExitCode);
   return { proj, fakeNodeBin };
 }
 
@@ -189,25 +196,61 @@ test('上限形态声明（<25、<=24）：无可判定下限，all 放行零拦
   }
 });
 
-test('minified 单行声明且 engines 块后另有 node 键：下限仍取 engines.node（误取块后值即红）', (t) => {
+test('minified 单行声明且 engines 同行另有 node 键：下限恒取 engines.node（块前/块后键序均然）', (t) => {
   if (!gitAvailable()) {
     t.skip('报因：PATH 无 git——check.sh 依赖 git rev-parse 定位仓库根，集成实证缺失须补环境后重跑');
     return;
   }
-  // 期望值独立于实现：engines.node = ">=24.9.0" 是唯一有效下限声明，块后
-  // dependencies 的 "node": "0.1.2" 是依赖键非声明——node 22.5.0 必须被拦。
-  const pkg = '{"name":"x","engines":{"node":">=24.9.0"},"dependencies":{"node":"0.1.2"}}\n';
-  const { proj, fakeNodeBin } = makeFixture(t, { packageJson: pkg, nodeVersion: 'v22.5.0' });
+  // 期望值独立于实现：engines.node = ">=24.9.0" 是唯一有效下限声明，同行 dependencies
+  // 的 "node": "0.1.2" 是依赖键非声明（块前/块后皆然）——node 22.5.0 必须被拦。
+  const cases = [
+    { name: 'engines 块后另有 node 键', pkg: '{"name":"x","engines":{"node":">=24.9.0"},"dependencies":{"node":"0.1.2"}}\n' },
+    { name: 'engines 前方同行另有 node 键', pkg: '{"dependencies":{"node":"0.1.2"},"engines":{"node":">=24.9.0"}}\n' },
+  ];
+  for (const c of cases) {
+    const { proj, fakeNodeBin } = makeFixture(t, { packageJson: c.pkg, nodeVersion: 'v22.5.0' });
+    const { status, out } = runAllInControlledEnv(proj, [fakeNodeBin, '/usr/bin', '/bin']);
+    assert.notEqual(status, 0, `${c.name}：node 22.5.0 低于 engines.node 下限应被拦（exit 非 0）\n输出全文：\n${out}`);
+    assert.ok(
+      out.includes('24.9.0'),
+      `${c.name}：报错下限值应取 engines.node 的 24.9.0（误取依赖版本 0.1.2 即 fail-open）\n输出全文：\n${out}`,
+    );
+    assert.ok(!out.includes('0.1.2'), `${c.name}：报错输出不得出现依赖版本 0.1.2\n输出全文：\n${out}`);
+    assert.ok(
+      !out.includes('== CHECK_'),
+      `${c.name}：报错退出时不得执行任何检查命令（发现检查表头行）\n输出全文：\n${out}`,
+    );
+  }
+});
+
+test('声明 engines.node 而 node --version 失败：all 报错退出含失败退出码与声明值且零检查命令执行', (t) => {
+  if (!gitAvailable()) {
+    t.skip('报因：PATH 无 git——check.sh 依赖 git rev-parse 定位仓库根，集成实证缺失须补环境后重跑');
+    return;
+  }
+  // 受控形态：假 node shim exit 7（spec 授权补记钉的另一半——--version 失败同样 fail-loud）。
+  const { proj, fakeNodeBin } = makeFixture(t, { packageJson: ENGINES_DECL, nodeVersion: 'unused', nodeExitCode: 7 });
   const { status, out } = runAllInControlledEnv(proj, [fakeNodeBin, '/usr/bin', '/bin']);
-  assert.notEqual(status, 0, `node 22.5.0 低于 engines.node 下限应被拦（exit 非 0）\n输出全文：\n${out}`);
+  assert.notEqual(status, 0, `node --version 失败应报错退出（exit 非 0）\n输出全文：\n${out}`);
   assert.ok(
-    out.includes('24.9.0'),
-    `报错下限值应取 engines.node 的 24.9.0（误取块后依赖版本 0.1.2 即 fail-open）\n输出全文：\n${out}`,
+    out.includes('退出码 7'),
+    `报错输出应含失败退出码 7\n输出全文：\n${out}`,
   );
-  assert.ok(!out.includes('0.1.2'), `报错输出不得出现块后依赖版本 0.1.2\n输出全文：\n${out}`);
+  assert.ok(
+    out.includes('无法核验'),
+    `报错输出应含「无法核验」字面（fail-loud，不静默放行）\n输出全文：\n${out}`,
+  );
+  assert.ok(
+    out.includes('>=24.9.0'),
+    `报错输出应含 engines.node 声明值 >=24.9.0\n输出全文：\n${out}`,
+  );
   assert.ok(
     !out.includes('== CHECK_'),
     `报错退出时不得执行任何检查命令（发现检查表头行）\n输出全文：\n${out}`,
+  );
+  assert.ok(
+    !out.includes('check-ran-marker'),
+    `报错退出时不得执行任何检查命令（发现检查标记行）\n输出全文：\n${out}`,
   );
 });
 
