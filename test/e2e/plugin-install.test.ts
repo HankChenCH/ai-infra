@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { renderTopHelp } from '../../src/program.ts';
+import { assertGate } from './skip-gate.ts';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BIN = path.join(packageRoot, 'bin', 'infra.ts');
@@ -156,11 +157,27 @@ function readLockfileAt(projectRoot: string) {
   return JSON.parse(fs.readFileSync(path.join(projectRoot, '.infra-lock.json'), 'utf8'));
 }
 
+// 夹具安装（装出锁文件账面/落点供被测行为使用）：失败即红且消息带输出尾部（复盘 F3，
+// 报因可读），不再裸退出码比较
+function addFixture(project: string, pkg: string, profile: string, env: Record<string, string>): void {
+  const run = runCliIn(project, ['plugin', 'add', pkg, '--profile', profile], env);
+  assert.equal(run.code, 0, `夹具安装 ${pkg} → ${profile} 应成功退出${outputTail(run.stdout + run.stderr)}`);
+}
+
 // PTY 原始输出含 ANSI 控制序列与折行；断言渲染文本前剥控制序列、压掉空白
 const ANSI_RE = /\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g;
 
 function plainText(output: string): string {
   return output.replace(ANSI_RE, '').replace(/\s+/g, '');
+}
+
+// 失败断言的消息带 CLI 输出尾部（复盘 F3：裸退出码比较读不到报因）。报因通道经实证双态：
+// ✗ 校验错走 stderr，内核失败经 clack 呈现走 stdout（如 node 版本守卫原文）——尾部两通道
+// 齐带才可读；空输出显式标注，不留无解释的空尾。
+function outputTail(output: string): string {
+  const trimmed = output.trim();
+  if (trimmed.length === 0) return '；CLI 无输出';
+  return `；CLI 输出尾部：\n${trimmed.split('\n').slice(-6).join('\n')}`;
 }
 
 // 经 expect(1) 在真实 PTY 中跑交互式 CLI（plugin add 两层：插件勾选 → profile 选择/预置跳过）。
@@ -225,6 +242,7 @@ const ERR_TTY_GUARD =
 // ---------- [FR-1] plugin add 带名免交互安装全链 ----------
 
 test('[FR-1] dsh 在 PATH（注入 shim）：plugin add 免交互安装全链（argv/两落点/锁文件/摘要）', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -235,7 +253,7 @@ test('[FR-1] dsh 在 PATH（注入 shim）：plugin add 免交互安装全链（
     DSH_SHIM_LOG: shimLog,
     PATH: `${shimDir}${path.delimiter}${process.env.PATH}`,
   });
-  assert.equal(code, 0, `安装应成功退出：${stderr}`);
+  assert.equal(code, 0, `安装应成功退出${outputTail(stdout + stderr)}`);
   assert.match(stdout, new RegExp(PKG.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), '摘要应含插件包名');
   assert.match(
     stdout,
@@ -260,6 +278,7 @@ test('[FR-1] dsh 在 PATH（注入 shim）：plugin add 免交互安装全链（
 });
 
 test('[FR-4] dsh 不在 PATH（仅 npx shim）：plugin add 自动回退 npx @deepseek-ai/dsh 执行体形态', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['npx']);
@@ -270,21 +289,24 @@ test('[FR-4] dsh 不在 PATH（仅 npx shim）：plugin add 自动回退 npx @de
     DSH_SHIM_LOG: shimLog,
     PATH: shimDir, // PATH 里没有 dsh，只有 npx shim
   });
-  assert.equal(code, 0, `安装应成功退出：${stdout}${stderr}`);
+  assert.equal(code, 0, `npx 回退安装应成功退出${outputTail(stdout + stderr)}`);
   assert.deepEqual(readShimCalls(shimLog), [['--yes', '@deepseek-ai/dsh', 'plugin', '--profile', 'dev', 'add', PKG]]);
   const lockfile = readLockfileAt(project);
   assert.deepEqual(Object.keys(lockfile.plugins), [PKG]);
 });
 
 test('[FR-4] 重跑刷新（新形态）：锁文件插件区无重复条目', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
   const shimLog = makeShimLog(t);
   const env = { DSH_HOME: dshHome, DSH_SHIM_LOG: shimLog, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
 
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
+  const firstAdd = runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env);
+  assert.equal(firstAdd.code, 0, `首装应成功退出${outputTail(firstAdd.stdout + firstAdd.stderr)}`);
+  const secondAdd = runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env);
+  assert.equal(secondAdd.code, 0, `重装应成功退出${outputTail(secondAdd.stdout + secondAdd.stderr)}`);
   const lockfile = readLockfileAt(project);
   assert.deepEqual(Object.keys(lockfile.plugins), [PKG], '重跑不应产生重复条目');
   assert.deepEqual(lockfile.plugins[PKG].profile, 'dev');
@@ -294,38 +316,42 @@ test('[FR-4] 重跑刷新（新形态）：锁文件插件区无重复条目', (
 // ---------- [FR-4] plugin add 校验报错路径（文案 = spec 命令面契约原文，逐字节） ----------
 
 test('[FR-4] 缺 --profile 且有既有项：三行结构逐字节（既有列表 + 新形态示例行）', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['work', 'dev']);
 
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'add', PKG], { DSH_HOME: dshHome });
-  assert.equal(code, 1, '缺 --profile 应失败退出');
+  assert.equal(code, 1, `缺 --profile 应失败退出${outputTail(stdout + stderr)}`);
   assert.equal(stdout, '');
   assert.equal(stderr, PROFILE_REQUIRED_LISTED);
   assert.equal(fs.existsSync(path.join(project, '.infra-lock.json')), false, '报错路径不得写锁文件');
 });
 
 test('[FR-4] 缺 --profile 且无既有项：三行结构第二行为任意新名说明行', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t); // 无 profiles 目录
 
   const { code, stderr } = runCliIn(project, ['plugin', 'add', PKG], { DSH_HOME: dshHome });
-  assert.equal(code, 1);
+  assert.equal(code, 1, `缺 --profile（无既有项）应失败退出${outputTail(stderr)}`);
   assert.equal(stderr, PROFILE_REQUIRED_NONE);
   assert.equal(fs.existsSync(path.join(project, '.infra-lock.json')), false);
 });
 
 test('[FR-4] --profile 缺值：spec 契约原文报错（commander 值必需经出口通道转译）', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
 
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'add', PKG, '--profile'], { DSH_HOME: dshHome });
-  assert.equal(code, 1);
+  assert.equal(code, 1, `--profile 缺值应失败退出${outputTail(stdout + stderr)}`);
   assert.equal(stdout, '');
   assert.equal(stderr, ERR_PROFILE_VALUE);
   assert.equal(fs.existsSync(path.join(project, '.infra-lock.json')), false);
 });
 
 test('[FR-4] plugin add 不存在的插件名：报错列可用插件清单、退出 1、零落盘', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimLog = makeShimLog(t);
@@ -334,7 +360,7 @@ test('[FR-4] plugin add 不存在的插件名：报错列可用插件清单、�
     DSH_HOME: dshHome,
     DSH_SHIM_LOG: shimLog,
   });
-  assert.equal(code, 1, '未知插件名应失败退出');
+  assert.equal(code, 1, `未知插件名应失败退出${outputTail(stdout + stderr)}`);
   assert.equal(stdout, '');
   // 期望字面为编目快照（独立来源 = 仓库 agents/dsh/plugins/ 目录事实）：新插件包入编目后
   // 快照随之更新（票 20261117-0ea9：dsh-mcp 入包，可用清单两项，按编目 sort 序）。
@@ -349,6 +375,7 @@ test('[FR-4] plugin add 不存在的插件名：报错列可用插件清单、�
 // desktop 放行（spec 20261119-7a9a FR-3，票 20261119-443c）：官方 CLI 已放行 desktop 插件管理
 // （2026-11-19 实证），保留名拒装移除——带名路径与 dev profile 全链同款：转发形态、两落点、记账。
 test('[FR-3] --profile desktop：照常转发官方命令、两落点对账与锁文件记账', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['desktop']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -359,7 +386,7 @@ test('[FR-3] --profile desktop：照常转发官方命令、两落点对账与�
     DSH_SHIM_LOG: shimLog,
     PATH: `${shimDir}${path.delimiter}${process.env.PATH}`,
   });
-  assert.equal(code, 0, `desktop 应照常安装：${stdout}${stderr}`);
+  assert.equal(code, 0, `desktop 应照常安装${outputTail(stdout + stderr)}`);
   // 执行体收到的命令形态（官方命令转发替身形态，进程边界断言）
   assert.deepEqual(readShimCalls(shimLog), [['plugin', '--profile', 'desktop', 'add', PKG]]);
   // profile 两落点齐备（shim 按官方语义写入）
@@ -377,9 +404,10 @@ test('[FR-3] --profile desktop：照常转发官方命令、两落点对账与�
 });
 
 test('[FR-3] 非 TTY plugin add 无参：守卫文案报错、退出 1、零落盘（双命令齐验之 plugin 侧）', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'add'], {});
-  assert.equal(code, 1, '非 TTY 无参应失败退出');
+  assert.equal(code, 1, `非 TTY 无参应失败退出${outputTail(stdout + stderr)}`);
   assert.equal(stdout, '');
   assert.equal(stderr, ERR_TTY_GUARD);
   assert.equal(fs.existsSync(path.join(project, '.infra-lock.json')), false, '守卫路径不得写锁文件');
@@ -388,9 +416,10 @@ test('[FR-3] 非 TTY plugin add 无参：守卫文案报错、退出 1、零落�
 // ---------- [FR-1] plugin add 帮助定稿（票 20261116-bfcf）----------
 
 test('[FR-1] 顶层 --help 含 plugin add 用法示例、不含旧旗标名', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const { code, stdout, stderr } = runCliIn(project, ['--help'], {});
-  assert.equal(code, 0);
+  assert.equal(code, 0, `顶层 --help 应成功退出${outputTail(stdout + stderr)}`);
   assert.equal(stdout, `${renderTopHelp()}\n`, '顶层帮助应全文走 stdout 且恰一尾换行');
   assert.equal(stderr, '');
   for (const needle of [
@@ -408,9 +437,10 @@ test('[FR-1] 顶层 --help 含 plugin add 用法示例、不含旧旗标名', (t
 });
 
 test('[FR-1] plugin add --help 打印命令级帮助：用法与示例、不含旧旗标名、退出码 0', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'add', '--help'], {});
-  assert.equal(code, 0);
+  assert.equal(code, 0, `plugin add --help 应成功退出${outputTail(stdout + stderr)}`);
   assert.equal(stderr, '');
   for (const needle of ['plugin add [名...]', '--profile <名>', 'plugin add @hankchen/dsh-demo --profile dev']) {
     assert.ok(stdout.includes(needle), `plugin add --help 应含 ${needle}`);
@@ -422,9 +452,10 @@ test('[FR-1] plugin add --help 打印命令级帮助：用法与示例、不含�
 });
 
 test('[FR-1] plugin 无动词打印该命令帮助、退出码 0', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const { code, stdout, stderr } = runCliIn(project, ['plugin'], {});
-  assert.equal(code, 0);
+  assert.equal(code, 0, `plugin 无动词应成功退出${outputTail(stdout + stderr)}`);
   assert.equal(stderr, '');
   assert.ok(stdout.includes('add'), 'plugin 命令帮助应列出 add 动词');
 });
@@ -432,6 +463,7 @@ test('[FR-1] plugin 无动词打印该命令帮助、退出码 0', (t) => {
 // ---------- [FR-1/FR-4] plugin add 交互路径（PTY，两层：插件勾选 → profile）----------
 
 test('[FR-1] PTY plugin add 无参选插件 + 选 profile：shim 调用与所选组合一致、落盘与带名路径一致', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const interactiveProject = makeProject(t);
   const interactiveHome = makeDshHome(t, ['work', 'dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -444,7 +476,7 @@ test('[FR-1] PTY plugin add 无参选插件 + 选 profile：shim 调用与所选
     ['选择要安装的插件', '', '选择目标 dsh profile'],
     'plugin add',
   );
-  assert.equal(picked.code, 0, '交互插件安装应成功退出');
+  assert.equal(picked.code, 0, `交互插件安装应成功退出${outputTail(picked.output)}`);
   assert.deepEqual(readShimCalls(interactiveLog), [['plugin', '--profile', 'dev', 'add', PKG]]);
 
   const namedProject = makeProject(t);
@@ -455,7 +487,7 @@ test('[FR-1] PTY plugin add 无参选插件 + 选 profile：shim 调用与所选
     DSH_SHIM_LOG: namedLog,
     PATH: `${shimDir}${path.delimiter}${process.env.PATH}`,
   });
-  assert.equal(named.code, 0, `带名安装应成功退出：${named.stderr}`);
+  assert.equal(named.code, 0, `带名安装应成功退出${outputTail(named.stdout + named.stderr)}`);
 
   // 两路径落盘一致：profile package.json 完全一致；锁文件插件区同键同版本同 profile（安装时间除外）
   const a = JSON.parse(fs.readFileSync(path.join(interactiveHome, 'profiles', 'dev', 'package.json'), 'utf8'));
@@ -473,6 +505,7 @@ test('[FR-1] PTY plugin add 无参选插件 + 选 profile：shim 调用与所选
 });
 
 test('[FR-1] PTY plugin add --profile dev 无名预置：仅提示插件多选、不再提示 profile、shim 用预置 profile', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['work', 'dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -485,7 +518,7 @@ test('[FR-1] PTY plugin add --profile dev 无名预置：仅提示插件多选�
     ['选择要安装的插件', ''],
     'plugin add --profile dev',
   );
-  assert.equal(picked.code, 0, '预置 profile 交互安装应成功退出');
+  assert.equal(picked.code, 0, `预置 profile 交互安装应成功退出${outputTail(picked.output)}`);
   assert.match(plainText(picked.output), /已安装插件/, '应走完安装');
   assert.equal(plainText(picked.output).includes('选择目标dshprofile'), false, '预置 profile 时不得渲染 profile 选择提示');
   assert.deepEqual(readShimCalls(shimLog), [['plugin', '--profile', 'dev', 'add', PKG]]);
@@ -494,6 +527,7 @@ test('[FR-1] PTY plugin add --profile dev 无名预置：仅提示插件多选�
 });
 
 test('[FR-1] PTY plugin add 条目以正名呈现、提示为包 description，完成摘要逐条列对账结果', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -508,7 +542,7 @@ test('[FR-1] PTY plugin add 条目以正名呈现、提示为包 description，�
     ['选择要安装的插件', '', '选择目标 dsh profile'],
     'plugin add',
   );
-  assert.equal(picked.code, 0, '交互插件安装应成功退出');
+  assert.equal(picked.code, 0, `交互插件安装应成功退出${outputTail(picked.output)}`);
 
   const plain = plainText(picked.output);
   assert.ok(plain.includes(demoPkg.name), `条目应以正名呈现：${demoPkg.name}`);
@@ -522,6 +556,7 @@ test('[FR-1] PTY plugin add 条目以正名呈现、提示为包 description，�
 // desktop 放行（spec 20261119-7a9a FR-3，票 20261119-443c）：交互勾选 desktop 同样放行——
 // 交互菜单流程中不再呈现「desktop 拒装」文案（前置保留名报错已随分支删除），安装走完整链。
 test('[FR-3] PTY plugin add 交互勾选选 desktop profile：照常安装、shim 调用与所选组合一致、锁文件记账', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['desktop', 'dev']); // 按名排序 desktop 居首，回车即选中它
   const shimDir = makeShimDir(t, ['dsh']);
@@ -534,7 +569,7 @@ test('[FR-3] PTY plugin add 交互勾选选 desktop profile：照常安装、shi
     ['选择要安装的插件', '', '选择目标 dsh profile'],
     'plugin add',
   );
-  assert.equal(picked.code, 0, '交互勾选 desktop 应照常安装成功');
+  assert.equal(picked.code, 0, `交互勾选 desktop 应照常安装成功${outputTail(picked.output)}`);
   const plain = plainText(picked.output);
   assert.match(plain, /已安装插件/, '应走完安装并呈现完成摘要');
   assert.equal(plain.includes('保留名'), false, '交互流程不得再呈现 desktop 拒装文案');
@@ -547,6 +582,7 @@ test('[FR-3] PTY plugin add 交互勾选选 desktop profile：照常安装、shi
 // ---------- [FR-3] PTY 取消/空选（评审增量 #2，与 skill 侧 install.test 同款口径）----------
 
 test('[FR-3] PTY plugin add 勾选后取消（Ctrl-C）：退出 0 且零落盘、零官方调用', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -559,12 +595,13 @@ test('[FR-3] PTY plugin add 勾选后取消（Ctrl-C）：退出 0 且零落盘�
     ['选择要安装的插件'],
     'plugin add',
   );
-  assert.equal(picked.code, 0, '取消应正常退出（现行交互纪律）');
+  assert.equal(picked.code, 0, `取消应正常退出（现行交互纪律）${outputTail(picked.output)}`);
   assert.equal(fs.existsSync(shimLog), false, '取消不得执行官方命令');
   assert.equal(fs.existsSync(path.join(project, '.infra-lock.json')), false, '取消不得写锁文件');
 });
 
 test('[FR-3] PTY plugin add 确认空选：退出 0 且零落盘、零官方调用', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -577,7 +614,7 @@ test('[FR-3] PTY plugin add 确认空选：退出 0 且零落盘、零官方调�
     ['选择要安装的插件'],
     'plugin add',
   );
-  assert.equal(picked.code, 0, '空选确认应正常退出（现行交互纪律）');
+  assert.equal(picked.code, 0, `空选确认应正常退出（现行交互纪律）${outputTail(picked.output)}`);
   assert.equal(fs.existsSync(shimLog), false, '空选不得执行官方命令');
   assert.equal(fs.existsSync(path.join(project, '.infra-lock.json')), false, '空选不得写锁文件');
 });
@@ -585,6 +622,7 @@ test('[FR-3] PTY plugin add 确认空选：退出 0 且零落盘、零官方调�
 // ---------- [FR-1] PTY 无既有 profile 输入新名（评审增量 #3）----------
 
 test('[FR-1] PTY plugin add 无既有 profile 输入新名：shim 收到该新名 profile、锁文件记账', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t); // 无 profiles 目录 → 交互提示输入新名
   const shimDir = makeShimDir(t, ['dsh']);
@@ -597,7 +635,7 @@ test('[FR-1] PTY plugin add 无既有 profile 输入新名：shim 收到该新�
     ['选择要安装的插件', '', '未发现既有 dsh profile', ''],
     'plugin add',
   );
-  assert.equal(picked.code, 0, '输入新名安装应成功退出');
+  assert.equal(picked.code, 0, `输入新名安装应成功退出${outputTail(picked.output)}`);
   assert.deepEqual(readShimCalls(shimLog), [['plugin', '--profile', 'infra-new', 'add', PKG]]);
   const lockfile = readLockfileAt(project);
   assert.deepEqual(lockfile.plugins[PKG].profile, 'infra-new');
@@ -609,6 +647,7 @@ test('[FR-1] PTY plugin add 无既有 profile 输入新名：shim 收到该新�
 // PTY 下等 ✗ 行渲染后补一键（无操作）走 EOF。
 
 test('[FR-3] PTY plugin add 编目失败：✗ 通道退出 1、零官方调用、零锁文件', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'infra-stagedefect-'));
   t.after(() => fs.rmSync(stage, { recursive: true, force: true }));
   const staged = path.join(stage, 'package');
@@ -638,7 +677,7 @@ test('[FR-3] PTY plugin add 编目失败：✗ 通道退出 1、零官方调用�
     path.join(staged, 'bin', 'infra.ts'),
   );
   const output = picked.output.replace(ANSI_RE, '');
-  assert.equal(picked.code, 1, '编目失败应按错误口径退出 1（非取消豁免的 0）');
+  assert.equal(picked.code, 1, `编目失败应按错误口径退出 1（非取消豁免的 0）${outputTail(picked.output)}`);
   assert.match(output, /编目发现缺陷/, '应经 ✗ 通道点名编目缺陷');
   assert.equal(fs.existsSync(shimLog), false, '编目失败不得执行官方命令');
   assert.equal(fs.existsSync(path.join(project, '.infra-lock.json')), false, '编目失败不得写锁文件');
@@ -647,6 +686,7 @@ test('[FR-3] PTY plugin add 编目失败：✗ 通道退出 1、零官方调用�
 // ---------- [FR-2] 顶层旧旗标 --plugins 按未知旗标口径报错（硬切；矩阵在 install.test）----------
 
 test('[FR-2] 旧旗标 --plugins x --profile dev：未知旗标口径、退出 1、零落盘、零官方调用', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimLog = makeShimLog(t);
@@ -655,7 +695,7 @@ test('[FR-2] 旧旗标 --plugins x --profile dev：未知旗标口径、退出 1
     DSH_HOME: dshHome,
     DSH_SHIM_LOG: shimLog,
   });
-  assert.equal(code, 1);
+  assert.equal(code, 1, `旧旗标应按未知旗标口径失败退出${outputTail(stdout + stderr)}`);
   assert.equal(stdout, '');
   assert.equal(stderr, '✗ 未知旗标「--plugins」；运行 --help 查看全部命令与用法\n');
   assert.equal(fs.existsSync(shimLog), false, '旧旗标输入不得执行任何官方命令');
@@ -667,6 +707,7 @@ test('[FR-2] 旧旗标 --plugins x --profile dev：未知旗标口径、退出 1
 // 按 pnpm 语义写依赖树）。demo 安装不核验（既有 FR-1 断言 shim 调用恰一笔已守护该范围）。
 
 test('[FR-4] plugin add @hankchen/dsh-mcp（同 rc）：完成摘要含运行时与 manager 两版本号、退出零', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -677,7 +718,7 @@ test('[FR-4] plugin add @hankchen/dsh-mcp（同 rc）：完成摘要含运行时
     DSH_SHIM_LOG: shimLog,
     PATH: `${shimDir}${path.delimiter}${process.env.PATH}`,
   });
-  assert.equal(code, 0, `同 rc 安装应成功退出：${stdout}${stderr}`);
+  assert.equal(code, 0, `同 rc 安装应成功退出${outputTail(stdout + stderr)}`);
   // shim 收到两笔调用：先官方安装、后 --version 探测（探测沿安装同款执行体）
   assert.deepEqual(readShimCalls(shimLog), [['plugin', '--profile', 'dev', 'add', MCP], ['--version']]);
   // 完成摘要报告两版本号（shim 缺省：CLI 探测值 = manager 副本版本 = SHIM_RUNTIME_VERSION）
@@ -688,6 +729,7 @@ test('[FR-4] plugin add @hankchen/dsh-mcp（同 rc）：完成摘要含运行时
 });
 
 test('[FR-5] plugin add @hankchen/dsh-mcp（异 rc）：退出非零 + 三段处方与 README 恢复配方逐段一致', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -699,7 +741,7 @@ test('[FR-5] plugin add @hankchen/dsh-mcp（异 rc）：退出非零 + 三段处
     DSH_SHIM_MANAGER_VERSION: '0.2.2-rc.2',
     PATH: `${shimDir}${path.delimiter}${process.env.PATH}`,
   });
-  assert.equal(code, 1, '异 rc 应 fail-loud 退出非零');
+  assert.equal(code, 1, `异 rc 应 fail-loud 退出非零${outputTail(stdout + stderr)}`);
   assert.match(stderr, /✗ 装后就绪核验未通过/, '应经 ✗ 通道点名核验未通过');
   assert.match(stderr, new RegExp(`运行时 dsh ${SHIM_RUNTIME_VERSION_RE} 与 manager 解析版 0\\.2\\.2-rc\\.2 不同版`), '头行应报告两版本号');
   // 三段处方（段 1 覆盖写法 / 段 2 补装并重装依赖 / 段 3 重载指引）——锚词与可复制替换值
@@ -721,6 +763,7 @@ test('[FR-5] plugin add @hankchen/dsh-mcp（异 rc）：退出非零 + 三段处
 });
 
 test('[FR-5] plugin add @hankchen/dsh-mcp（缺副本）：退出非零 + 三段处方（缺 manager 口径）', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -732,7 +775,7 @@ test('[FR-5] plugin add @hankchen/dsh-mcp（缺副本）：退出非零 + 三段
     DSH_SHIM_MANAGER_VERSION: 'absent',
     PATH: `${shimDir}${path.delimiter}${process.env.PATH}`,
   });
-  assert.equal(code, 1, '缺 manager 副本应 fail-loud 退出非零');
+  assert.equal(code, 1, `缺 manager 副本应 fail-loud 退出非零${outputTail(stderr)}`);
   assert.match(stderr, /✗ 装后就绪核验未通过/, '应经 ✗ 通道点名核验未通过');
   assert.match(stderr, new RegExp(`缺 @deepseek-ai/dsh-mcp-manager 解析副本.*运行时 dsh ${SHIM_RUNTIME_VERSION_RE}`), '头行应点名缺副本并带运行时版本');
   assert.match(stderr, /overrides:/, '段 1 应含覆盖配置写法');
@@ -743,6 +786,7 @@ test('[FR-5] plugin add @hankchen/dsh-mcp（缺副本）：退出非零 + 三段
 });
 
 test('[FR-5] plugin add @hankchen/dsh-mcp（副本损坏）：退出非零 + headline 按实报因（评审建议 3 报因粒度）', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -754,7 +798,7 @@ test('[FR-5] plugin add @hankchen/dsh-mcp（副本损坏）：退出非零 + hea
     DSH_SHIM_MANAGER_VERSION: 'corrupt',
     PATH: `${shimDir}${path.delimiter}${process.env.PATH}`,
   });
-  assert.equal(code, 1, '副本损坏应 fail-loud 退出非零');
+  assert.equal(code, 1, `副本损坏应 fail-loud 退出非零${outputTail(stdout + stderr)}`);
   assert.match(stderr, /✗ 装后就绪核验未通过/, '应经 ✗ 通道点名核验未通过');
   assert.match(stderr, new RegExp(`解析副本损坏.*运行时 dsh ${SHIM_RUNTIME_VERSION_RE}`), '头行应按实报因（副本损坏）并带运行时版本');
   assert.match(stderr, /overrides:/, '处方照常呈现');
@@ -764,6 +808,7 @@ test('[FR-5] plugin add @hankchen/dsh-mcp（副本损坏）：退出非零 + hea
 });
 
 test('[FR-6] plugin add @hankchen/dsh-mcp（探测失败）：警告 + 继续完成安装退出零 + 手工核验途径，全文无核验通过', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -775,7 +820,7 @@ test('[FR-6] plugin add @hankchen/dsh-mcp（探测失败）：警告 + 继续完
     DSH_SHIM_VERSION_FAIL: '1',
     PATH: `${shimDir}${path.delimiter}${process.env.PATH}`,
   });
-  assert.equal(code, 0, '探测失败应降级为警告继续安装（退出零）');
+  assert.equal(code, 0, `探测失败应降级为警告继续安装（退出零）${outputTail(stdout + stderr)}`);
   assert.match(stderr, /⚠.*探测失败/, '应输出降级警告');
   assert.match(stderr, /手工核验/, '警告应含手工核验途径提示');
   assert.match(plainText(stdout), /已安装插件/, '安装应继续完成并呈现摘要');
@@ -791,16 +836,18 @@ test('[FR-6] plugin add @hankchen/dsh-mcp（探测失败）：警告 + 继续完
 // （FR-5）+ 拒卸/中止/对账失败三错误路径。期望值独立来源 = spec 验收场景原文形态字面。
 
 test('[FR-2] plugin rm 装后卸全链：shim 收到 remove 形态、两落点消失、锁文件清账且骨架保留、退出 0', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
   const shimLog = makeShimLog(t);
   const env = { DSH_HOME: dshHome, DSH_SHIM_LOG: shimLog, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
 
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
+  const setupAdd = runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env);
+  assert.equal(setupAdd.code, 0, `装侧夹具应成功退出${outputTail(setupAdd.stdout + setupAdd.stderr)}`);
   const before = readLockfileAt(project);
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'rm', PKG], env);
-  assert.equal(code, 0, `卸载应成功退出：${stderr}`);
+  assert.equal(code, 0, `卸载应成功退出${outputTail(stdout + stderr)}`);
 
   // 执行体收到的命令形态（spec FR-2 场景原文形态：profile 与包名独立 argv 元素）
   assert.deepEqual(readShimCalls(shimLog), [
@@ -827,13 +874,14 @@ test('[FR-2] plugin rm 装后卸全链：shim 收到 remove 形态、两落点�
 });
 
 test('[FR-2] plugin rm 未记账名：✗ 含该名与已装插件→profile 清单并指路 plugin ls、退出 1、零落盘、shim 零调用', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
   const shimLog = makeShimLog(t);
   const env = { DSH_HOME: dshHome, DSH_SHIM_LOG: shimLog, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
 
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
+  addFixture(project, PKG, 'dev', env);
   const lockBefore = fs.readFileSync(path.join(project, '.infra-lock.json'), 'utf8');
   const removeLog = makeShimLog(t); // 卸载段换新日志：文件未建 = shim 零调用
 
@@ -842,7 +890,7 @@ test('[FR-2] plugin rm 未记账名：✗ 含该名与已装插件→profile 清
     DSH_SHIM_LOG: removeLog,
     PATH: `${shimDir}${path.delimiter}${process.env.PATH}`,
   });
-  assert.equal(code, 1, '未记账名应失败退出');
+  assert.equal(code, 1, `未记账名应失败退出${outputTail(stdout + stderr)}`);
   assert.equal(stdout, '', '错误走 stderr，stdout 空');
   assert.match(stderr, /@hankchen\/no-such/, '报错应点名未记账名');
   assert.match(stderr, new RegExp(`已装：${PKG.replace('/', '\\/')} → dev`), '报错应列已装插件→profile 清单');
@@ -853,17 +901,18 @@ test('[FR-2] plugin rm 未记账名：✗ 含该名与已装插件→profile 清
 });
 
 test('[FR-2] plugin rm --profile 覆盖：转发用覆盖 profile、锁文件清账面记录、摘要注明覆盖', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev', 'test']);
   const shimDir = makeShimDir(t, ['dsh']);
   const shimLog = makeShimLog(t);
   const env = { DSH_HOME: dshHome, DSH_SHIM_LOG: shimLog, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
 
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
+  addFixture(project, PKG, 'dev', env);
   const lockBefore = readLockfileAt(project);
 
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'rm', PKG, '--profile', 'test'], env);
-  assert.equal(code, 0, `覆盖卸载应成功退出：${stderr}`);
+  assert.equal(code, 0, `覆盖卸载应成功退出${outputTail(stdout + stderr)}`);
 
   // 转发用覆盖 profile（spec：官方命令转发与卸后对账都用给定 profile）
   assert.deepEqual(readShimCalls(shimLog).slice(-1), [['plugin', '--profile', 'test', 'remove', PKG]]);
@@ -880,6 +929,7 @@ test('[FR-2] plugin rm --profile 覆盖：转发用覆盖 profile、锁文件清
 });
 
 test('[FR-2] plugin remove --all 跨 profile 全卸：逐条按各自账面 profile、退出 0；再卸空账提示退 0 零落盘', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev', 'test']);
   const shimDir = makeShimDir(t, ['dsh']);
@@ -887,8 +937,8 @@ test('[FR-2] plugin remove --all 跨 profile 全卸：逐条按各自账面 prof
   const env = { DSH_HOME: dshHome, DSH_SHIM_LOG: shimLog, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
 
   // 账 2 条跨 profile：PKG→dev、MCP→test（后装条目在账面各记各的 profile）
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
-  assert.equal(runCliIn(project, ['plugin', 'add', MCP, '--profile', 'test'], env).code, 0);
+  addFixture(project, PKG, 'dev', env);
+  addFixture(project, MCP, 'test', env);
   assert.equal(Object.keys(readLockfileAt(project).plugins).length, 2);
 
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'remove', '--all'], env);
@@ -909,27 +959,28 @@ test('[FR-2] plugin remove --all 跨 profile 全卸：逐条按各自账面 prof
   const callsBefore = readShimCalls(shimLog).length;
   const lockBefore = fs.readFileSync(path.join(project, '.infra-lock.json'), 'utf8');
   const second = runCliIn(project, ['plugin', 'remove', '--all'], env);
-  assert.equal(second.code, 0, '空账 --all 应退 0（A1 拍板同构）');
+  assert.equal(second.code, 0, `空账 --all 应退 0（A1 拍板同构）${outputTail(second.stdout + second.stderr)}`);
   assert.match(plainText(second.stdout + second.stderr), /没有已装插件可卸/, '空账应提示');
   assert.equal(readShimCalls(shimLog).length, callsBefore, '空账路径不得执行官方命令');
   assert.equal(fs.readFileSync(path.join(project, '.infra-lock.json'), 'utf8'), lockBefore, '空账路径不得改锁文件');
 });
 
 test('[FR-2] shim 模拟卸载非零退出：批量中止报已完成/未完成清单、已完成账面清理保留、失败项未动、退出 1', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
   const shimLog = makeShimLog(t);
   const env = { DSH_HOME: dshHome, DSH_SHIM_LOG: shimLog, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
 
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
-  assert.equal(runCliIn(project, ['plugin', 'add', MCP, '--profile', 'dev'], env).code, 0);
+  addFixture(project, PKG, 'dev', env);
+  addFixture(project, MCP, 'dev', env);
 
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'rm', `${PKG},${MCP}`], {
     ...env,
     DSH_SHIM_REMOVE_FAIL_FOR: MCP, // 第二条失败
   });
-  assert.equal(code, 1, '单条失败应中止退出 1');
+  assert.equal(code, 1, `单条失败应中止退出 1${outputTail(stdout + stderr)}`);
   const output = plainText(stdout + stderr);
   assert.match(output, /卸载中止/, '报错应点名中止');
   assert.match(output, /已完成：@hankchen\/dsh-demo/, '报错须含已完成清单');
@@ -949,17 +1000,18 @@ test('[FR-2] shim 模拟卸载非零退出：批量中止报已完成/未完成�
 });
 
 test('[FR-2] shim 成功退出但两落点仍在：对账失败报错、账面保留、退出 1', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
   const shimLog = makeShimLog(t);
   const env = { DSH_HOME: dshHome, DSH_SHIM_LOG: shimLog, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
 
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
+  addFixture(project, PKG, 'dev', env);
   const lockBefore = fs.readFileSync(path.join(project, '.infra-lock.json'), 'utf8');
 
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'rm', PKG], { ...env, DSH_SHIM_REMOVE_NOOP: '1' });
-  assert.equal(code, 1, '对账失败应退出 1');
+  assert.equal(code, 1, `对账失败应退出 1${outputTail(stdout + stderr)}`);
   // 内核失败经 spinner + clack.log.error 呈现（stdout 通道；与安装失败路径同流）
   const output = plainText(stdout + stderr);
   assert.match(output, /卸载对账失败/, '报错应点名卸载对账失败');
@@ -968,31 +1020,34 @@ test('[FR-2] shim 成功退出但两落点仍在：对账失败报错、账面�
 });
 
 test('[FR-2] 非 TTY plugin remove 无参：守卫文案（更新版含 plugin remove 形态）报错、退出 1、零落盘', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'remove'], {});
-  assert.equal(code, 1, '非 TTY 无参应失败退出');
+  assert.equal(code, 1, `非 TTY 无参应失败退出${outputTail(stdout + stderr)}`);
   assert.equal(stdout, '');
   assert.equal(stderr, ERR_TTY_GUARD);
   assert.equal(fs.existsSync(path.join(project, '.infra-lock.json')), false, '守卫路径不得写锁文件');
 });
 
 test('[FR-4] plugin remove --help 打印命令级帮助：用法与示例；plugin 无动词帮助列出 remove 动词', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'remove', '--help'], {});
-  assert.equal(code, 0);
+  assert.equal(code, 0, `plugin remove --help 应成功退出${outputTail(stdout + stderr)}`);
   assert.equal(stderr, '');
   for (const needle of ['plugin remove [名...]', '--all', '--profile <名>', 'plugin remove @hankchen/dsh-demo']) {
     assert.ok(stdout.includes(needle), `plugin remove --help 应含 ${needle}`);
   }
   const bare = runCliIn(project, ['plugin'], {});
-  assert.equal(bare.code, 0);
+  assert.equal(bare.code, 0, `plugin 无动词应成功退出${outputTail(bare.stdout + bare.stderr)}`);
   assert.ok(bare.stdout.includes('remove'), 'plugin 命令帮助应列出 remove 动词');
 });
 
 test('[FR-4] 顶层 --help 含 plugin remove/rm 用法形态', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
-  const { code, stdout } = runCliIn(project, ['--help'], {});
-  assert.equal(code, 0);
+  const { code, stdout, stderr } = runCliIn(project, ['--help'], {});
+  assert.equal(code, 0, `顶层 --help 应成功退出${outputTail(stdout + stderr)}`);
   for (const needle of [
     'npx @hankchen/infra plugin rm @hankchen/dsh-demo',
     'plugin remove [名...] [--all]',
@@ -1006,13 +1061,14 @@ test('[FR-4] 顶层 --help 含 plugin remove/rm 用法形态', (t) => {
 const REMOVE_PLUGIN_PICK_PATTERN = '选择要卸载的插件';
 
 test('[FR-2] PTY plugin remove 无参勾选 2 项（账面 profile 不同）：确认摘要列「插件→profile」、执行与所选一致', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const interactiveProject = makeProject(t);
   const dshHome = makeDshHome(t, ['dev', 'test']);
   const shimDir = makeShimDir(t, ['dsh']);
   const shimLog = makeShimLog(t);
   const env = { DSH_HOME: dshHome, DSH_SHIM_LOG: shimLog, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
-  assert.equal(runCliIn(interactiveProject, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
-  assert.equal(runCliIn(interactiveProject, ['plugin', 'add', MCP, '--profile', 'test'], env).code, 0);
+  addFixture(interactiveProject, PKG, 'dev', env);
+  addFixture(interactiveProject, MCP, 'test', env);
 
   // 菜单按名排序两项（demo 在前、mcp 在后）：SPACE 勾选当前项 → DOWN 移动 → SPACE 勾选 →
   // ENTER 确认。账面为源（A2 拍板）：无独立 profile 选择步，仅一层插件多选
@@ -1023,7 +1079,7 @@ test('[FR-2] PTY plugin remove 无参勾选 2 项（账面 profile 不同）：�
     [REMOVE_PLUGIN_PICK_PATTERN],
     'plugin remove',
   );
-  assert.equal(picked.code, 0, `交互卸载应成功退出：${picked.output}`);
+  assert.equal(picked.code, 0, `交互卸载应成功退出${outputTail(picked.output)}`);
   const plain = plainText(picked.output);
   assert.ok(
     plain.includes(`已选2项：${PKG}→dev、${MCP}→test`),
@@ -1038,12 +1094,13 @@ test('[FR-2] PTY plugin remove 无参勾选 2 项（账面 profile 不同）：�
 });
 
 test('[FR-2] PTY plugin remove 勾选后取消（Ctrl-C）：退出 0 且零落盘、零官方调用', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
   const shimLog = makeShimLog(t);
   const env = { DSH_HOME: dshHome, DSH_SHIM_LOG: shimLog, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
+  addFixture(project, PKG, 'dev', env);
   const lockBefore = fs.readFileSync(path.join(project, '.infra-lock.json'), 'utf8');
   const profileBefore = fs.readFileSync(path.join(dshHome, 'profiles', 'dev', 'package.json'), 'utf8');
   const removeLog = makeShimLog(t);
@@ -1055,7 +1112,7 @@ test('[FR-2] PTY plugin remove 勾选后取消（Ctrl-C）：退出 0 且零落�
     [REMOVE_PLUGIN_PICK_PATTERN],
     'plugin remove',
   );
-  assert.equal(picked.code, 0, '取消应正常退出（现行交互纪律）');
+  assert.equal(picked.code, 0, `取消应正常退出（现行交互纪律）${outputTail(picked.output)}`);
   assert.equal(fs.existsSync(removeLog), false, '取消不得执行官方命令');
   assert.equal(fs.readFileSync(path.join(project, '.infra-lock.json'), 'utf8'), lockBefore, '取消不得改锁文件');
   assert.equal(
@@ -1066,12 +1123,13 @@ test('[FR-2] PTY plugin remove 勾选后取消（Ctrl-C）：退出 0 且零落�
 });
 
 test('[FR-2] PTY plugin remove 确认空选：退出 0 且零落盘、零官方调用', async (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev']);
   const shimDir = makeShimDir(t, ['dsh']);
   const shimLog = makeShimLog(t);
   const env = { DSH_HOME: dshHome, DSH_SHIM_LOG: shimLog, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
+  addFixture(project, PKG, 'dev', env);
   const lockBefore = fs.readFileSync(path.join(project, '.infra-lock.json'), 'utf8');
   const removeLog = makeShimLog(t);
 
@@ -1082,7 +1140,7 @@ test('[FR-2] PTY plugin remove 确认空选：退出 0 且零落盘、零官方�
     [REMOVE_PLUGIN_PICK_PATTERN],
     'plugin remove',
   );
-  assert.equal(picked.code, 0, '空选确认应正常退出（现行交互纪律）');
+  assert.equal(picked.code, 0, `空选确认应正常退出（现行交互纪律）${outputTail(picked.output)}`);
   assert.equal(fs.existsSync(removeLog), false, '空选不得执行官方命令');
   assert.equal(fs.readFileSync(path.join(project, '.infra-lock.json'), 'utf8'), lockBefore, '空选不得改锁文件');
 });
@@ -1107,6 +1165,7 @@ function catalogPluginsIndependently(): Array<{ name: string; description: strin
 }
 
 test('[FR-3] plugin ls-remote 样张：包内编目插件（正名 + 描述）、退出 0', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const entries = catalogPluginsIndependently();
   const rows = entries.map((entry) =>
@@ -1115,27 +1174,29 @@ test('[FR-3] plugin ls-remote 样张：包内编目插件（正名 + 描述）�
   const expected = `可装插件（${entries.length} 项，按名排序）：\n${rows.join('\n')}\n`;
 
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'ls-remote'], {});
-  assert.equal(code, 0);
+  assert.equal(code, 0, `ls-remote 应成功退出${outputTail(stdout + stderr)}`);
   assert.equal(stderr, '');
   assert.equal(stdout, expected, '可装插件应与 agents/<宿主>/plugins/ 枚举逐字节一致（正名 + 描述）');
 });
 
 test('[FR-3] plugin ls 账空：恰输出「（无已装插件）」、退出 0、零落盘', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'ls'], {});
-  assert.equal(code, 0);
+  assert.equal(code, 0, `ls 账空应恰输出无插件提示${outputTail(stdout + stderr)}`);
   assert.equal(stdout, '（无已装插件）\n');
   assert.equal(stderr, '');
   assert.equal(fs.existsSync(path.join(project, '.infra-lock.json')), false, '纯读不得写锁文件');
 });
 
 test('[FR-3] plugin ls 样张：shim 装 2 项跨 profile，按 profile 分组列 名@版本 + 安装时间、退出 0', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const dshHome = makeDshHome(t, ['dev', 'test']);
   const shimDir = makeShimDir(t, ['dsh']);
   const env = { DSH_HOME: dshHome, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` };
-  assert.equal(runCliIn(project, ['plugin', 'add', PKG, '--profile', 'dev'], env).code, 0);
-  assert.equal(runCliIn(project, ['plugin', 'add', MCP, '--profile', 'test'], env).code, 0);
+  addFixture(project, PKG, 'dev', env);
+  addFixture(project, MCP, 'test', env);
   const lockfile = readLockfileAt(project);
   // 期望值独立来源：账面记录既有字段（version/installedAt）；组行按 profile 名排序
   const expected =
@@ -1144,15 +1205,16 @@ test('[FR-3] plugin ls 样张：shim 装 2 项跨 profile，按 profile 分组�
     `  test（1 项）：\n    ${MCP}@${lockfile.plugins[MCP].version}  ${lockfile.plugins[MCP].installedAt}\n`;
 
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'ls'], env);
-  assert.equal(code, 0);
+  assert.equal(code, 0, `ls 样张应成功退出${outputTail(stdout + stderr)}`);
   assert.equal(stderr, '');
   assert.equal(stdout, expected, '样张应逐字节（profile 组行 + 名@版本 + 安装时间）');
 });
 
 test('[FR-4] plugin list --help：用法 + 示例 + 别名行、退出 0、零落盘', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const project = makeProject(t);
   const { code, stdout, stderr } = runCliIn(project, ['plugin', 'list', '--help'], {});
-  assert.equal(code, 0);
+  assert.equal(code, 0, `plugin list --help 应成功退出${outputTail(stdout + stderr)}`);
   assert.equal(stderr, '');
   for (const needle of ['用法：npx @hankchen/infra plugin list', '示例：', '别名：ls——plugin ls 与 plugin list 行为逐字节一致']) {
     assert.ok(stdout.includes(needle), `plugin list --help 应含 ${needle}`);
@@ -1161,6 +1223,7 @@ test('[FR-4] plugin list --help：用法 + 示例 + 别名行、退出 0、零�
 });
 
 test('[FR-4] 别名矩阵（plugin 侧）：ls/list、ls-remote/list-remote、rm/remove 各跑一次行为逐字节一致', (t) => {
+  if (!assertGate(t, { mode: 'node' })) return;
   const byteSame = (
     a: { code: number | null; stdout: string; stderr: string },
     b: { code: number | null; stdout: string; stderr: string },
@@ -1193,8 +1256,8 @@ test('[FR-4] 别名矩阵（plugin 侧）：ls/list、ls-remote/list-remote、rm
   const rmProject = makeProject(t);
   const removeProject = makeProject(t);
   const mkEnv = (home: string) => ({ DSH_HOME: home, PATH: `${shimDir}${path.delimiter}${process.env.PATH}` });
-  assert.equal(runCliIn(rmProject, ['plugin', 'add', PKG, '--profile', 'dev'], mkEnv(rmHome)).code, 0);
-  assert.equal(runCliIn(removeProject, ['plugin', 'add', PKG, '--profile', 'dev'], mkEnv(removeHome)).code, 0);
+  addFixture(rmProject, PKG, 'dev', mkEnv(rmHome));
+  addFixture(removeProject, PKG, 'dev', mkEnv(removeHome));
   byteSame(
     runCliIn(rmProject, ['plugin', 'rm', PKG], mkEnv(rmHome)),
     runCliIn(removeProject, ['plugin', 'remove', PKG], mkEnv(removeHome)),

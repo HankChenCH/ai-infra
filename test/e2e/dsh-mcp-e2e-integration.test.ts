@@ -49,8 +49,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { assertPluginPreconditions } from '../../src/kernel/dsh-command.ts';
 import { withPackLock } from './dsh-mcp-pack-lock.ts';
+import { assertGate, integrationPath } from './skip-gate.ts';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLUGIN_DIR = path.join(packageRoot, 'agents', 'dsh', 'plugins', 'dsh-mcp');
@@ -79,113 +79,7 @@ function makeTempDir(t: TestContext, prefix: string) {
   return dir;
 }
 
-// 集成 PATH = node bin 目录 + 标准系统目录（先例 dsh-plugin-integration 同款）：npx/pnpm/env
-// 可解析；pnpm shim 与 node 同目录（fnm/corepack 布局），probePnpm 会对把关。
-function integrationPath() {
-  return [path.dirname(process.execPath), '/usr/bin', '/bin'].join(path.delimiter);
-}
-
-// —— 前置门探测（返回结构化结果；不满足 = 已可 skip 报因，调用方内联 return）——
-
-function probePnpm(): string | undefined {
-  const probe = spawnSync('pnpm', ['--version'], {
-    encoding: 'utf8',
-    timeout: 30 * 1000,
-    env: { ...process.env, PATH: integrationPath() },
-  });
-  if (probe.status === 0) return undefined;
-  const reason = probe.error?.message ?? `退出码 ${probe.status}`;
-  return `前置门：pnpm 不可用（官方 dsh plugin 命令转发 pnpm 执行，PATH=${integrationPath()}）——${reason}`;
-}
-
-// npm view --json 的结构化探测（pkg 与 field 必须是独立 argv——合并成含空格单参数会被
-// npm 当作本地路径解析，真跑实证）；失败按原因分类（registry 不可达 = 环境口径）
-function npmViewJson(pkg: string, field?: string): { ok: true; json: unknown } | { ok: false; reason: string } {
-  const probe = spawnSync('npm', ['view', pkg, ...(field !== undefined ? [field] : []), '--json'], { encoding: 'utf8', timeout: 60 * 1000 });
-  if (probe.status === 0) {
-    try {
-      return { ok: true, json: JSON.parse(probe.stdout) };
-    } catch {
-      return { ok: false, reason: `npm view ${pkg} 输出非 JSON——registry 响应异常` };
-    }
-  }
-  const output = `${probe.stderr ?? ''}${probe.stdout ?? ''}`;
-  const reason = probe.error
-    ? `npm 不可用（${(probe.error as NodeJS.ErrnoException).code ?? probe.error.message}）`
-    : output.trim().split('\n').slice(-3).join('；') || `退出码 ${probe.status}`;
-  return { ok: false, reason };
-}
-
-/**
- * 兼容星座探测（真跑分支版本口径）：官方 dsh dist-tags.next 与 manager dist-tags.next
- * 必须同 rc 同版（manager peer 精确钉同 rc 套件，同版组合才满足 peer 星座）。
- * 不满足 = 星座不可达 → skip 留因（spec FR-8 修订句 20261118-2d72 兜底口径），不判失败。
- */
-function probeConstellation(): { ok: false; reason: string } | { ok: true; dshVersion: string; managerVersion: string } {
-  const dshTags = npmViewJson('@deepseek-ai/dsh', 'dist-tags');
-  if (!dshTags.ok) {
-    return { ok: false, reason: `前置门：registry 探测失败（环境问题，非回归）——${dshTags.reason}` };
-  }
-  const next = (dshTags.json as { next?: unknown }).next;
-  if (typeof next !== 'string' || !/^\d+\.\d+\.\d+-rc\.\d+$/.test(next)) {
-    return {
-      ok: false,
-      reason: `前置门：官方 dsh 无 next/rc 兼容星座可钉（dist-tags.next=${JSON.stringify(next)}）——官方 latest 主包无兼容 manager（peer 精确钉同 rc 套件），星座不可达期间集成场景以前置门 skip 兜底（spec FR-8 修订句 20261118-2d72）`,
-    };
-  }
-  const managerTags = npmViewJson('@deepseek-ai/dsh-mcp-manager', 'dist-tags');
-  if (!managerTags.ok) {
-    return { ok: false, reason: `前置门：registry 探测失败（环境问题，非回归）——${managerTags.reason}` };
-  }
-  const managerNext = (managerTags.json as { next?: unknown }).next;
-  if (managerNext !== next) {
-    return {
-      ok: false,
-      reason: `前置门：dsh 与 dsh-mcp-manager 兼容星座不可达（manager dist-tags.next=${JSON.stringify(managerNext)} ≠ dsh next=${next}）——manager peer 精确钉同 rc 套件，同版组合才真跑；错配组合不赌兼容性`,
-    };
-  }
-  return { ok: true, dshVersion: next, managerVersion: managerNext };
-}
-
-// @hankchen/dsh-mcp 发布态探测：E404 = 待发布（skip 留因）；其余失败 = registry/环境问题
-function probePublishedVersion(): { published: true; version: string } | { published: false; skipReason: string } {
-  const probe = npmViewJson(PKG, 'version');
-  if (probe.ok) {
-    const version = (probe.json as unknown);
-    if (typeof version !== 'string' || version.length === 0) {
-      return { published: false, skipReason: `前置门：npm view ${PKG} version 输出异常——registry 响应异常` };
-    }
-    return { published: true, version };
-  }
-  if (/E404|could not be found|not found/i.test(probe.reason)) {
-    return { published: false, skipReason: `前置门：${PKG} 尚未发布到 registry（npm view E404）——发布对账段待发布后运行（端到端主流程走本地 tarball 分支不受此门拦截）` };
-  }
-  return { published: false, skipReason: `前置门：registry 探测失败（环境问题，非回归）——${probe.reason}` };
-}
-
-// —— 前置门（返回 boolean；false = 已 t.skip 报因，调用方须立即 return）——
-
-function assertGate(t: TestContext): boolean {
-  try {
-    assertPluginPreconditions({ nodeVersion: process.version, profile: PROFILE });
-  } catch (err) {
-    t.skip(`前置门（环境问题，非回归）：${err.message}`);
-    return false;
-  }
-  const pnpmReason = probePnpm();
-  if (pnpmReason !== undefined) {
-    t.skip(pnpmReason);
-    return false;
-  }
-  const star = probeConstellation();
-  if (!star.ok) {
-    t.skip(star.reason);
-    return false;
-  }
-  dshPinnedVersion = star.dshVersion;
-  managerPinnedVersion = star.managerVersion;
-  return true;
-}
+// —— 前置门：单点 helper（test/e2e/skip-gate.ts，constellation / published-reconcile 形）——
 
 // —— profile 准备编排（全部走官方/标准工具链）——
 
@@ -587,7 +481,7 @@ function assertMarkerReached(step: string, outcome: StageOutcome, marker: string
 }
 
 test(`[FR-8|集成级] ${PKG} 真跑官方 dsh 端到端：装插件 → /mcp add → mcp__<名>__<工具> 出现 → 落盘 → 重启保留；含连接失败异常流（FR-4）`, async (t) => {
-  if (!assertGate(t)) return;
+  if (!assertGate(t, { mode: 'constellation', onPinned: (dshVersion, managerVersion) => { dshPinnedVersion = dshVersion; managerPinnedVersion = managerVersion; } })) return;
 
   // —— 准备段：临时 DSH_HOME（绝不指向 ~/.dsh——前轮环境事故教训）+ 官方链路装插件 ——
   const dshHome = makeTempDir(t, 'dsh-mcp-e2e-home-');
@@ -689,21 +583,5 @@ test(`[FR-8|集成级] ${PKG} 真跑官方 dsh 端到端：装插件 → /mcp ad
 });
 
 test(`[FR-8|集成级] ${PKG} registry 发布版对账（发布后运行；包未发布期间 skip 留因）`, (t) => {
-  try {
-    assertPluginPreconditions({ nodeVersion: process.version, profile: PROFILE });
-  } catch (err) {
-    t.skip(`前置门（环境问题，非回归）：${err.message}`);
-    return;
-  }
-  const probe = probePublishedVersion();
-  if (!probe.published) {
-    t.skip(probe.skipReason);
-    return;
-  }
-  // 发布漂移 = 真失败（339e 集成级口径：registry 最新版本与仓库版本一致）
-  assert.equal(
-    probe.version,
-    PKG_MANIFEST.version,
-    `registry 最新版本（${probe.version}）与仓库 ${PKG} 版本（${PKG_MANIFEST.version}）不一致——发布漂移，需对齐后再跑发布对账`,
-  );
+  if (!assertGate(t, { mode: 'published-reconcile' })) return;
 });
