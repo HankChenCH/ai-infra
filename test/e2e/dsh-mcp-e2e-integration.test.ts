@@ -65,6 +65,12 @@ const PKG = PKG_MANIFEST.name;
 const PROFILE = 'dsh-mcp-e2e'; // 测试 profile 名固定（可重复确定；非官方保留名）
 const SERVER_NAME = 'probeecho'; // 主流程 server 名（echo 工具 → mcp__probeecho__echo）
 const DEAD_NAME = 'deadsvr'; // 异常流 server 名（不可达 url）
+// 钉版组合上官方 sdk 组合的 server 配置域命名空间（官方 manager 行 id 派生的独立期望值，
+// 与插件运行时派生互为印证）。2026-12-19 钉版组合真跑取证：dsh-sdk-app bundle patch 自带
+// id: mcp-manager 的 manager 行（0.2.2 时代 sdk 组合官方不预挂 manager 行、由插件补位行
+// id mcp 供域，旧断言钉 ns mcp 已随官方演进过时），settings ns 随官方行 id 派生。钉法参照
+// web 形态文件同名常量；官方换版致 ns 漂移时随钉版常量复核触发点一并复核。
+const OFFICIAL_MCP_NS = 'mcp-manager';
 
 // npx 冷启动要拉官方星座，profile 准备给足 10 分钟；每段 boot 观测 3 分钟（含连接等待 90s）
 const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
@@ -512,9 +518,13 @@ test(`[FR-8|集成级] ${PKG} 真跑官方 dsh 端到端：装插件 → /mcp ad
   // 双入口注册（/mcp 人类命令 + mcp_manage 模型工具）
   assert.match(stage1.result, /commands\.find\(mcp\): FOUND/, '插件 /mcp 命令应在官方宿主注册（handler 形态，官方解析面可发现）');
   assert.match(stage1.result, /tools\.get\(mcp_manage\): FOUND/, '插件 mcp_manage 工具应在官方宿主注册');
-  // 添加（settings 命名空间 mcp 写通道真跑——前轮「No configurable plugin entry」已随 manager 行挂载消失）
+  // 添加（官方 settings 写通道真跑；ns 为钉版组合官方 manager 行 id 派生域——见 OFFICIAL_MCP_NS）
   assert.match(stage1.result, new RegExp(`add ${SERVER_NAME}: kind=success`), `/mcp add stdio ${SERVER_NAME} 应成功提交（官方 settings 写通道）`);
-  assert.match(stage1.result, /已写官方 settings（命名空间 mcp）/, '成功回复应指明官方 settings 写通道与命名空间 mcp');
+  assert.match(
+    stage1.result,
+    new RegExp(`已写官方 settings（命名空间 ${OFFICIAL_MCP_NS}）`),
+    `成功回复应指明官方 settings 写通道与命名空间 ${OFFICIAL_MCP_NS}（钉版组合官方实际域）`,
+  );
   // 即时生效：官方 reconcile 挂载 + mcp-client 连接 + 工具拉取（toolCount ≥ 1 = 可调用投影）
   assert.match(
     stage1.result,
