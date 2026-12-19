@@ -6,7 +6,7 @@
 # 状态累积与旧套件同构（115 条用例依赖前序 setup 的 shell 变量，独立 bash 无法等价）。
 # 执行体见 legacy_harness.py / test_migration.py；签名核验见 tools/verify_equivalence.py。
 
-# ── 会话 preamble（run-tests.sh 源行逐字；line 9 HERE 依赖 $0，由 harness 注入等值）──
+# ── 会话 preamble（run-tests.sh 源行逐字；HERE 行——preamble 内唯一 heredoc 注入——依赖 $0，由 harness 注入等值）──
 PREAMBLE = [
     {"line": 7, "text": "set -u"},  # run-tests.sh:7
     {"line": 9, "kind": "here"},  # run-tests.sh:9
