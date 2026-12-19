@@ -1,0 +1,241 @@
+// 验收报告留存档规则文本与机械面静态守护（spec 20261219-5832 测试决策 seam 2，票 20261219-48fd）。
+//
+// 文档半（分档定义 / METHOD / GLOSSARY / 蓝图分档枚举与头部版本行钉点）已由票 20261219-fc7e
+// 落盘并由既有锚守护（blueprint-wiring-static-guard / mock-tier-static-guard），本文件不重复钉。
+//
+// 守护边界（哪些文件哪些句受守护）——被守护文件五份：
+// - skills/dev-accept/SKILL.md §4.4.2 清扫条（单行长句，以「2. **清扫**」唯一行定位）：
+//   正向 = 清扫面收窄表述（tickets / overviews / reviews 枚举 + 验收留存档括注：本次 / 历史轮 /
+//   rejected 前轮留盘互引不悬空 + ADR 指针 + 投影不回删）；负向 = 旧删除语义退役字样
+//   「与本次验收报告文件」「含本次报告」（旧句独有连续子串，全文负向含 frontmatter 与模板面）。
+// - skills/dev-ship/SKILL.md 收口序列清扫句：正向 = 「删除该 spec 名下全部过程档：tickets /
+//   overviews / reviews；验收报告为验收留存档，收口后留盘、不在清扫面」跨括号整句；
+//   负向 = 旧句稳定子串「过程档与验收报告」（全文）。
+// - skills/dev-execute/references/run-mechanics.md 两处：§8.7 清扫条（节切片读取面）正向 =
+//   留存表述三锚（过程档全删枚举、留盘不删——含重验环前轮 rejected 报告互引不悬空、fulfilled 门
+//   停点复审可得 + ADR 指针）；负向 = 旧枚举句稳定子串「全删、含重验环前轮」与「acceptance 报告」
+//   ——新句保留「含重验环前轮 rejected 报告」的留存语义，负锚取带「全删、」前缀的独有连续子串防
+//   新句误伤；续接判读句（中断续接节，唯一行定位）正向 = 「判据只依 spec done + need 未
+//   fulfilled（验收报告留盘，停点复审可得）」跨折行整句；负向 = 「已随清扫删除」（旧前提句
+//   稳定子串，盖「报告已随清扫删除」全形态）。
+// - docs/adr/0002-process-tier-gitignore-distill.md：frontmatter status: superseded（真
+//   frontmatter 解析，非全文 grep——正文引用「status: superseded」字样不算数）+ 正文含指向新
+//   ADR 20261219-76b1 的指针（链接文件名独占字面 + ADR 编号）。
+// - .sdlc/check.sh spec_residue 段（头注释起至下一函数止，节切片读取面）：正向 = 目录枚举
+//   「for dir in overviews」、名下关系注释收窄句「名下关系：ticket / overview 的 spec 字段指向
+//   该 spec」、留存档不属残留面注释（含 ADR 指针）；负向 = 旧枚举「for dir in acceptance」与旧
+//   注释「ticket / acceptance / overview 的 spec 字段」——切片内注释行本身含「acceptance」
+//   （留存档标注），裸词负锚不可用，负锚须带枚举 / 关系结构上下文。assets 副本不重复钉：双份
+//   逐字一致由 seam 3 常驻断言（test/unit/worktree-fix-residue-integration.test.ts 整文件 diff）
+//   承载，钉活本即钉双份。
+//
+// 比对形态：run-mechanics 有硬折行，锚词与读取面两侧同规去空白（squeeze）后 includes；
+// dev-accept / dev-ship 受守护句为单行长句，同经 squeeze 统一口径（锚词不含跨折行歧义）。
+// 负向锚 = 退役句稳定子串（static-anchor-guard 纪律 4），打全文含 frontmatter / 注释面。
+//
+// 红证义务（static-anchor-guard 纪律 5）：除「改坏受守护文本变红」外，逐处删除每个正向锚的
+// 每一处出现、逐个写回每个负向锚，全部变红才算守护成立——本测试落盘时的反向审计在票
+// 20261219-48fd 执行（证据见票 Progress）。
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const read = (rel: string): string => fs.readFileSync(path.join(packageRoot, rel), 'utf8');
+
+/** 折行处理：去空白后比对（受守护 Markdown 有硬折行，全文与锚词两侧同规去空白）。 */
+const squeeze = (text: string): string => text.replace(/\s/g, '');
+
+interface Surface {
+  label: string;
+  text: string;
+}
+
+const loadSurface = (rel: string): Surface => ({ label: rel, text: read(rel) });
+
+/** 按起止标记切片（位置钉法）；定位点缺失或错序即抛错，不静默退化成全文。 */
+function sliceBetween(full: string, startMark: string, endMark: string, label: string): Surface {
+  const start = full.indexOf(startMark);
+  const end = full.indexOf(endMark, start + 1);
+  if (start === -1 || end === -1 || start >= end) {
+    throw new Error(`切片定位失败（${startMark} → ${endMark}），${label} 读取面不可信`);
+  }
+  return { label, text: full.slice(start, end) };
+}
+
+/** 真 frontmatter 解析（文件以 --- 行起、至下一个 --- 行止）；缺失即抛错。 */
+function frontmatterOf(full: string, label: string): Surface {
+  const m = /^---\n([\s\S]*?)\n---/.exec(full);
+  if (!m) throw new Error(`${label} frontmatter 缺失，读取面不可信`);
+  return { label: `${label}（frontmatter）`, text: m[1] };
+}
+
+/** frontmatter 之后的正文读取面（ADR 指针断言只打正文，frontmatter 引用不假绿）。 */
+function bodyAfterFrontmatter(full: string, label: string): Surface {
+  const m = /^---\n[\s\S]*?\n---\n/.exec(full);
+  if (!m) throw new Error(`${label} frontmatter 缺失，正文读取面不可信`);
+  return { label: `${label}（正文）`, text: full.slice(m[0].length) };
+}
+
+/** 从行集合中抽含锚的唯一行（单行长句定位）；零条或多条命中即抛错。 */
+function uniqueLineContaining(surface: Surface, needle: string, label: string): Surface {
+  const hits = surface.text.split('\n').filter((line) => line.includes(needle));
+  if (hits.length !== 1) {
+    throw new Error(`行抽取定位失败：${label} 在 ${surface.label} 命中 ${hits.length} 行（应恰 1 行），读取面不可信`);
+  }
+  return { label, text: hits[0] };
+}
+
+/** 唯一行 + 其后一行的读取面（受守护句跨硬折行时锚词被折行切断，续行并入读取面）；定位失败或无续行即抛错。 */
+function uniqueLineWithContinuation(surface: Surface, needle: string, label: string): Surface {
+  const lines = surface.text.split('\n');
+  const hits = lines.map((line, index) => ({ line, index })).filter((entry) => entry.line.includes(needle));
+  if (hits.length !== 1) {
+    throw new Error(`行抽取定位失败：${label} 在 ${surface.label} 命中 ${hits.length} 行（应恰 1 行），读取面不可信`);
+  }
+  const { index } = hits[0];
+  if (index + 1 >= lines.length) {
+    throw new Error(`${label} 是末行、无续行，读取面不可信`);
+  }
+  return { label, text: `${lines[index]}\n${lines[index + 1]}` };
+}
+
+const devAccept = loadSurface(path.join('skills', 'dev-accept', 'SKILL.md'));
+const devShip = loadSurface(path.join('skills', 'dev-ship', 'SKILL.md'));
+const runMechanics = loadSurface(path.join('skills', 'dev-execute', 'references', 'run-mechanics.md'));
+const adr0002 = loadSurface(path.join('docs', 'adr', '0002-process-tier-gitignore-distill.md'));
+const checkSh = loadSurface(path.join('.sdlc', 'check.sh'));
+
+const sweepAccept = uniqueLineContaining(devAccept, '2. **清扫**', 'skills/dev-accept/SKILL.md（§4.4.2 清扫条）');
+const sweepShip = uniqueLineContaining(devShip, '清扫（删除该 spec 名下全部过程档', 'skills/dev-ship/SKILL.md（收口序列清扫句）');
+const section87 = sliceBetween(
+  runMechanics.text,
+  '### 8.7 passed 收口序列承载与 fulfilled 门',
+  '### 8.8 出口报告',
+  'run-mechanics.md（§8.7）',
+);
+const resumeLine = uniqueLineWithContinuation(runMechanics, '判据只依', 'run-mechanics.md（续接判读句）');
+const adr0002Frontmatter = frontmatterOf(adr0002.text, 'docs/adr/0002-process-tier-gitignore-distill.md');
+const adr0002Body = bodyAfterFrontmatter(adr0002.text, 'docs/adr/0002-process-tier-gitignore-distill.md');
+const specResidue = sliceBetween(
+  checkSh.text,
+  '# spec_residue SPECID',
+  '# overview_gate SPEC_ID',
+  '.sdlc/check.sh（spec_residue 段）',
+);
+
+/** 正向：每个读取面 squeeze 后都含每个锚词；缺失时逐条点名读取面与锚词。 */
+function assertAnchored(surfaces: readonly Surface[], anchors: readonly string[]): void {
+  const missing = surfaces.flatMap((target) =>
+    anchors
+      .filter((anchor) => !squeeze(target.text).includes(squeeze(anchor)))
+      .map((anchor) => `${target.label} 缺「${anchor}」`),
+  );
+  assert.deepEqual(
+    missing,
+    [],
+    `锚词缺失——验收留存档规则文本回退或措辞漂移：${missing.join('；')}`,
+  );
+}
+
+/** 负向：每个读取面 squeeze 后都不含任何退役锚词；命中时逐条点名读取面与锚词。 */
+function assertRetiredAbsent(surfaces: readonly Surface[], anchors: readonly string[]): void {
+  const hits = surfaces.flatMap((target) =>
+    anchors
+      .filter((anchor) => squeeze(target.text).includes(squeeze(anchor)))
+      .map((anchor) => `${target.label} 出现「${anchor}」`),
+  );
+  assert.deepEqual(hits, [], `旧删除语义回潮：${hits.join('；')}`);
+}
+
+// ── 正向：dev-accept §4.4.2 清扫条留存表述（票验收标准 FR-5 之 dev-accept 锚）──
+
+test('dev-accept 清扫条：清扫面收窄整句在场（tickets / overviews / reviews 枚举 + 验收留存档括注 + ADR 指针 + 投影不回删）', () => {
+  assertAnchored([sweepAccept], [
+    '删除该 spec 名下全部 tickets、overviews、reviews（"名下"关系与 validate 残留校验同一定义；验收报告为验收留存档',
+    '本次、历史轮与重验环前轮 rejected 报告收口后留盘、互引不悬空，不在清扫面（ADR 20261219-76b1）',
+    'tracker 投影不回删，映射文件保留',
+  ]);
+});
+
+test('负向：dev-accept 全文旧删除语义「与本次验收报告文件」「含本次报告」零命中', () => {
+  // 两锚为旧清扫条「…reviews 与本次验收报告文件（含本次报告；…」的独有连续子串；
+  // 新括注「本次、历史轮…」不含「含本次报告」连续子串，合法留存文本不受误伤。
+  assertRetiredAbsent([devAccept], ['与本次验收报告文件', '含本次报告']);
+});
+
+// ── 正向：dev-ship 收口序列清扫句（票验收标准 FR-5 之 dev-ship 锚）──
+
+test('dev-ship 收口序列句：过程档三分枚举 + 验收留存档留盘整句在场', () => {
+  assertAnchored([sweepShip], [
+    '清扫（删除该 spec 名下全部过程档：tickets / overviews / reviews；验收报告为验收留存档，收口后留盘、不在清扫面）',
+  ]);
+});
+
+test('负向：dev-ship 全文旧句「过程档与验收报告」零命中', () => {
+  assertRetiredAbsent([devShip], ['过程档与验收报告']);
+});
+
+// ── 正向：run-mechanics §8.7 清扫条留存表述（票验收标准 FR-5 之 run-mechanics 枚举句锚）──
+
+test('run-mechanics §8.7 清扫条：过程档全删枚举与验收报告留盘互引整句在场（含 fulfilled 门复审可得与 ADR 指针）', () => {
+  assertAnchored([section87], [
+    '该 spec 名下 tickets / overviews / reviews **全删**',
+    '验收报告为验收留存档**留盘不删——含重验环前轮 rejected 报告**，新旧互引不悬空',
+    '蒸馏折回后报告在盘、fulfilled 门停点复审可得（ADR 20261219-76b1）',
+  ]);
+});
+
+test('负向：run-mechanics 全文旧枚举句「全删、含重验环前轮」「acceptance 报告」零命中', () => {
+  // 「全删、含重验环前轮」为旧句「acceptance 报告**全删、含重验环前轮 rejected 报告**」独有连续
+  // 子串——新句保留「含重验环前轮 rejected 报告」留存语义但无「全删、」前缀，不受误伤；
+  // 「acceptance 报告」为旧枚举句与旧判读面共用的稳定子串，全文（含 §8.2 同步路径的
+  // docs/acceptance/ 合法引用）零命中——路径引用形态为「acceptance/」，不含该连续子串。
+  assertRetiredAbsent([runMechanics], ['全删、含重验环前轮', 'acceptance 报告']);
+});
+
+// ── 正向：run-mechanics 续接判读句（票验收标准 FR-5 之判读句锚）──
+
+test('run-mechanics 续接判读句：判据只依 spec done + need 未 fulfilled（验收报告留盘停点复审可得）跨折行整句在场', () => {
+  assertAnchored([resumeLine], [
+    '判据只依 spec done + need 未 fulfilled（验收报告留盘，停点复审可得）',
+  ]);
+});
+
+test('负向：run-mechanics 全文旧前提「已随清扫删除」零命中（判读句不再依赖报告已删）', () => {
+  // 「已随清扫删除」为旧句「passed 报告已随清扫删除时以…」的稳定子串，取短不取全——盖任何
+  // 带主语变体的前提句回潮形态。
+  assertRetiredAbsent([runMechanics], ['已随清扫删除']);
+});
+
+// ── 正向：ADR 0002 superseded 指向新 ADR（票验收标准 FR-6 之 ADR 锚）──
+
+test('ADR 0002 frontmatter status: superseded，正文含指向 ADR 20261219-76b1 的指针', () => {
+  assertAnchored([adr0002Frontmatter], ['status: superseded']);
+  assertAnchored([adr0002Body], [
+    '20261219-76b1-accept-report-retention-tiering.md',
+    'ADR 20261219-76b1',
+  ]);
+});
+
+// ── 正向：check.sh spec_residue 残留面收窄（票验收标准 FR-2/FR-6 之机械面锚）──
+
+test('check.sh spec_residue：目录枚举不含 acceptance、名下关系注释收窄、留存档不属残留面注释在场', () => {
+  assertAnchored([specResidue], [
+    'for dir in overviews; do',
+    '名下关系：ticket / overview 的 spec 字段指向该 spec',
+    '验收报告（acceptance）为验收留存档、收口后留盘，不属残留扫描面（ADR 20261219-76b1）',
+  ]);
+});
+
+test('负向：check.sh spec_residue 段旧枚举「for dir in acceptance」与旧名下关系「ticket / acceptance / overview 的 spec 字段」零命中', () => {
+  // 切片内留存档注释行本身含「acceptance」词，裸词负锚不可用；两锚均带枚举 / 关系结构上下文，
+  // 只在旧口径回潮时命中。
+  assertRetiredAbsent([specResidue], [
+    'for dir in acceptance',
+    'ticket / acceptance / overview 的 spec 字段',
+  ]);
+});
