@@ -22,7 +22,7 @@
 | [dev-implement](../skills/dev-implement/SKILL.md) | 按票实现：入口校验状态与依赖（fix 票默认建隔离现场 + 物化过门，豁免/重入分叉），出口跑全量检查 |
 | [dev-review](../skills/dev-review/SKILL.md) | 三轴评审：标准轴（写得对不对）+ Spec 轴（做的是不是要的）+ 安全轴（是否引入安全缺陷），三轴阻断清零才放行 |
 | [dev-ship](../skills/dev-ship/SKILL.md) | 交付：合并候选验收前置（调 dev-accept，passed 才卡合并门，rejected 指路 dev-fix）、PR 三节模板（Summary / Evidence / Merge Danger）、合并、工票 done、passed 收口序列承载、fix 票合并后清现场三步（报告回主工作区 → 票 done → 清现场） |
-| [dev-accept](../skills/dev-accept/SKILL.md) | 集成验收：逐条运行集成级场景、核销 FR 与业务成功标准，need 终态 fulfilled |
+| [dev-accept](../skills/dev-accept/SKILL.md) | 集成验收：两轴（使用方走查 + 安全组合走查）逐条运行集成级场景、核销 FR 与业务成功标准、出具组合安全结论，need 终态 fulfilled |
 
 **编排与循环**
 
