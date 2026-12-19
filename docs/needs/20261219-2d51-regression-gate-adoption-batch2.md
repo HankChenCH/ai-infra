@@ -1,6 +1,7 @@
 ---
 id: 20261219-2d51
-status: confirmed
+status: fulfilled
+fulfilled: 2026-12-19
 created: 2026-12-19
 confirmed: 2026-12-19
 ---
