@@ -367,7 +367,8 @@ git worktree add "<repo>-runs/<spec-id>-t<NNNN>" -b "run/<spec-id>-t<NNNN>" "run
      清理已毕、passed 收口序列未走完 → 从 §8.7 序列断点续起（蒸馏残余 → 清扫 →
      置 done → 原子提交 → fulfilled 门）；报告 `status: passed` 且 spec 已 done
      而 need 未置 fulfilled → 停在 fulfilled 门等人显式确认（沉默不算接受残余
-     风险）——passed 报告已随清扫删除时以 spec done + need 未 fulfilled 为判据。
+     风险）——判据只依 spec done + need 未 fulfilled（验收报告留盘，停点复审
+     可得）。
    - 无本 spec 报告且 spec 仍 approved 且票全 implemented → 从 §8.1 起走收口
      （§8.2 五条件所需"预演绿"证据 = §8.1 fresh 收口门禁输出），启动合并候选
      验收。
@@ -607,10 +608,11 @@ git worktree prune
 合并（§8.4）与清理（§8.6）完成后，承载调用 dev-accept passed 出口固定序列
 （dev-accept §4.4 内容不变、时点由本链承载——dev-accept 编排形态时点注记的落点，
 v1.35）：蒸馏四路 →
-过程档清扫（dev-accept §4.4：该 spec 名下 tickets / overviews / reviews /
-acceptance 报告**全删、含重验环前轮 rejected 报告**——§8.2"旧报告不回改不删除"
-指重验开具时点，清扫按名下全删；验收报告已在 §8.2 每轮同步主工作区，蒸馏折回后
-随清扫删除）→ spec 置 done → 恰一个 [trivial]
+过程档清扫（dev-accept §4.4：该 spec 名下 tickets / overviews / reviews **全删**；
+验收报告为验收留存档**留盘不删——含重验环前轮 rejected 报告**，新旧互引不悬空，
+蒸馏折回后报告在盘、fulfilled 门停点复审可得（ADR 20261219-76b1）——§8.2"旧报告
+不回改不删除"指重验开具时点，其清扫面约束由分档定义承载、不涉验收报告；报告已在
+§8.2 每轮同步主工作区）→ spec 置 done → 恰一个 [trivial]
 原子提交。序列走完进 **fulfilled 门**：need 置 fulfilled 停点等人显式确认（全模式
 不豁免，沉默不算接受残余风险）——运行后停点，不计入运行内人工交互；存在未核销
 标准或未接受风险 → 抛"开不开下一轮"决策（默认建议按残余风险性质给，用户显式确认
