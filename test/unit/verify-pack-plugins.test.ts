@@ -224,3 +224,68 @@ test('包内混入 node_modules 的相对符号链接条目同样被禁入查拦
   assert.equal(result.status, 1, `含链接形态坏包应拒绝发布，实际 ${result.status}：${result.stdout}`);
   assert.match(result.stderr, /node_modules\/link-form-pkg/, '拒绝清单应点名符号链接条目');
 });
+
+// ── 骨架册双份查（查 4，spec 20261220-65f5 FR-1）──
+// 一致态打真实仓库（实态即交付态，零变异零竞态）；漂移态与缺件态打临时仓副本
+//（skills/agents/scripts 两脚本/骨架册正源成套拷贝后变异副本，不碰共享仓态——
+// security-baseline-dual-copy 断言与全套件并行读真实仓，仓内变异窗口会造成跨文件竞态）。
+
+/** 临时仓副本：verify-pack 的读取面成套拷入（skills / agents / scripts 两脚本 / 骨架册正源）。 */
+async function makeTempRepo(t: TestContext) {
+  const root = await makeTempRoot(t);
+  const copy = (rel: string, filter?: (source: string) => boolean) =>
+    cp(path.join(packageRoot, rel), path.join(root, rel), { recursive: true, ...(filter ? { filter } : {}) });
+  const noNodeModules = (source: string) => !source.includes('node_modules');
+  await copy('skills', noNodeModules);
+  await copy('agents', noNodeModules);
+  await copy(path.join('scripts', 'verify-pack.ts'));
+  await copy(path.join('scripts', 'verify-bundle.ts'));
+  await copy(path.join('docs', 'standards', 'security-review.md'));
+  return root;
+}
+
+function runRepoVerifyPack(repoRoot: string, tarball: string) {
+  return spawnSync(process.execPath, [path.join(repoRoot, 'scripts', 'verify-pack.ts'), tarball], {
+    encoding: 'utf8',
+  });
+}
+
+test('骨架册双份一致时对账通过：第四查独立通过行在场（真实仓实态，退出码 0）', async (t) => {
+  const tarball = await stageTarball(await makeTempRoot(t));
+  const result = runVerifyPack(tarball);
+  assert.equal(result.status, 0, `应对账通过，实际退出码 ${result.status}：${result.stderr}`);
+  assert.match(
+    result.stdout,
+    /✓ 对账通过：骨架册正源与 assets 拷贝逐字一致/,
+    '骨架册第四查应有独立通过行',
+  );
+});
+
+test('仓库 assets 拷贝内容漂移即拒绝发布：报出两份差异块，恢复逐字一致后对账通过', async (t) => {
+  const repo = await makeTempRepo(t);
+  const asset = path.join(repo, 'skills', 'setup-workspace', 'assets', 'standards', 'security-review.md');
+  const original = await readFile(asset, 'utf8');
+  await writeFile(asset, `${original}<!-- 漂移探针：拷贝侧单边追加行 -->\n`);
+  const tarball = await stageTarball(await makeTempRoot(t));
+  const result = runRepoVerifyPack(repo, tarball);
+  assert.equal(result.status, 1, `拷贝漂移应拒绝发布，实际退出码 ${result.status}：${result.stdout}`);
+  assert.match(result.stderr, /骨架册双份漂移/, '拒绝信息应点名骨架册双份漂移');
+  assert.match(result.stderr, /首个差异起于第 \d+ 行/, '拒绝信息应给出首个差异行号');
+  assert.match(result.stderr, /正源差异块[\s\S]*拷贝差异块/, '拒绝信息应报出两份差异块');
+  assert.match(result.stderr, /漂移探针/, '拷贝差异块应含实际漂移行内容');
+  // 恢复整文件复制后同仓同包重跑：对账通过
+  await writeFile(asset, original);
+  const restored = runRepoVerifyPack(repo, tarball);
+  assert.equal(restored.status, 0, `恢复一致后应对账通过，实际 ${restored.status}：${restored.stderr}`);
+  assert.match(restored.stdout, /✓ 对账通过：骨架册正源与 assets 拷贝逐字一致/);
+});
+
+test('仓库 assets 拷贝缺失即拒绝发布：点名缺失侧与分发缺口（临时仓副本承载）', async (t) => {
+  const repo = await makeTempRepo(t);
+  await rm(path.join(repo, 'skills', 'setup-workspace', 'assets', 'standards', 'security-review.md'));
+  const tarball = await stageTarball(await makeTempRoot(t));
+  const result = runRepoVerifyPack(repo, tarball);
+  assert.equal(result.status, 1, `拷贝缺失应拒绝发布，实际退出码 ${result.status}：${result.stdout}`);
+  assert.match(result.stderr, /骨架册双份缺件/, '拒绝信息应点名骨架册双份缺件');
+  assert.match(result.stderr, /assets 拷贝/, '拒绝信息应点名缺失侧');
+});

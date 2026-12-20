@@ -17,6 +17,11 @@
 //   STRIPPING），0.2.0 已实证 npx 主流程不可用；发布元数据通道（目录直发时元数据≠包内清单）
 //   由 prepublishOnly 门 scripts/publish-gate.ts 封死，放行通道 npm publish <tgz> 的元数据
 //   即包内清单，故本查是 bin 形态的唯一判定点。
+// 骨架册双份查（查 4，spec 20261220-65f5 FR-1）：安全审查基线册是首个「本仓正源 ↔ assets
+//   拷贝」双份标准册——docs/standards/security-review.md 为正源活本，assets/standards/ 拷贝
+//   随 files 白名单 skills/ 进包（仓库内容即发出去的内容，与插件查 2 同口径）。两份任一缺失
+//   或逐字不等即拒绝发布并报出差异块；开发面常驻断言 test/unit/security-baseline-dual-copy.
+//   test.ts 同守（dual-copy-assets 纪律双查：漂移即拒发布 / 测试红）。
 // 发布流程属单向门，本入口供 dev-release / 维护者在 `pnpm pack` 之后、`pnpm publish` 之前调用
 // （pnpm 12 起 `pnpm run` 原样转发 `--`，传参不带 `--`）：
 //
@@ -220,4 +225,72 @@ if (pluginFailed) {
 }
 console.log(
   `✓ 对账通过：包内插件清单 = 仓库 agents/*/plugins/ 清单，且每插件过 bundle 校验（${repoPlugins.length} 项）`,
+);
+
+// ---------- 骨架册双份查（查 4）：正源 ↔ assets 拷贝逐字相等 ----------
+// 两份都是仓库树真身（assets 拷贝经 skills/ 白名单进包），直接读仓内文件比对；
+// 缺失即拒绝（整文件复制的另一半不在盘 = 分发缺口），漂移即拒绝并报出差异块。
+const BASELINE_LIVE = path.join(packageRoot, 'docs', 'standards', 'security-review.md');
+const BASELINE_ASSET = path.join(packageRoot, 'skills', 'setup-workspace', 'assets', 'standards', 'security-review.md');
+for (const [label, file] of [
+  ['正源', BASELINE_LIVE],
+  ['assets 拷贝', BASELINE_ASSET],
+] as const) {
+  if (!fs.existsSync(file)) {
+    console.error(
+      `✗ 骨架册双份缺件，拒绝发布：${label}（${file}）不在盘——assets 拷贝缺失即安全轴判断依据材料的随包分发缺口（拷贝须整文件复制自正源）`,
+    );
+    process.exit(1);
+  }
+}
+
+const liveLines = fs.readFileSync(BASELINE_LIVE, 'utf8').split('\n');
+const assetLines = fs.readFileSync(BASELINE_ASSET, 'utf8').split('\n');
+
+// 首尾同段裁剪取差异块：单块改动精确报出两侧行区间与内容（行号从 1 起），
+// 多块改动并成一个跨块仍能定位首个差异行；上限 8 行防长册刷屏。
+let sameHead = 0;
+while (
+  sameHead < liveLines.length &&
+  sameHead < assetLines.length &&
+  liveLines[sameHead] === assetLines[sameHead]
+) {
+  sameHead += 1;
+}
+let sameTail = 0;
+while (
+  sameTail < liveLines.length - sameHead &&
+  sameTail < assetLines.length - sameHead &&
+  liveLines[liveLines.length - 1 - sameTail] === assetLines[assetLines.length - 1 - sameTail]
+) {
+  sameTail += 1;
+}
+const liveBlock = liveLines.slice(sameHead, liveLines.length - sameTail);
+const assetBlock = assetLines.slice(sameHead, assetLines.length - sameTail);
+if (liveLines.length !== assetLines.length || liveBlock.length > 0) {
+  const CAP = 8;
+  const showBlock = (label: string, block: string[]) => {
+    console.error(`  ${label}（${block.length} 行）：`);
+    if (block.length === 0) {
+      console.error('    （空——此侧无差异行）');
+    }
+    for (const [index, line] of block.slice(0, CAP).entries()) {
+      console.error(`    ${sameHead + index + 1} | ${line}`);
+    }
+    if (block.length > CAP) {
+      console.error(`    …（其余 ${block.length - CAP} 行省略）`);
+    }
+  };
+  console.error(
+    '✗ 骨架册双份漂移，拒绝发布：docs/standards/security-review.md 与 skills/setup-workspace/assets/standards/security-review.md 不逐字相等',
+  );
+  console.error(
+    `  正源 ${liveLines.length} 行 / assets 拷贝 ${assetLines.length} 行，首个差异起于第 ${sameHead + 1} 行（改动落正源活本，assets 用整文件复制同步）：`,
+  );
+  showBlock('正源差异块', liveBlock);
+  showBlock('拷贝差异块', assetBlock);
+  process.exit(1);
+}
+console.log(
+  `✓ 对账通过：骨架册正源与 assets 拷贝逐字一致（${liveLines.length} 行，双份标准册第四查）`,
 );
