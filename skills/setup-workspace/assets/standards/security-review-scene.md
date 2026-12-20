@@ -27,4 +27,4 @@ docs/standards/security-review-scene.md，不凭记忆手写。`<...>` 为画像
 
 ## 4. 过期信号条款
 
-finding 判入休眠类别 = 场景清单过期信号：该 finding 附场景清单过期提示并指向重跑 setup-workspace 更新场景层（重探画像、重生成清单）。休眠不豁免核验义务，阻断判定与定级本体照旧——休眠类 finding 经核验坐实即照常出具与定级，场景层更新由重跑 setup-workspace 承载。
+finding 判入休眠类别 → 该 finding 附场景清单过期提示并指向重跑 setup-workspace 更新场景层（重探画像、重生成清单）——判入休眠类别即场景清单过期信号。休眠不豁免核验义务，阻断判定与定级本体照旧——休眠类 finding 经核验坐实即照常出具与定级，场景层更新由重跑 setup-workspace 承载。
