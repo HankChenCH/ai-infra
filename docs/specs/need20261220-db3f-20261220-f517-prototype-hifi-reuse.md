@@ -1,10 +1,11 @@
 ---
 id: 20261220-f517
-status: approved
+status: done
 need: 20261220-db3f
 round: 1
 created: 2026-12-20
 approved: 2026-12-20
+done: 2026-12-20
 ---
 # 原型链路高保真三档制与样张复用：前期原型直通走查样张
 
