@@ -27,6 +27,9 @@ assets/ 是逐字拷贝进目标仓库的模板，不得凭记忆手写替代。
 - 校验 assets/ 与 references/ 完整（check.sh、METHOD.md、GLOSSARY.md、
   trackers/、hooks/、standards/、scan-signals.md、decisions.md、generation.md、
   tracker-platforms.md、agent-adapters/）；缺失 → 停止报告安装损坏。
+- 校验安全场景层资产在盘：standards/ 内骨架册 security-review.md 与
+  场景清单模板 security-review-scene.md——任一缺失 → 停止报告安装损坏
+  （安全轴判断依据材料不随包即接入残缺，与上一条同口径）。
 - 识别智能体（信号与差异见 references/agent-adapters/）：命中 → 加载对应参考
   全程应用；未命中 → 通用流程（AGENTS.md 是跨智能体契约，无需特例）。
 
@@ -60,6 +63,11 @@ git 仓库列为候选，按 §2 决策 4 确认入册后补装门禁与哨兵�
 4. **成员入册确认（仅多仓工作区模式）**：一次列出全部候选（目录名 + 单仓 /
    monorepo 分类）并给默认建议（全部入册），用户只点名排除项；非成员目录零接触。
    问法与规则见 references/decisions.md 决策 4。
+5. **安全场景层**（执行顺位在决策 3 之后）：默认建议生成——拷安全审查基线册骨架 +
+   按扫描画像生成场景适用性清单（docs/standards/security-review-scene.md）；
+   扫描发现自有安全标准册或同名场景清单时只复述三态结论不重问。
+   问法与细则见 references/decisions.md 决策 5，生成细则见
+   references/generation.md「安全场景层」。
 
 ## 3. 生成与升级（每步报告"覆盖/保留/补缺"；确切写法见 references/generation.md）
 
@@ -72,6 +80,7 @@ git 仓库列为候选，按 §2 决策 4 确认入册后补装门禁与哨兵�
 | `.sdlc/config.sh` | 仅缺失时按扫描与决策预填；**绝不覆盖** |
 | `docs/METHOD.md` | 拷贝 assets/METHOD.md；可整体覆盖 |
 | `docs/standards/` | 决策 3 导入的标准文件；同名不覆盖 |
+| `docs/standards/` 安全场景层两文件（决策 5） | 同名三态（细则见 references/generation.md「安全场景层」）：自有册在 → 不拷骨架不生成清单，报告「保留：项目自有安全标准册优先」；同名场景清单在 → 不覆盖，报告「保留」，骨架册仍照下一支补缺；两者皆无 → 拷骨架 + 按画像生成，报告「补缺/覆盖」 |
 | `CODING_STANDARDS.md` | 首建"索引+兜底"；已有内容不动 |
 | `GLOSSARY.md` | 首建种入"流程术语与状态"章；已有只补该章，项目术语不动 |
 | `.gitignore` | 幂等追加四条过程档忽略行（docs/tickets/、docs/reviews/、docs/acceptance/、docs/overviews/），已有内容一行不动；写法见 references/generation.md「.gitignore」 |

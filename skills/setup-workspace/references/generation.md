@@ -50,6 +50,19 @@ CHECK_TEST="<同上>"
 - 按决策 3 执行导入/生成，细则见 references/decisions.md。
 - CODING_STANDARDS.md 已存在非空内容 → 不动，只在收尾报告提醒可用决策 3 追加索引。
 
+### docs/standards/ 安全场景层（决策 5 确认生成后执行）
+
+两文件：骨架册 docs/standards/security-review.md（拷贝 assets/standards/security-review.md）+ 场景适用性清单 docs/standards/security-review-scene.md（模板画像填充生成）。同名三态逐文件判定，自有册一票短路两文件：
+
+1. **已有自有安全标准册（docs/standards/security-review.md）→ 不拷骨架、不生成场景清单，收尾报告「保留：项目自有安全标准册优先」**——自有册已是项目级定制源，叠加场景清单形成双定制源打架；dev-review 装载自有册。
+2. **已有同名场景清单（docs/standards/security-review-scene.md）→ 不覆盖，收尾报告「保留」**——场景清单归项目维护；骨架册照下一支判定。
+3. **骨架册缺 → 拷骨架（场景清单支独立按分支 1/2 判定），收尾报告「补缺/覆盖」**——骨架在盘即跳过拷贝，缺则整文件复制（套件资产，升级重跑整体覆盖）；场景清单缺 → 以 assets/standards/security-review-scene.md 模板按扫描画像填充生成（执行体不凭记忆手写）。
+
+场景清单生成纪律：
+
+- 命中面清单与休眠类别标记按 scan-signals §7 安全面信号判定：命中面逐行附证据信号；休眠逐类附「该类全部适用面无正面信号」依据；存疑类别不标休眠，保持可达。
+- 四段固定结构照模板保留（覆盖声明/命中面清单/休眠类别标记/过期信号条款），模板使用说明段与标注「示例行」的行在生成时删除，不进目标项目清单。
+
 ### GLOSSARY.md
 
 - 不存在 → 用 `assets/GLOSSARY.md` 创建。
@@ -183,6 +196,7 @@ pre-push 同理，子命令换为 `pre-push`（无参数转发）。写完 `chmo
 - .gitignore <幂等追加过程档忽略四行 | 四行已齐备跳过>（docs/tickets/、docs/reviews/、docs/acceptance/、docs/overviews/）
 - AGENTS.md <创建|追加哨兵块|替换块内内容>；hooks <安装 commit-msg/pre-push|发现外来 hook：说明>；L4 hook <已装（guard 脚本 + .zcode/config.json hooks 块，ZCode 会话）|未识别 ZCode 会话，未装平台接线，guard 脚本仍就位>
 - 编码标准：<导入 N 份到 docs/standards/ | 引入 <lang> starter | 跳过>
+- 安全场景层（决策 5）：<骨架册 + 场景清单两文件落盘（补缺/覆盖）| 保留：项目自有安全标准册优先，未拷骨架未生成清单 | 同名场景清单保留，骨架册补缺 | 跳过（用户未确认生成）>
 - 识别智能体：<name|未识别，走通用流程>；仓库类型：<单仓库|monorepo（N 包）|多仓工作区（N 成员）>
 - 多仓工作区：<git init 根为工作区仓库；成员清单 .sdlc/members.list 落 N 名（<目录名、…>）；用户排除：<目录名、…|无>；.gitignore 标记段 <追加|重写>；非成员目录零接触>
 
