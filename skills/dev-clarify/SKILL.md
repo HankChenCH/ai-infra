@@ -59,9 +59,11 @@ GLOSSARY.md 项目术语 → 粗探相关代码现状。落盘前用 Skill 工�
   决策点时用 Skill 工具就地联动 design-ui（调用携带 need 编号与决策点范围，声明
   档位 = 高保真级，规格沿 skills/design-ui/references/hifi-prototype.md），design-ui
   按声明档位出样、控制权回 dev-clarify；联动被拒或不可用 → 回校准阶梯④澄清级自产
-  并亮牌说明（澄清级规格、阶梯④纪律、references/prototype.md 零改动）；出样拍板
-  照旧写回 need 场景节。need 定稿时对经拍板确认的高保真原型执行留档——源码快照 +
-  运行说明落 `docs/designs/assets/<need-id>/`、路径记入 need 正文；need 修订重入且
+  并亮牌说明（澄清级规格、阶梯④纪律、references/prototype.md 零改动）；出样后经
+  项目 dev server 运行并主动打开呈现（运行/复核沿 hifi-prototype.md 分册纪律），
+  复核过再交用户拍板，拍板照旧写回 need 场景节。need 定稿时对经拍板确认的高保真
+  原型执行留档——源码快照（范围沿分册留档物形态）+ 运行说明落
+  `docs/designs/assets/<need-id>/`、路径记入 need 正文；need 修订重入且
   修订涉及原型 → assets 内同步修改并重走确认；未被下游引用的原型按 assets 知识档
   语义保留；澄清级样品不留档（用完即弃不变）。
 - **决策卡**：要在 ≥2 个具体选项间选择、且查证解决不了的才升格；每 need ≤5 张，

@@ -8,9 +8,12 @@
 //   九要素（结构级变体 / 切换器 / 状态集 / 高密度假数据 / 组件观感手写仿制 / 文件数 ≤5 /
 //   零外部依赖相对路径离线 / 临时目录用完即弃 / 复核自查口令）+ 对照公平条款 +
 //   挂真路由亮牌支路 + 联动打开条款（工票验收标准 1 字面）。
-// - skills/dev-overview/SKILL.md：样张 UI 分支三支出样次序与降级纪律（一次尝试不重试、
-//   兜底标「样张未经基线背书」、变体呈现为决策卡）、走查节联动打开四支、硬纪律③预览级
-//   口径（禁「引入新范围承诺」保留）、出口门禁复核步骤、分册引用行（工票验收标准 2–3 字面）。
+// - skills/dev-overview/SKILL.md：样张 UI 分支出样次序改「assets 存在即引用 + 判档」
+//   （支①复述分叉与出入归置锚、支②全句含控制权回 overview、hifi 分册指针锚、判档
+//   亮牌降档支——票 20261220-93bb 新增受护点）与降级纪律（一次尝试不重试、兜底标
+//   「样张未经基线背书」、变体呈现为决策卡）、走查节联动打开四支、硬纪律③三档制口径
+//   （高保真级首选 / 预览级回退全句，禁「引入新范围承诺」保留）、出口门禁复核步骤、
+//   分册引用行（工票验收标准 2–3 字面 + 蓝图 §11.26 v1.72 语义）。
 // - skills/dev-clarify/SKILL.md 与 skills/dev-clarify/references/prototype.md：澄清级零改动
 //   （工票验收标准 4 字面）——sha256 哈希钉法：need D3「澄清级样品规格一字不动」的字面机械
 //   编码，任何字节变更即红；改澄清级必须显式更新哈希并在工票留痕（局限声明：哈希钉法不区分
@@ -181,7 +184,9 @@ test('dev-overview SKILL.md：出样次序整句在场（assets 存在即引用 
     '① assets 存在（need 名下留档原型或 design 产物 assets，同位同权）→ 样张节直接引用不自产，不联动不重做',
     '复述分叉：design 档走查时就地调 design-deliver 复述设计理念与使用方法，need 档样张节自述使用方法与拍板要点',
     '走查发现原型与 spec 出入 → 差距清单三路归置（回 dev-spec），不现场改原型、不现场重出样',
-    '② 无留档原型 → 判档：有样式依赖可同源 → 用 Skill 工具就地联动 design-ui 生成高保真级样张（调用携带 spec 编号与样张范围并声明档位）',
+    // 支②全句整句钉（static-anchor-guard 纪律 1——碎片锚止于括注会让「控制权回 overview、
+    // 用完即弃」契约静默失守，票 20261220-93bb 标准轴阻断检出）
+    '② 无留档原型 → 判档：有样式依赖可同源 → 用 Skill 工具就地联动 design-ui 生成高保真级样张（调用携带 spec 编号与样张范围并声明档位），产出落临时目录后控制权回 overview、用完即弃',
     // 高保真级分册指针（票 20261220-93bb 验收标准：dev-overview 侧指针归本票）
     '高保真级规格分册、单一正源，dev-clarify / dev-overview / design-ui 三方',
     'greenfield 或依赖对齐不可用 → 亮牌降预览级：就地联动 design-ui 生成预览级样张',
@@ -220,7 +225,8 @@ test('dev-overview SKILL.md：联动打开四支在场（浏览器能力优先 /
 test('dev-overview SKILL.md：硬纪律③改三档制口径（高保真级首选 / 预览级回退，目的是预估实现形态，禁「引入新范围承诺」保留、决策点逐个指回差距清单）', () => {
   assertAnchored([overviewSkill()], [
     '样张保真档位（三档制）',
-    '高保真级为有样式依赖项目的首选出样档，预览级为回退档（greenfield 或依赖对齐',
+    // 全句锚（去空白比对化解折行，头注已声明；截断锚会让「亮牌降档」静默失守——票 20261220-93bb 标准轴建议采纳）
+    '高保真级为有样式依赖项目的首选出样档，预览级为回退档（greenfield 或依赖对齐不可用时亮牌降档）',
     '预估实现形态',
     // 禁「引入新范围承诺」保留（spec FR-7 / §11.26 章程改写字面）
     '不引入新范围承诺',
@@ -272,9 +278,10 @@ test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.m
   //（spec 20261219-51cc FR-3：frontmatter description 行按附录 A 逐字重写，澄清级规格
   // 正文零改动）；又随票 20261220-8268 更新（spec 20261220-f517 FR-1/FR-2：§3 原型调研
   // × design-ui 联动条 + §4.3 定稿留档步，澄清级规格正文与 references/prototype.md 零
-  // 改动）；prototype.md 基线未动。
+  // 改动）；又随同票评审阻断修复更新（Spec 轴 20261220-9254 检出 FR-5 dev-clarify 侧
+  // 接线缺失：联动条补出样后呈现纪律与快照范围括注）；prototype.md 基线未动。
   const baseline: readonly (readonly [string, string])[] = [
-    ['skills/dev-clarify/SKILL.md', '9ab7dc6b74ed2a697b744367f9c1f093b9210abde111c2010fa3701425c3386e'],
+    ['skills/dev-clarify/SKILL.md', 'e7733ea6ecc36e827399eaa5ac2411f01ae24aa3e3bfce0ace1c0ddd54cde81a'],
     ['skills/dev-clarify/references/prototype.md', '2fcdfaec1ef16f5fa1ef894e8956f7f44e5fe52d5940f1dbb840f783517e1611'],
   ];
   const drifted = baseline.flatMap(([rel, expected]) => {

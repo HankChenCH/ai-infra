@@ -5,15 +5,19 @@
 // 锚词取 spec 验收场景、实现决策与蓝图条目字面（期望值独立来源）。
 // 三档制翻转（need 20261220-db3f / spec 20261220-f517 / 票 20261220-8268）：design-ui
 // 原型纪律改档位判定（高保真级分册单一正源 + 预览级回退档）、联动入口扩双调用方、
-// 手动形态维持预览级声明——锚词随蓝图 §11.22（v1.72）字面同批翻转，红证留票 Progress。
+// 手动形态维持预览级声明——锚词语义随蓝图 §11.22（v1.72）、字面取本技能文本（评审
+// 标准轴口径修正：标注「蓝图字面」名不副实处已改「v1.72 语义、SKILL 字面」），红证
+// 留票 Progress。
 //
 // 守护边界——受守护文件五份：
 // - skills/design-ui/SKILL.md：原型纪律档位判定（高保真级分册三方引用 + 预览级回退档
 //   九要素：分册单一正源引用 + ≥2 结构级变体 + 切换器 + 文件数 ≤5 + 零外部依赖 + 四态
-//   含加载态，FR-7/8 字面与蓝图 §11.22 v1.72 字面）、联动形态入口整组（双调用方两口径
+//   含加载态，FR-7/8 字面与蓝图 §11.22 v1.72 语义）、联动形态入口整组（双调用方两口径
 //   「用户等价说明」/ 声明档位 / 产出到对应归宿后控制权交还调用方 / 不触发常规出口
-//   定稿指路 / 手动形态行为不变且维持预览级，FR-5 字面 + v1.72 字面）、出口样张复核步
+//   定稿指路 / 手动形态行为不变且维持预览级，FR-5 字面 + v1.72 语义）、出口样张复核步
 //   （含高保真级运行后复核适配）与交付即主动打开（FR-9/10 字面）。
+// - skills/design-ui/references/hifi-prototype.md：全量不在本守护面（本票仅钉两 SKILL.md
+//   的分册指针行；分册正文契约守护归后续票，头注边界如实声明——评审标准轴建议）。
 // - skills/design-deliver/SKILL.md：复述形态整组（只做复述四要素：设计理念 + 打开命令/
 //   点哪/看什么/决策点怎么读 / 不建改产物不定稿 / 手动形态职责不变 / 联动交付时主动
 //   打开 / 自产兜底不联动，FR-6/10 字面）、assets 原型口径升预览级（分册引用 + 文件数
@@ -27,7 +31,9 @@
 //   同款基线（20261205-e0d8 合回版实测值；局限声明同前例：哈希钉法不区分改动性质，合法
 //   演进也须走「更新哈希 + 工票留痕」通道）。SKILL.md 哈希随票 20261220-8268 显式拍板
 //   更新（spec 20261220-f517 FR-1/FR-2：原型调研 × design-ui 联动条与 need 定稿留档步，
-//   澄清级规格正文与 references/prototype.md 零改动）。
+//   澄清级规格正文与 references/prototype.md 零改动）；又随同票评审阻断修复更新（Spec
+//   轴 20261220-9254 检出 FR-5 dev-clarify 侧接线缺失：联动条补出样后呈现纪律与快照
+//   范围括注）。
 //
 // 比对形态：正向 = 去空白后字面 includes + 恰出现一次（唯一出现钉法——锚词多处出现时
 // 「删一处、别处仍在」即假绿，故锚词取读取面内独占字面）；「预览级」一词在 design-ui
@@ -129,7 +135,7 @@ function assertRetiredAbsent(surfaces: readonly Surface[], anchors: readonly str
 
 test('design-ui 原型纪律档位判定：高保真级与预览级两分册单一正源引用与文件数 ≤5 在场（v1.72 / FR-7/8）', () => {
   assertAnchored([designUi()], [
-    // 高保真级分册引用（v1.72 字面：三方引用单一正源）
+    // 高保真级分册引用（v1.72 语义：三方引用单一正源）
     '沿 skills/design-ui/references/hifi-prototype.md',
     '高保真级规格分册、单一正源，dev-clarify / dev-overview / design-ui 三方',
     // 预览级分册引用（回退档，引用形态：沿 <路径> 规格执行，先例 dev-overview SKILL.md 同款）
@@ -153,7 +159,7 @@ test('design-ui 联动形态入口：双调用方两口径（「用户等价说�
   assertAnchored([designUi()], [
     // 联动形态节头（触发面：overview 无留档判档联动 + clarify 原型调研出样）
     '联动形态（被 dev-overview 或 dev-clarify 联动调用时）',
-    // 两口径（spec FR-5 字面扩双调用方，v1.72 字面）
+    // 两口径（spec FR-5 字面扩双调用方，v1.72 语义）
     'dev-overview 口径 = spec 实现决策 + need FR + 用户走查原话',
     'dev-clarify 口径 = need FR + 用户原话',
     '「用户等价说明」口径',
@@ -164,13 +170,13 @@ test('design-ui 联动形态入口：双调用方两口径（「用户等价说�
 
 test('design-ui 联动形态入口：产出到对应归宿后控制权交还调用方且不触发常规出口的 design-deliver 定稿指路，手动形态行为不变且维持预览级在盘', () => {
   assertAnchored([designUi()], [
-    // 控制权交还（v1.72 字面：对应归宿——预览级临时目录 / 高保真级项目内临时入口）
+    // 控制权交还（v1.72 语义：对应归宿——预览级临时目录 / 高保真级项目内临时入口）
     '产出到对应归宿后控制权交还调用方',
     // 不触发定稿指路（spec FR-5 字面：联动模式不触发其常规出口的 design-deliver 定稿指路）
     '联动模式不触发本技能常规出口的 design-deliver 定稿指路',
     // 手动形态不变（spec FR-5 字面：手动形态行为不变）
     '手动形态行为不变',
-    // 手动形态维持预览级（v1.72 字面：述标链升高保真归下一轮候选）
+    // 手动形态维持预览级（v1.72 语义：述标链升高保真归下一轮候选）
     '手动形态（brief 述标链）维持预览级不变，升高保真归下一轮候选',
   ]);
 });
@@ -253,6 +259,15 @@ test('FR-9 三分支：复核条目在预览级分册 + dev-overview 出口 + de
   assertAnchored([designUi()], ['样张复核（交付前置，与 dev-overview 同口径）']);
 });
 
+// ── 出口适配高保真档（v1.72 语义：随调用方链路归宿 + 运行后复核；票 20261220-8268 审计补锚）──
+
+test('design-ui 出口适配高保真档：随调用方链路归宿与运行后复核口径在场', () => {
+  assertAnchored([designUi()], [
+    '高保真级原型随调用方链路走——澄清期随 dev-clarify 拍板留档、走查期控制权回 overview',
+    '高保真级为运行后复核——dev server 运行、控制台零报错',
+  ]);
+});
+
 // ── FR-7：dev-clarify 澄清级规格零改动（sha256 哈希钉法，复用票 20261205-1a42 基线）──
 
 test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.md 对基线哈希逐字节钉死', () => {
@@ -264,7 +279,7 @@ test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.m
   //（spec 20261219-51cc FR-3：frontmatter description 行按附录 A 逐字重写，澄清级规格
   // 正文零改动）；prototype.md 基线未动。
   const baseline: readonly (readonly [string, string])[] = [
-    ['skills/dev-clarify/SKILL.md', '9ab7dc6b74ed2a697b744367f9c1f093b9210abde111c2010fa3701425c3386e'],
+    ['skills/dev-clarify/SKILL.md', 'e7733ea6ecc36e827399eaa5ac2411f01ae24aa3e3bfce0ace1c0ddd54cde81a'],
     ['skills/dev-clarify/references/prototype.md', '2fcdfaec1ef16f5fa1ef894e8956f7f44e5fe52d5940f1dbb840f783517e1611'],
   ];
   const drifted = baseline.flatMap(([rel, expected]) => {
