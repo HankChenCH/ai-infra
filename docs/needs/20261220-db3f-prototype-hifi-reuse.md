@@ -1,8 +1,9 @@
 ---
 id: 20261220-db3f
-status: confirmed
+status: fulfilled
 created: 2026-12-20
 confirmed: 2026-12-20
+fulfilled: 2026-12-20
 ---
 # 原型链路高保真化与样张复用
 
