@@ -1,42 +1,44 @@
-// 样张保真两档制规则文本静态守护（spec 20261205-8685 实现决策「规则文本同步（R1 + 同步面）」/
-// 测试决策 seam ②，票 20261205-e0d8；蓝图 v1.50 治理先行同批落锚）。
+// 样张保真三档制规则文本静态守护（need 20261220-db3f / spec 20261220-f517 实现决策「规则文本同步
+// （R1 + 同步面）」/ 测试决策 seam ①，票 20261220-bd6c；蓝图 v1.72 治理先行同批落锚；前史：
+// 样张保真两档制守护，spec 20261205-8685 / 票 20261205-e0d8 / 蓝图 v1.50）。
 //
-// 守护边界（哪些文件哪些句受守护）——被守护文件六份：
+// 守护边界（哪些文件哪些句受守护）——被守护文件七份：
 // - docs/sdlc-skills-blueprint.md §8 决策点表 dev-overview 出口 cell：样张 UI 分支联动出样契约句
-//   （工票验收标准 1 字面 grep 词「联动出样」「样张链路」）与「design-* 出口只指路不自动串联」
-//   约定就 overview 样张链路的有意变更范围注记句（spec 方案段字面）。
-// - docs/sdlc-skills-blueprint.md 修订块：v1.50 版本行注明 spec 20261205-8685 与 §11.26 落点勘误
-//   （spec 20261205-8685 原文写「§11.5 dev-overview 条目」节号引用错位——蓝图 §11.5 是 dev-plan
-//   条目，dev-overview 从无 §11.x 规格条目，规格落 §11.26 尾追加新立，勘误以 v1.50 修订记录留痕）。
-// - docs/sdlc-skills-blueprint.md §11.26 dev-overview 条目（本版新立）：样张预览级规格 / 三支出样
-//   次序 / 联动打开 / 章程改写 / 复核纪律五组锚（spec 实现决策与验收场景字面）。
-// - docs/sdlc-skills-blueprint.md §11.22 design-ui 条目：原型纪律升预览级、文件数 ≤5、联动形态
-//   入口（FR-5 / FR-8 字面）；§11.23 design-deliver 条目：复述形态（FR-6 字面）；§6.5 design 行：
-//   assets 原型口径改文件数上限（工票验收标准 2 字面）。
-// - docs/blueprints/README.md 共享术语节：「样张」词条含保真档位口径、「保真档位」词条文件数 ≤5
-//   定稿口径（工票验收标准 3 字面）；修订记录段 v0.3 行注明 spec 20261205-8685。
-// - docs/skills.md（三技能描述 + 计数锚：标题总数 42、SKILL.md 链接数 = 已实现 36——test-* 六技能
-//   治理先行建设中行暂指蓝图条目锚无 SKILL.md 链接，六实现票落地后随票翻转升 42、红证留票 Progress）、
-//   README.md（项目状态行样张两档制句与 42 总数）、GLOSSARY.md 与
-//   skills/setup-workspace/assets/GLOSSARY.md（overview 词条样张口径行，工票验收标准 4–5 字面）。
+//   （「联动出样」「样张链路」）与「design-* 出口只指路不自动串联」约定就 overview 样张链路的
+//   有意变更范围注记句。
+// - docs/sdlc-skills-blueprint.md 修订块：v1.50 版本行（两档制前史锚）与 v1.72 版本行（三档制
+//   本批——注明 need 20261220-db3f / spec 20261220-f517 / 票 20261220-bd6c）。
+// - docs/sdlc-skills-blueprint.md §11.13 dev-clarify 条目：原型调研 × design-ui 联动条（出样
+//   高保真级 / 回退澄清级自产 / need 定稿留档动线）。
+// - docs/sdlc-skills-blueprint.md §11.22 design-ui 条目：档位判定、双调用方联动入口、手动形态
+//   维持预览级、出口运行后复核适配；§11.23 design-deliver 条目：复述形态（零改动仍守护防回退）；
+//   §6.5 design 行：assets 目录谱系两形态（design-id 述标定稿 / need-id 澄清期原型留档）。
+// - docs/sdlc-skills-blueprint.md §11.26 dev-overview 条目：样张节三档制规格（高保真级首选档 /
+//   预览级回退档九要素）、出样次序（引用优先 + 判档）、联动打开、章程改写、复核纪律、错档禁止
+//   三档化。
+// - docs/blueprints/README.md 共享术语节：「样张」词条三档口径、「保真档位（澄清级 / 预览级 /
+//   高保真级）」词条、「高保真级」词条留档物形态；修订记录段 v0.3（前史）与 v0.13（本批）。
+// - docs/skills.md（dev-clarify / dev-overview / design-ui / design-deliver 四行描述 + 计数锚：
+//   标题总数 42、SKILL.md 链接唯一技能数 42）、README.md（项目状态行：两档制前史句 + 三档制
+//   本批句 + 42 总数）、GLOSSARY.md 与 skills/setup-workspace/assets/GLOSSARY.md（overview 词条
+//   行三档口径，双副本）。
 //
 // 比对形态：正向 = 去空白后字面 includes（受守护 Markdown 有硬折行，全文与锚词两侧同规去空白）；
 // 负向 = 去空白后零命中。正向锚只打规格行 / 节级读取面（整块剔除头部修订块或按节标题切片）——
-// 修订记录不复述退役子串字面（v1.50 行以「旧单文件口径」转述，不写「单文件零依赖」全串），
-// 负向打全文含修订块（static-anchor-guard 纪律 3 手法先例：research-linkage-static-guard 同名函数）。
+// 修订记录不复述退役子串字面；负向打全文含修订块（static-anchor-guard 纪律 3）。
 //
-// 负向守护面 = 蓝图全文：「单文件零依赖」（§6.5 与 §11.23 的 assets 原型旧口径退役——§11.13
-// 澄清级行「单文件 HTML（CSS/JS 全内联、零外部依赖…」不含该连续子串、主册「保真档位」词条的
-// 澄清级定义不在本守护面，两处合法澄清级文本不受误伤）与「沿 dev-clarify 原型规格」（§11.23
-// 旧正源指针退役——预览级规格分册取代）。docs/blueprints/README.md 负向：「暂拟」（保真档位
-// 词条文件数 ≤5 由暂拟转定稿，主册全文该字样恰此一处）。
+// 负向守护面 = 蓝图全文：「单文件零依赖」（§6.5 / §11.23 assets 原型旧口径退役；§11.13 澄清级行
+// 「单文件 HTML（CSS/JS 全内联、零外部依赖…」不含该连续子串、主册保真档位词条澄清级定义不在本
+// 守护面，两处合法澄清级文本不受误伤）、「沿 dev-clarify 原型规格」（§11.23 旧正源指针退役）、
+// 三条两档制退役句稳定子串（本批退役：旧 §8 cell「节 → 引用 assets 原型 + 就地联动
+// design-deliver 复述」、旧 §11.26 支①「节 → 样张节直接引用 docs/designs/assets/ 原型路径不自产」
+// 与旧支②「② 无 assets → 用 Skill 工具就地联动 design-ui 生成」——各自在蓝图全文唯一落点为被
+// 改写的规格行，修订块不复述其字面）。docs/blueprints/README.md 负向：「暂拟」（保真档位词条
+// 文件数 ≤5 由暂拟转定稿，主册全文该字样恰此一处）。
 //
-// 红证义务（docs/standards/static-anchor-guard.md 纪律 5）：每个正向锚逐处删除须红、每个负向锚
-// 逐个写回须红，证据记票 Progress——本测试落盘时的反向审计在票 20261205-e0d8 执行。
-//
-// METHOD.md 零改动声明：grep 实证 METHOD（根 + assets 双份）无样张口径行（overview 仅出现在
-// 目录树 / 归置原则 / 状态机表 / 投影受理面，均不涉样张保真口径），本票不动 METHOD——双份逐字
-// 一致仍由 codeup-projection-sync.test.ts 整文件 diff 承载。
+// 反向审计边界（纪律 5）：本测试落盘批执行——逐处删除每个正向锚词的每一处出现须红、逐个写回每个
+// 负向锚须红，红证留票 Progress；守护范围不含 §11.23 触发行「引用 assets 原型的出样第一支」旧措辞
+// （语义兼容支①扩展，非退役句）、不含 preview-prototype.md 分册本体（归票 20261220-93bb 走查面）。
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -106,6 +108,7 @@ function sectionBetween(full: string, startHeading: string, endHeading: string, 
 
 const section8Overview = sectionBetween(blueprint, '### 决策点全表', '## 9.', `${blueprintRel}（§8 决策点全表）`);
 const section65 = sectionBetween(blueprint, '### 6.5', '### 6.6', `${blueprintRel}（§6.5）`);
+const section1113 = sectionBetween(blueprint, '### 11.13', '### 11.14', `${blueprintRel}（§11.13 dev-clarify）`);
 const section1122 = sectionBetween(blueprint, '### 11.22', '### 11.23', `${blueprintRel}（§11.22 design-ui）`);
 const section1123 = sectionBetween(blueprint, '### 11.23', '### 11.24', `${blueprintRel}（§11.23 design-deliver）`);
 const section1126 = sectionBetween(blueprint, '### 11.26', '## 12.', `${blueprintRel}（§11.26 dev-overview）`);
@@ -120,13 +123,16 @@ function uniqueLineContaining(surface: Surface, needle: string, label: string): 
 }
 
 const row8Overview = uniqueLineContaining(section8Overview, '| dev-overview |', `${blueprintRel}（§8 dev-overview 行）`);
-const rowSkillsOverview = uniqueLineContaining(loadSurface(path.join('docs', 'skills.md')), '[dev-overview]', 'docs/skills.md（dev-overview 行）');
-const rowSkillsUi = uniqueLineContaining(loadSurface(path.join('docs', 'skills.md')), '[design-ui]', 'docs/skills.md（design-ui 行）');
-const rowSkillsDeliver = uniqueLineContaining(loadSurface(path.join('docs', 'skills.md')), '[design-deliver]', 'docs/skills.md（design-deliver 行）');
+const skillsList = loadSurface(path.join('docs', 'skills.md'));
+const rowSkillsClarify = uniqueLineContaining(skillsList, '[dev-clarify]', 'docs/skills.md（dev-clarify 行）');
+const rowSkillsOverview = uniqueLineContaining(skillsList, '[dev-overview]', 'docs/skills.md（dev-overview 行）');
+const rowSkillsUi = uniqueLineContaining(skillsList, '[design-ui]', 'docs/skills.md（design-ui 行）');
+const rowSkillsDeliver = uniqueLineContaining(skillsList, '[design-deliver]', 'docs/skills.md（design-deliver 行）');
 
 const projectMaster = loadSurface(path.join('docs', 'blueprints', 'README.md'));
 const termMock = uniqueLineContaining(projectMaster, '- **样张** ——', '主册共享术语节「样张」词条行');
-const termFidelity = uniqueLineContaining(projectMaster, '- **保真档位（澄清级 / 预览级）** ——', '主册共享术语节「保真档位」词条行');
+const termFidelity = uniqueLineContaining(projectMaster, '- **保真档位（澄清级 / 预览级 / 高保真级）** ——', '主册共享术语节「保真档位」词条行');
+const termHifi = uniqueLineContaining(projectMaster, '- **高保真级** ——', '主册共享术语节「高保真级」词条行');
 
 const glossaryLive = loadSurface('GLOSSARY.md');
 const glossaryAsset = loadSurface(path.join('skills', 'setup-workspace', 'assets', 'GLOSSARY.md'));
@@ -134,7 +140,6 @@ const rowGlossaryOverviewLive = uniqueLineContaining(glossaryLive, '| overview |
 const rowGlossaryOverviewAsset = uniqueLineContaining(glossaryAsset, '| overview |', 'assets/GLOSSARY.md（overview 词条行）');
 
 const readme = loadSurface('README.md');
-const skillsList = loadSurface(path.join('docs', 'skills.md'));
 
 /** 折行处理：去空白后比对——硬折行不在锚词里留痕迹。 */
 const squeeze = (text: string): string => text.replace(/\s/g, '');
@@ -146,7 +151,7 @@ function assertAnchored(surfaces: readonly Surface[], anchors: readonly string[]
       .filter((anchor) => !squeeze(target.text).includes(squeeze(anchor)))
       .map((anchor) => `${target.label} 缺「${anchor}」`),
   );
-  assert.deepEqual(missing, [], `锚词缺失——样张两档制规则文本回退或措辞漂移：${missing.join('；')}`);
+  assert.deepEqual(missing, [], `锚词缺失——样张三档制规则文本回退或措辞漂移：${missing.join('；')}`);
 }
 
 /** 负向：每个读取面都不含任何退役锚词；命中时逐条点名读取面与锚词。 */
@@ -159,7 +164,7 @@ function assertRetiredAbsent(surfaces: readonly Surface[], anchors: readonly str
   assert.deepEqual(hits, [], `旧口径回潮：${hits.join('；')}`);
 }
 
-// ── 正向：蓝图修订块 v1.50（工票验收标准 3 后半——修订记录新版本行注明 spec 20261205-8685）──
+// ── 正向：蓝图修订块 v1.50（两档制前史锚，历史记录不回改）──
 
 test('蓝图修订块：v1.50 版本行注明 spec 20261205-8685，§11.26 落点与 §11.5 节号勘误留痕', () => {
   assertAnchored([blueprintRevision], [
@@ -171,52 +176,106 @@ test('蓝图修订块：v1.50 版本行注明 spec 20261205-8685，§11.26 落�
   ]);
 });
 
-test('蓝图版本行随最新修订升至 1.71', () => {
-  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.71，setup-workspace 安全场景层升级判别——骨架整体替换以场景清单在场为前提，票 20261220-57db）
-  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.71']);
+// ── 正向：蓝图修订块 v1.72（本批——三档制治理先行）──
+
+test('蓝图修订块：v1.72 版本行注明 need 20261220-db3f / spec 20261220-f517 / 票 20261220-bd6c 与三档制要点', () => {
+  assertAnchored([blueprintRevision], [
+    'v1.72',
+    'need 20261220-db3f',
+    'spec 20261220-f517',
+    '20261220-bd6c',
+    '保真三档制',
+    'assets 存在即引用',
+    '高保真级',
+    '源码快照 + 运行说明落 docs/designs/assets/<need-id>/',
+  ]);
 });
 
-// ── 正向：蓝图 §8 dev-overview 出口 cell（工票验收标准 1——联动出样契约与变更范围注记）──
+test('蓝图版本行随最新修订升至 1.72', () => {
+  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.72，原型链路
+  // 高保真三档制治理先行——保真档位两档扩三档与原型留档复用规格落册，票 20261220-bd6c）
+  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.72']);
+});
 
-test('蓝图 §8 dev-overview 行：样张 UI 分支联动出样契约与「design-* 出口只指路不自动串联」变更范围注记在场（grep「联动出样」「样张链路」可核）', () => {
+// ── 正向：蓝图 §8 dev-overview 出口 cell（联动出样契约与变更范围注记）──
+
+test('蓝图 §8 dev-overview 行：样张 UI 分支联动出样契约与「design-* 出口只指路不自动串联」变更范围注记在场', () => {
   assertAnchored([row8Overview], [
     '联动出样',
     '样张链路',
-    // 变更范围注记（spec 方案段字面：约定就 overview 样张链路有意变更并同批修订）
+    // 变更范围注记
     '「design-\\* 出口只指路不自动串联」约定就 overview 样张链路有意变更',
-    // 三支各钉跨箭头整句（static-anchor-guard 纪律 1）
-    'design 产物含「界面设计」节 → 引用 assets 原型 + 就地联动 design-deliver 复述',
-    '无 assets → 就地联动 design-ui 生成预览级样张',
-    '联动被拒或不可用 → 自产预览级兜底',
-    // 降级纪律（spec R2 字面：每支联动一次尝试，被拒不重试直落兜底）
+    // 引用优先支（跨箭头整句，static-anchor-guard 纪律 1）
+    'assets 存在（need 名下留档原型或 design 产物 assets，同位同权）→ 样张节直接引用 + 不联动不重做',
+    // 判档两支整句
+    '无留档原型 → 判档：有样式依赖可同源 → 就地联动 design-ui 生成高保真级样张',
+    'greenfield 或依赖对齐不可用 → 亮牌降预览级 → 就地联动 design-ui 生成预览级样张',
+    // 兜底与降级纪律
+    '联动再败 → 自产预览级兜底',
     '每支联动一次尝试，被拒不重试直落兜底',
   ]);
 });
 
-// ── 正向：蓝图 §11.26 dev-overview 条目（本版新立；spec 实现决策字面锚）──
+// ── 正向：蓝图 §11.13 dev-clarify 条目（原型调研 × design-ui 联动 + 定稿留档步）──
 
-test('蓝图 §11.26 dev-overview 条目：样张 UI 分支预览级规格五要素齐备（结构级变体 / 切换器 / 状态集 / 高密度假数据 / 组件观感）', () => {
+test('蓝图 §11.13 dev-clarify 条目：原型调研联动出高保真级与被拒回退澄清级自产在场', () => {
+  assertAnchored([section1113], [
+    '原型调研 × design-ui 联动（出样高保真级',
+    '调用携带 need 编号与决策点范围，调用方声明档位 = 高保真级',
+    '联动被拒或不可用 → 回校准阶梯④澄清级自产并亮牌说明',
+    '出样拍板照旧写回 need 场景节',
+  ]);
+});
+
+test('蓝图 §11.13 dev-clarify 条目：need 定稿留档动线在场（源码快照 + 运行说明、修订同步改、未引用保留）', () => {
+  assertAnchored([section1113], [
+    'need 定稿时对经拍板确认的高保真原型执行留档——源码快照 + 运行说明落',
+    '路径记入 need 正文',
+    'need 修订重入且修订涉及原型 → assets 内同步修改并重走确认',
+    '未被下游引用的原型按 assets 知识档语义保留、不主动清理',
+    '澄清级样品不留档（用完即弃不变）',
+  ]);
+});
+
+test('蓝图 §11.13 dev-clarify 条目：决策点② 定稿批留档指针在场（澄清级规格与阶梯④纪律零改动不被本条触碰）', () => {
+  assertAnchored([section1113], [
+    '同批对经拍板确认的高保真原型执行留档（原型调研 × design-ui 联动线',
+  ]);
+});
+
+// ── 正向：蓝图 §11.26 dev-overview 条目（样张节三档制规格）──
+
+test('蓝图 §11.26 dev-overview 条目：三档制规格句在场（高保真级首选档 / 预览级回退档 / 留档物形态）', () => {
+  assertAnchored([section1126], [
+    '样张节（UI 分支三档制规格）',
+    '高保真级首选档——有样式依赖项目的出样档',
+    '与目标项目同款依赖同源样式、项目内临时入口 dev server 运行、留档物为源码快照 + 运行说明',
+    '规格沿高保真级规格分册',
+    '预览级回退档——greenfield 或依赖对齐不可用时亮牌降档出样',
+  ]);
+});
+
+test('蓝图 §11.26 dev-overview 条目：预览级九要素在场（结构级变体 / 切换器 / 状态集 / 高密度假数据 / 组件观感）', () => {
   assertAnchored([section1126], [
     '≥2 个结构级变体',
     '切换器（按钮 + 键盘 ←/→ 循环',
     '正常/空/错误',
     '高密度假数据',
     '贴近目标项目组件观感',
-  ]);
-});
-
-test('蓝图 §11.26 dev-overview 条目：文件数上限、零外部依赖、临时目录用完即弃口径在场（预览级规格，行数上限放开）', () => {
-  assertAnchored([section1126], [
     '文件数 ≤5',
     '零外部依赖',
     '落系统临时目录不进仓库用完即弃',
   ]);
 });
 
-test('蓝图 §11.26 dev-overview 条目：三支出样次序三支整句与兜底标注在场', () => {
+test('蓝图 §11.26 dev-overview 条目：出样次序（引用优先 + 判档）三支整句与兜底标注在场', () => {
   assertAnchored([section1126], [
-    '① design 产物含「界面设计」节 → 样张节直接引用 docs/designs/assets/ 原型路径不自产，走查时就地调 design-deliver 复述设计理念与使用方法',
-    '② 无 assets → 用 Skill 工具就地联动 design-ui 生成（调用携带 spec 编号与样张范围），产出落临时目录后控制权回 overview',
+    '出样次序（引用优先 + 判档判定）',
+    '① assets 存在（need 名下留档原型或 design 产物 assets，同位同权）→ 样张节直接引用不自产，不联动不重做',
+    '复述分叉：design 档走查时就地调 design-deliver 复述设计理念与使用方法，need 档样张节自述使用方法与拍板要点',
+    '走查发现原型与 spec 出入 → 差距清单三路归置（回 dev-spec），不现场改原型、不现场重出样',
+    '② 无留档原型 → 判档：有样式依赖可同源 → 用 Skill 工具就地联动 design-ui 生成高保真级样张（调用携带 spec 编号与样张范围并声明档位）',
+    'greenfield 或依赖对齐不可用 → 亮牌降预览级：就地联动 design-ui 生成预览级样张',
     '③ 联动被拒或不可用 → overview 自产预览级兜底，差距清单标注「样张未经基线背书」，走查不中断',
     '每支联动一次尝试，被拒不重试直落兜底',
   ]);
@@ -230,9 +289,14 @@ test('蓝图 §11.26 dev-overview 条目：联动打开句在场（执行会话�
   ]);
 });
 
-test('蓝图 §11.26 dev-overview 条目：章程改写句在场（保真两档制、不引入新范围承诺保留、挂真路由亮牌制可选支路）', () => {
+test('蓝图 §11.26 dev-overview 条目：章程改写句在场（保真三档制、预览级零依赖口径有意推翻范围、澄清级不动）', () => {
   assertAnchored([section1126], [
-    '预览级',
+    '章程改写（保真三档制）',
+    '澄清级一字不动',
+    '高保真级为首选出样档',
+    '预览级「零外部依赖」口径就联动生成支被 spec 20261220-f517 有意推翻',
+    '高保真级复用目标项目既有依赖树与样式配置，mock/stub 不接真数据禁令保留',
+    '预览级转回退档（greenfield / 依赖对齐不可用时亮牌降档）',
     '「禁高保真视觉稿」旧口径就样张节废止',
     '不引入新范围承诺',
     '样张里未决格子以决策点形式逐个指回差距清单，拍板落回 spec 与工单而不是总览里',
@@ -249,25 +313,43 @@ test('蓝图 §11.26 dev-overview 条目：复核纪律句在场（交互逐项�
   ]);
 });
 
-// ── 正向：蓝图 §11.22 design-ui 条目（原型纪律升预览级 + 联动形态入口）──
+test('蓝图 §11.26 dev-overview 条目：错档禁止三档化（澄清级提问工具 / 高保真级首选 / 预览级回退档）', () => {
+  assertAnchored([section1126], [
+    '保真档位错档——澄清级是提问工具，高保真级是首选走查样张、预览级是回退档',
+  ]);
+});
 
-test('蓝图 §11.22 design-ui 条目：原型纪律升预览级与文件数 ≤5 在场，预览级规格分册单一正源指针在位', () => {
+// ── 正向：蓝图 §11.22 design-ui 条目（档位判定 + 双调用方联动 + 手动形态预览级）──
+
+test('蓝图 §11.22 design-ui 条目：原型纪律档位判定与高保真级分册单一正源指针在位', () => {
   assertAnchored([section1122], [
-    '原型纪律升预览级',
+    '原型纪律改档位判定（保真三档制）',
+    '联动调用方随调用声明档位（高保真级 / 预览级），本技能按声明档位执行',
+    '高保真级规格以独立 references 分册承载、单一正源，dev-clarify / dev-overview / design-ui 三方引用之',
+    '预览级规格沿预览级规格分册（回退档——greenfield 或依赖对齐不可用时亮牌降档）',
     '文件数 ≤5',
-    '预览级',
   ]);
 });
 
-test('蓝图 §11.22 design-ui 条目：联动形态入口整句在场（用户等价说明口径承载、控制权交还、不触发常规出口的定稿指路）', () => {
+test('蓝图 §11.22 design-ui 条目：双调用方联动入口整句在场（两口径、声明档位、控制权交还、不触发定稿指路）', () => {
   assertAnchored([section1122], [
-    '约束输入取 spec 实现决策 + need FR + 用户走查原话（即「用户等价说明」口径）',
-    '产出预览级样张与决策要点清单后控制权交还 overview',
+    '联动形态（被 dev-overview 或 dev-clarify 联动调用时）',
+    'dev-overview 口径 = spec 实现决策 + need FR + 用户走查原话',
+    'dev-clarify 口径 = need FR + 用户原话',
+    '调用方随调用声明档位，产出对应档位样张与决策要点清单后控制权交还调用方',
     '联动模式不触发本技能常规出口的 design-deliver 定稿指路',
+    '手动形态（brief 述标链）维持预览级不变，升高保真归下一轮候选',
   ]);
 });
 
-// ── 正向：蓝图 §11.23 design-deliver 条目（复述形态，工票验收标准 2 之「复述形态」锚）──
+test('蓝图 §11.22 design-ui 条目：出口适配高保真档（运行后复核——dev server 运行、控制台零报错）', () => {
+  assertAnchored([section1122], [
+    '高保真级原型随调用方链路走——澄清期随 dev-clarify 拍板留档、走查期控制权回 overview',
+    '高保真级为运行后复核——dev server 运行、控制台零报错',
+  ]);
+});
+
+// ── 正向：蓝图 §11.23 design-deliver 条目（复述形态，零改动仍守护防回退）──
 
 test('蓝图 §11.23 design-deliver 条目：复述形态整句在场（设计理念与使用方法，不建改 design 产物、不定稿述标）', () => {
   assertAnchored([section1123], [
@@ -277,25 +359,32 @@ test('蓝图 §11.23 design-deliver 条目：复述形态整句在场（设计�
   ]);
 });
 
-// ── 正向：蓝图 §6.5 design 行（assets 原型口径改文件数上限，工票验收标准 2 之「文件数上限」锚）──
+// ── 正向：蓝图 §6.5 design 行（assets 目录谱系两形态）──
 
-test('蓝图 §6.5 design 行：assets 原型预览级口径与文件数 ≤5 在场（行数上限口径退役）', () => {
+test('蓝图 §6.5 design 行：assets 目录谱系两形态在场（design-id 述标定稿 / need-id 澄清期留档）与预览级口径保持', () => {
   assertAnchored([section65], [
     '预览级',
     '文件数 ≤5',
+    'assets 目录谱系含两形态——design-id（述标定稿原型，经 design-deliver 定稿）与 need-id（澄清期原型留档：源码快照 + 运行说明，随 need 定稿落盘、不经 design-deliver）',
   ]);
 });
 
-// ── 负向：旧口径退役（蓝图全文含修订块——v1.50 行只转述不复述退役子串字面）──
+// ── 负向：旧口径退役（蓝图全文含修订块——修订块不复述退役子串字面）──
 
-test('负向：蓝图全文「单文件零依赖」「沿 dev-clarify 原型规格」旧原型口径零命中（澄清级合法文本不在子串命中面）', () => {
+test('负向：蓝图全文两档制退役句与旧原型口径零命中（澄清级合法文本不在子串命中面）', () => {
   // 「单文件零依赖」是 assets 原型旧口径的稳定子串（§6.5 / §11.23 两处退役）；§11.13 澄清级
   // 行写作「单文件 HTML（CSS/JS 全内联、零外部依赖…」，主册保真档位词条澄清级定义不在本守护
   // 面——两处合法澄清级文本均不含该连续子串，不受误伤。
   // 「沿 dev-clarify 原型规格」是 §11.23 旧正源指针，预览级规格分册取代后全文零命中。
+  // 三条两档制退役句稳定子串（v1.72 本批退役）：旧 §8 cell 引用支半句、旧 §11.26 支① / 支②
+  // 整句——各自唯一落点为被改写的规格行，修订块不复述其字面（v1.50 行以「assets 引用」转述，
+  // 不含下列连续子串）。
   assertRetiredAbsent([{ label: `${blueprintRel}（全文，含修订块）`, text: blueprint }], [
     '单文件零依赖',
     '沿 dev-clarify 原型规格',
+    '节 → 引用 assets 原型 + 就地联动 design-deliver 复述',
+    '节 → 样张节直接引用 docs/designs/assets/ 原型路径不自产',
+    '② 无 assets → 用 Skill 工具就地联动 design-ui 生成',
   ]);
 });
 
@@ -305,66 +394,93 @@ test('负向：蓝图 §11.23 节「四态、单文件零依赖」旧括注整�
   assertRetiredAbsent([section1123], ['单文件零依赖，沿 dev-clarify 原型规格']);
 });
 
-// ── 正向：主册共享术语节（工票验收标准 3——「样张」词条含保真档位口径）──
+// ── 正向：主册共享术语节（三档制词条批）──
 
-test('主册共享术语节「样张」词条：保真档位口径在场（UI 分支预览级 + 澄清级专属边界）', () => {
+test('主册共享术语节「样张」词条：保真三档制口径在场（高保真级首选 / 预览级回退 / 澄清级专属边界）', () => {
   assertAnchored([termMock], [
-    '保真档位',
-    '预览级',
-    '澄清级',
+    '保真档位三档',
+    '高保真级首选',
+    '预览级回退',
+    '澄清级规格专属 dev-clarify 校准阶梯',
+    '留档物源码快照 + 运行说明落 docs/designs/assets/<need-id>/',
   ]);
 });
 
-test('主册共享术语节「保真档位」词条：文件数 ≤5 定稿口径在场', () => {
-  assertAnchored([termFidelity], ['文件数 ≤5']);
+test('主册共享术语节「保真档位」词条：三档定义齐备（澄清级 JBGE / 预览级回退档 / 高保真级首选档）', () => {
+  assertAnchored([termFidelity], [
+    '三档规格',
+    '高保真级 = 首选档，dev-clarify 原型调研联动与 dev-overview 联动生成支用（有样式依赖项目）',
+    'mock/stub 不接真数据',
+    '留档物源码快照 + 运行说明落 docs/designs/assets/<need-id>/',
+    '三档制随 need 20261220-db3f 扩档、spec 20261220-f517 治理先行对齐',
+  ]);
 });
 
-test('负向：主册全文「暂拟」零命中（保真档位词条文件数上限由暂拟转定稿）', () => {
+test('主册共享术语节「高保真级」词条：留档物形态与 spec 谱系括注在场', () => {
+  assertAnchored([termHifi], [
+    '源码快照 + 运行说明（落 docs/designs/assets/<need-id>/）',
+    '词条登记随澄清期双语态登记，三档制规格随 spec 20261220-f517 治理先行对齐',
+  ]);
+});
+
+test('负向：主册全文「暂拟」零命中（保真档位词条文件数上限由暂拟转定稿，历史状态不回潮）', () => {
   assertRetiredAbsent([projectMaster], ['暂拟']);
 });
 
-test('主册修订记录段：v0.3 行注明 spec 20261205-8685 与样张词条档位对齐', () => {
+test('主册修订记录段：v0.3 前史行与本批 v0.13 行各自注明对应 spec', () => {
   const revision = sectionBetween(projectMaster.text, '## 修订记录段', '## 待回写漂移', '主册修订记录段');
-  assertAnchored([revision], ['v0.3', 'spec 20261205-8685', '样张']);
+  assertAnchored([revision], [
+    'v0.3',
+    'spec 20261205-8685',
+    '样张',
+    'v0.13',
+    'spec 20261220-f517',
+    '保真三档制词条批',
+  ]);
 });
 
-// ── 正向：docs/skills.md 三技能描述（工票验收标准 5 前半）──
+// ── 正向：docs/skills.md 四技能描述行 ──
 
-test('docs/skills.md dev-overview 行：样张出样职责词在场', () => {
-  assertAnchored([rowSkillsOverview], ['样张']);
+test('docs/skills.md dev-clarify 行：原型调研联动 design-ui 与定稿留档职责词在场', () => {
+  assertAnchored([rowSkillsClarify], ['design-ui', '高保真', '留档']);
 });
 
-test('docs/skills.md design-ui 行：原型预览级词在场', () => {
-  assertAnchored([rowSkillsUi], ['预览级']);
+test('docs/skills.md dev-overview 行：样张出样职责词与三档制口径在场', () => {
+  assertAnchored([rowSkillsOverview], ['样张', '保真三档制', 'assets 存在即引用']);
+});
+
+test('docs/skills.md design-ui 行：原型档位判定词在场（高保真级首选 / 预览级回退）', () => {
+  assertAnchored([rowSkillsUi], ['预览级', '高保真级首选']);
 });
 
 test('docs/skills.md design-deliver 行：复述形态词在场', () => {
   assertAnchored([rowSkillsDeliver], ['复述']);
 });
 
-test('docs/skills.md：SKILL.md 链接唯一技能数 = 42（test-* 六技能 round 1 交付翻指 SKILL.md 同批翻转），标题计数 42', () => {
+test('docs/skills.md：SKILL.md 链接唯一技能数 = 42，标题计数 42', () => {
   const names = [...skillsList.text.matchAll(/skills\/([a-z-]+)\/SKILL\.md/g)].map((m) => m[1]);
   assert.equal(
     new Set(names).size,
     42,
-    `docs/skills.md SKILL.md 链接唯一技能数应为 42（42 = 36 round 1 前已实现 + test-* 六技能随 spec 20261212-f428 round 1 交付翻指），实际 ${new Set(names).size}`,
+    `docs/skills.md SKILL.md 链接唯一技能数应为 42，实际 ${new Set(names).size}`,
   );
   assert.equal(skillsList.text.includes('技能清单（42 个）'), true, 'docs/skills.md 标题计数应保持「技能清单（42 个）」（42 = 全部已实现）');
 });
 
-// ── 正向：README 项目状态行（工票验收标准 5 前半——README 面落点）──
+// ── 正向：README 项目状态行（两档制前史句 + 三档制本批句并存）──
 
-test('README：样张两档制交付句在场且技能总数 42（36 已实现 + test-* 六技能治理先行建设中）', () => {
+test('README：样张两档制前史句与三档制交付句在场且技能总数 42', () => {
   assertAnchored([readme], [
     '样张',
     'spec 20261205-8685',
+    'spec 20261220-f517',
     '42 个技能',
   ]);
 });
 
-// ── 正向：GLOSSARY 双副本 overview 词条样张口径行（工票验收标准 4——双副本随改口径行；一致性
-// 由 codeup-projection-sync.test.ts 整文件 diff 承载，此处守护口径行本身在双侧在场）──
+// ── 正向：GLOSSARY 双副本 overview 词条样张口径行（三档口径；一致性由
+// codeup-projection-sync.test.ts 整文件 diff 承载，此处守护口径行本身在双侧在场）──
 
-test('GLOSSARY 双副本 overview 词条行：样张保真两档制口径行双侧在场（活本 + assets）', () => {
-  assertAnchored([rowGlossaryOverviewLive, rowGlossaryOverviewAsset], ['保真两档制', '预览级']);
+test('GLOSSARY 双副本 overview 词条行：样张保真三档制口径行双侧在场（活本 + assets）', () => {
+  assertAnchored([rowGlossaryOverviewLive, rowGlossaryOverviewAsset], ['保真三档制', '预览级', '高保真级首选']);
 });
