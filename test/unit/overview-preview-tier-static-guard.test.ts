@@ -262,9 +262,11 @@ test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.m
   // SKILL.md 哈希随票 20261209-5b3d 显式拍板更新（spec 20261209-4ad3 实现决策「修订重入
   // 增量」：§1 重入判定新增修订支一处行级增量，工票留痕）；又随票 20261219-fc6f 更新
   //（spec 20261219-51cc FR-3：frontmatter description 行按附录 A 逐字重写，澄清级规格
-  // 正文零改动）；prototype.md 基线未动。
+  // 正文零改动）；又随票 20261220-8268 更新（spec 20261220-f517 FR-1/FR-2：§3 原型调研
+  // × design-ui 联动条 + §4.3 定稿留档步，澄清级规格正文与 references/prototype.md 零
+  // 改动）；prototype.md 基线未动。
   const baseline: readonly (readonly [string, string])[] = [
-    ['skills/dev-clarify/SKILL.md', 'e525e0d205b2477d21da1ac44b7f586dfb95e9010f768edc224f3c1dea20535d'],
+    ['skills/dev-clarify/SKILL.md', '9ab7dc6b74ed2a697b744367f9c1f093b9210abde111c2010fa3701425c3386e'],
     ['skills/dev-clarify/references/prototype.md', '2fcdfaec1ef16f5fa1ef894e8956f7f44e5fe52d5940f1dbb840f783517e1611'],
   ];
   const drifted = baseline.flatMap(([rel, expected]) => {

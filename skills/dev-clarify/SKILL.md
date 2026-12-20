@@ -55,6 +55,15 @@ GLOSSARY.md 项目术语 → 粗探相关代码现状。落盘前用 Skill 工�
   → 自己查变事实，不问人）② 陈述句确认（查到了但涉意图 → 写成陈述句让用户纠错）
   ③ 决策卡 ④ 可点 HTML 原型（细则在 references/prototype.md）⑤ 转假设。
   每往下一级都是"逼用户凭空想象"的成本在上升。
+- **原型调研 × design-ui 联动（出样高保真级）**：原型驱动方法论选中后，到达出样
+  决策点时用 Skill 工具就地联动 design-ui（调用携带 need 编号与决策点范围，声明
+  档位 = 高保真级，规格沿 skills/design-ui/references/hifi-prototype.md），design-ui
+  按声明档位出样、控制权回 dev-clarify；联动被拒或不可用 → 回校准阶梯④澄清级自产
+  并亮牌说明（澄清级规格、阶梯④纪律、references/prototype.md 零改动）；出样拍板
+  照旧写回 need 场景节。need 定稿时对经拍板确认的高保真原型执行留档——源码快照 +
+  运行说明落 `docs/designs/assets/<need-id>/`、路径记入 need 正文；need 修订重入且
+  修订涉及原型 → assets 内同步修改并重走确认；未被下游引用的原型按 assets 知识档
+  语义保留；澄清级样品不留档（用完即弃不变）。
 - **决策卡**：要在 ≥2 个具体选项间选择、且查证解决不了的才升格；每 need ≤5 张，
   超了亮牌建议收窄。每卡必含：来源（哪条原话/场景逼出）、堵着什么（不决策堵住
   哪些 FR）、2–3 个具体选项（各带"长什么样"一行 + ✅/❌ 各一条）、选错的代价
@@ -86,7 +95,8 @@ GLOSSARY.md 项目术语 → 粗探相关代码现状。落盘前用 Skill 工�
      `.sdlc/check.sh validate <该文件路径>` 必须通过；不过 → 修复后重跑。
 3. **定稿（决策点，必须问）**：完整念一遍七节内容，请求确认。沉默不算确认，
    要改 → 回 §3 改完重念。通过 → `status: confirmed`、追加 `confirmed: <今日>`，
-   重跑 validate 与 `.sdlc/check.sh publish`；need 首次 publish 后补投——对该 need 名下已落盘、带 need 谱系前缀且尚未投影的调研报告逐张补跑 publish（映射账本无该报告行 = 尚未投影；报告产出时 need 尚未投影、被适配器警告跳过；已投影的不重复——重复投影会追加重复评论），补投早于纯调研记账；提交留痕 `[trivial]`。
+   同批对经拍板确认的高保真原型执行留档（原型调研 × design-ui 联动线，见 §3
+   联动条），重跑 validate 与 `.sdlc/check.sh publish`；need 首次 publish 后补投——对该 need 名下已落盘、带 need 谱系前缀且尚未投影的调研报告逐张补跑 publish（映射账本无该报告行 = 尚未投影；报告产出时 need 尚未投影、被适配器警告跳过；已投影的不重复——重复投影会追加重复评论），补投早于纯调研记账；提交留痕 `[trivial]`。
    投影按 METHOD「投影约定」执行：config.sh TRACKER=codeup 且会话有 Codeup MCP 工具走 MCP 路径零 REST 配置，其余一律走 REST 适配器同口径，失败警告跳过 exit 0 不阻断。
 4. **出口（按两态分叉，判据 = 报告之后是否还有实现交付物）**：
    - 常规 need 与实现前调研（报告后还有实现交付物）：抛决策问题："need NNNN 已 confirmed，
