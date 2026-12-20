@@ -171,9 +171,9 @@ test('蓝图修订块：v1.50 版本行注明 spec 20261205-8685，§11.26 落�
   ]);
 });
 
-test('蓝图版本行随最新修订升至 1.70', () => {
-  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.70，setup-workspace 安全场景层治理先行——骨架册双份分发与场景清单规格落册，票 20261220-36a9）
-  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.70']);
+test('蓝图版本行随最新修订升至 1.71', () => {
+  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.71，setup-workspace 安全场景层升级判别——骨架整体替换以场景清单在场为前提，票 20261220-57db）
+  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.71']);
 });
 
 // ── 正向：蓝图 §8 dev-overview 出口 cell（工票验收标准 1——联动出样契约与变更范围注记）──
