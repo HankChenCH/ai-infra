@@ -583,6 +583,13 @@ cmd_commit_msg() {
   [ -n "$msg" ] || die "用法：check.sh commit-msg <msgfile>（由 git commit-msg hook 传入）"
   [ -f "$msg" ] || die "找不到 commit message 文件：$msg"
   if grep -qF '[trivial]' "$msg"; then
+    # 豁免通道软守护：门禁/平台配置是可执行逻辑非纯文档（docs/standards/commit-channel-selection.md），
+    # 豁免须附载体引用与验证注记——警告不阻断，dev-retro 审计兜底
+    local guarded
+    guarded="$(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -E '^(\.sdlc|\.zcode)/' || true)"
+    if [ -n "$guarded" ]; then
+      { echo "⚠ [trivial] 豁免提交触碰门禁/平台配置面（非纯文档：豁免须附载体引用与验证注记，细则见 docs/standards/commit-channel-selection.md）"; printf '%s\n' "$guarded" | sed 's/^/    /'; } >&2
+    fi
     info "✓ [trivial] 豁免提交（留痕于 commit message，dev-retro 审计）"
     return 0
   fi
