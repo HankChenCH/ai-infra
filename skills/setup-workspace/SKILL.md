@@ -80,7 +80,7 @@ git 仓库列为候选，按 §2 决策 4 确认入册后补装门禁与哨兵�
 | `.sdlc/config.sh` | 仅缺失时按扫描与决策预填；**绝不覆盖** |
 | `docs/METHOD.md` | 拷贝 assets/METHOD.md；可整体覆盖 |
 | `docs/standards/` | 决策 3 导入的标准文件；同名不覆盖 |
-| `docs/standards/` 安全场景层两文件（决策 5） | 同名三态（细则见 references/generation.md「安全场景层」）：自有册在 → 不拷骨架不生成清单，报告「保留：项目自有安全标准册优先」；同名场景清单在 → 不覆盖，报告「保留」；两者皆无 → 拷骨架 + 按画像生成，报告「补缺/覆盖」 |
+| `docs/standards/` 安全场景层两文件（决策 5） | 同名三态（细则见 references/generation.md「安全场景层」）：自有册在 → 不拷骨架不生成清单，报告「保留：项目自有安全标准册优先」；同名场景清单在 → 不覆盖，报告「保留」，骨架册仍照下一支补缺；两者皆无 → 拷骨架 + 按画像生成，报告「补缺/覆盖」 |
 | `CODING_STANDARDS.md` | 首建"索引+兜底"；已有内容不动 |
 | `GLOSSARY.md` | 首建种入"流程术语与状态"章；已有只补该章，项目术语不动 |
 | `.gitignore` | 幂等追加四条过程档忽略行（docs/tickets/、docs/reviews/、docs/acceptance/、docs/overviews/），已有内容一行不动；写法见 references/generation.md「.gitignore」 |
