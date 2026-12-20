@@ -229,17 +229,24 @@ console.log(
 
 // ---------- 骨架册双份查（查 4）：正源 ↔ assets 拷贝逐字相等 ----------
 // 两份都是仓库树真身（assets 拷贝经 skills/ 白名单进包），直接读仓内文件比对；
-// 缺失即拒绝（整文件复制的另一半不在盘 = 分发缺口），漂移即拒绝并报出差异块。
+// 缺失按侧分支报因（活本缺 = 仓树不完整、拷贝缺 = 随包分发缺口），漂移即拒绝并报出差异块。
 const BASELINE_LIVE = path.join(packageRoot, 'docs', 'standards', 'security-review.md');
 const BASELINE_ASSET = path.join(packageRoot, 'skills', 'setup-workspace', 'assets', 'standards', 'security-review.md');
-for (const [label, file] of [
-  ['正源', BASELINE_LIVE],
-  ['assets 拷贝', BASELINE_ASSET],
-] as const) {
+const BASELINE_SIDES = [
+  {
+    label: '正源',
+    file: BASELINE_LIVE,
+    defect: '活本不在盘（仓树不完整——安全审查基线册正源被移出 docs/standards/，双份无从对账）',
+  },
+  {
+    label: 'assets 拷贝',
+    file: BASELINE_ASSET,
+    defect: '随包分发缺口（须整文件复制自正源 docs/standards/security-review.md——拷贝缺失即安全轴判断依据材料不随包）',
+  },
+] as const;
+for (const { label, file, defect } of BASELINE_SIDES) {
   if (!fs.existsSync(file)) {
-    console.error(
-      `✗ 骨架册双份缺件，拒绝发布：${label}（${file}）不在盘——assets 拷贝缺失即安全轴判断依据材料的随包分发缺口（拷贝须整文件复制自正源）`,
-    );
+    console.error(`✗ 骨架册双份缺件，拒绝发布：${label}（${file}）不在盘——${defect}`);
     process.exit(1);
   }
 }

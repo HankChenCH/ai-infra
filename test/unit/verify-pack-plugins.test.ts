@@ -288,4 +288,19 @@ test('仓库 assets 拷贝缺失即拒绝发布：点名缺失侧与分发缺口
   assert.equal(result.status, 1, `拷贝缺失应拒绝发布，实际退出码 ${result.status}：${result.stdout}`);
   assert.match(result.stderr, /骨架册双份缺件/, '拒绝信息应点名骨架册双份缺件');
   assert.match(result.stderr, /assets 拷贝/, '拒绝信息应点名缺失侧');
+  assert.match(result.stderr, /随包分发缺口/, '拷贝缺失支应报随包分发缺口');
+});
+
+test('仓库骨架册正源缺失即拒绝发布：点名活本不在盘（临时仓副本承载）', async (t) => {
+  // 缺件报错按侧分支：正源缺 = 仓树不完整（活本被移出 docs/standards/），
+  // 与拷贝缺 = 随包分发缺口分开报因——两支各自点名声明的行为由各自测试钉住
+  const repo = await makeTempRepo(t);
+  await rm(path.join(repo, 'docs', 'standards', 'security-review.md'));
+  const tarball = await stageTarball(await makeTempRoot(t));
+  const result = runRepoVerifyPack(repo, tarball);
+  assert.equal(result.status, 1, `正源缺失应拒绝发布，实际退出码 ${result.status}：${result.stdout}`);
+  assert.match(result.stderr, /骨架册双份缺件/, '拒绝信息应点名骨架册双份缺件');
+  assert.match(result.stderr, /正源（.*docs\/standards\/security-review\.md）不在盘/, '拒绝信息应点名正源侧与路径');
+  assert.match(result.stderr, /活本不在盘/, '正源缺失支应报活本不在盘');
+  assert.doesNotMatch(result.stderr, /随包分发缺口/, '正源缺失支不得误报随包分发缺口（侧别报因分流）');
 });
