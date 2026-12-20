@@ -172,13 +172,19 @@ test('预览级分册：联动打开条款在盘（主动打开呈现、命令�
   ]);
 });
 
-// ── 正向：dev-overview SKILL.md 三支出样次序（工票验收标准 2 前半）──
+// ── 正向：dev-overview SKILL.md 出样次序（工票验收标准 2 前半；三档制翻转——票 20261220-93bb，
+// 字面 = 蓝图 §11.26 v1.72 出样次序行，红证留票 Progress）──
 
-test('dev-overview SKILL.md：出样次序三支整句在场（assets 引用优先 / 联动 design-ui 生成 / 自产兜底标「样张未经基线背书」）', () => {
-  // 三支各钉跨箭头整句（static-anchor-guard 纪律 1；字面 = 蓝图 §11.26 出样次序行）
+test('dev-overview SKILL.md：出样次序整句在场（assets 存在即引用 / 判档联动生成高保真级 / 预览级回退兜底标「样张未经基线背书」）', () => {
+  // 支各钉跨箭头整句（static-anchor-guard 纪律 1；字面 = 蓝图 §11.26 出样次序行 v1.72）
   assertAnchored([overviewSkill()], [
-    '① design 产物含「界面设计」节 → 样张节直接引用 docs/designs/assets/ 原型路径不自产，走查时就地调 design-deliver 复述设计理念与使用方法',
-    '② 无 assets → 用 Skill 工具就地联动 design-ui 生成（调用携带 spec 编号与样张范围），产出落临时目录后控制权回 overview',
+    '① assets 存在（need 名下留档原型或 design 产物 assets，同位同权）→ 样张节直接引用不自产，不联动不重做',
+    '复述分叉：design 档走查时就地调 design-deliver 复述设计理念与使用方法，need 档样张节自述使用方法与拍板要点',
+    '走查发现原型与 spec 出入 → 差距清单三路归置（回 dev-spec），不现场改原型、不现场重出样',
+    '② 无留档原型 → 判档：有样式依赖可同源 → 用 Skill 工具就地联动 design-ui 生成高保真级样张（调用携带 spec 编号与样张范围并声明档位）',
+    // 高保真级分册指针（票 20261220-93bb 验收标准：dev-overview 侧指针归本票）
+    '高保真级规格分册、单一正源，dev-clarify / dev-overview / design-ui 三方',
+    'greenfield 或依赖对齐不可用 → 亮牌降预览级：就地联动 design-ui 生成预览级样张',
     '③ 联动被拒或不可用 → overview 自产预览级兜底，差距清单标注「样张未经基线背书」，走查不中断',
     // 降级纪律（spec R2 字面：一次尝试不重试）
     '每支联动一次尝试，被拒不重试直落兜底',
@@ -189,9 +195,10 @@ test('dev-overview SKILL.md：兜底变体呈现为决策卡与预览级分册�
   assertAnchored([overviewSkill()], [
     // 兜底形态（spec FR-4 字面：变体呈现为决策卡，拍板落回 spec/design）
     '变体呈现为决策卡',
-    // 引用形态先例同构（design-ui 引 dev-clarify 澄清级规格的「沿 <路径> 规格执行」形态）
+    // 引用形态先例同构（design-ui 引 dev-clarify 澄清级规格的「沿 <路径> 规格执行」形态）；
+    // 「单一正源」随三档制双分册括注多处合法出现，改钉预览级括注独占字面（票 20261220-93bb）
     '沿 skills/dev-overview/references/preview-prototype.md',
-    '单一正源',
+    '预览级规格分册、单一正源',
   ]);
 });
 
@@ -208,11 +215,12 @@ test('dev-overview SKILL.md：联动打开四支在场（浏览器能力优先 /
   ]);
 });
 
-// ── 正向：dev-overview SKILL.md 硬纪律③预览级口径（工票验收标准 2 后半）──
+// ── 正向：dev-overview SKILL.md 硬纪律③三档制口径（工票验收标准 2 后半；票 20261220-93bb 翻转）──
 
-test('dev-overview SKILL.md：硬纪律③改预览级口径（目的是预估实现形态，禁「引入新范围承诺」保留、决策点逐个指回差距清单）', () => {
+test('dev-overview SKILL.md：硬纪律③改三档制口径（高保真级首选 / 预览级回退，目的是预估实现形态，禁「引入新范围承诺」保留、决策点逐个指回差距清单）', () => {
   assertAnchored([overviewSkill()], [
-    '样张保真档位（预览级）',
+    '样张保真档位（三档制）',
+    '高保真级为有样式依赖项目的首选出样档，预览级为回退档（greenfield 或依赖对齐',
     '预估实现形态',
     // 禁「引入新范围承诺」保留（spec FR-7 / §11.26 章程改写字面）
     '不引入新范围承诺',
