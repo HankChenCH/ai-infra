@@ -19,7 +19,7 @@ pnpm test                    # 全量（unit + e2e）
 pnpm run test:unit / test:e2e
 pnpm run typecheck           # tsc --noEmit
 pnpm pack && pnpm run verify:pack hankchen-infra-<版本>.tgz   # 发布对账（传参不带 --，pnpm 12 原样转发 --）
-node .sdlc/check.sh phase|frontier|validate <file>|publish <file>|all   # 流程门禁
+./.sdlc/check.sh phase|frontier|validate <file>|publish <file>|all   # 流程门禁（bash 直跑；node 版本前置 fnm use，随 .nvmrc）
 ```
 
 包管理器 pnpm（`packageManager` 钉 12.15.0）；Node ≥ 24.9.0（`.nvmrc` 钉 24.22.1，与 engines 的一致性由 `test/unit/node-baseline.test.ts` 守护）。
