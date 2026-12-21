@@ -3,6 +3,56 @@
 本项目的所有显著变更记录于此。
 格式遵循 Keep a Changelog（https://keepachangelog.com），版本遵循语义化版本。
 
+## [v0.8.0] - 2026-12-21
+
+### Added
+
+- test-* 测试技能族 round 1（need 20261212-c05e 定稿；治理先行票 20261212-fd04 蓝图 §11.31–11.36 六条目 + 计数 36→42；验收 20261213-4168 passed，need 置 fulfilled 残余风险经用户显式接受）：六新技能——test-env 环境档案分档建档（非敏感共享后端 / 敏感本地 gitignore、`${键名}` 引用缺键即停、删旧建新标题对号，PR #363 票 7d5d）、test-case-gen 用例生成与审核落库（六类别核销闭合，PR #364 票 8eed）、test-accept 提测零人工验收（PR #365 票 44a8）、test-smoke 冒烟转化与独立执行（PR #366 票 9a15）、test-regress 双重回归执行器（PR #367 票 3eca）、test-triage 归因三分 + store.md 兜底台账（PR #369 票 012a）；store.md 共享约定五份拷贝闭环，测试技能族独立管理不串联 dev-*（D4 拍板）。
+
+- dev-review 安全轴三轴制 + 安全审查基线册（need 20261219-1dbe 分期定稿 D1 混合轴+降级 / D2 票级全量 / D3 新标准册 / D4 两级+核验义务；调研 20261219-6bda：OWASP 2025 / CWE 2026 / STRIDE 方法论 + severity×confidence，聚合单 #380）：dev-review 实加安全轴成三轴（PR #381 票 9cd7）；docs/standards/security-baseline 落册并入标准索引（票 8aa6）。
+
+- dev-accept 安全组合走查轴（PR #385 票 f235）：每轴恰一结构 + 核验义务 + 报告模板新节；acceptance 必填节词表扩入安全组合走查（双份同步）。
+
+- setup-workspace 安全场景层（need 20261219-60c6 / spec 20261220-65f5，验收 20261220-2558 passed，need 置 fulfilled 残余风险经用户显式接受）：场景清单模板 + 安全面信号 + 决策 5 同名三态单仓接入（PR #386 票 0fbb）；骨架册整文件拷入 assets 成第五册双份标准册 + 常驻逐字一致断言 + verify-pack 加骨架册双份第四查（缺失或漂移即拒绝发布并报差异块，PR #386 票 36a9）；安全场景层升级判别以场景清单在场为判别前提、接通多仓逐仓落装与升级重跑语义（PR #387 票 57db）。
+
+- dev-design 共同设计化（need 20261209-a641 / spec 20261209-4ad3，PR #358 四票 c266/5b3d/2257/6f2c）：按需选视图（亮牌扩池：三视图 + 状态机，时序入池分册按需增补）+ 概念层分批拍板（clarify 纪律：分批 3–5 问、陈述句优先）+ 走查走不通当场问（设计层当场拍板 / need 缺陷指路 clarify）+ 最终回复当场呈现（图 + 方案 + 逐图说明）+ 拍板记录落盘重入不重问；dev-clarify 新增修订重入支（confirmed need 点名修订回 draft，票 5b3d）。
+
+- fix 现场 worktree 隔离（need 20261213-455d / spec 20261213-0935，验收 20261213-f6c6 passed，PR #371 票 4b7b/9913/a6cb/2580）：dev-implement 入口 fix 票建现场分叉（worktree 命名 fix/ 段、wt_owner 归属映射、双态同步）+ dev-ship 合并后三步清现场收口（fixture 演练终态与拒删面四例集成实证）+ 并发隔离演练（双 fix 现场各自提交各自过门零波及）+ fix 残留集成测试；worktree 命名表与主册共享术语节补 fix/ 段行（词条「fix 现场」v0.13）。
+
+- dev-ship 链序重排：合并候选验收前置到合并门（need 20261211-16cf / spec 20261211-fd5c，PR #360 票 78b8/fbd0，验收 20261211-effc passed）：手动路径对齐编排路径时序；dev-accept 承载触发源扩至 dev-ship 合并确认前调用、重验入口扩为重验声明（票 78b8）；dev-ship 三观测点与 run-mechanics 合回段同款门序落条文（票 ff98，spec 20261219-49c8 / need 20261219-2d51，PR #382，验收 20261219-a258 passed）。
+
+- 验收证据纪律（spec 20261219-740f，验收 20261219-4241 passed；蓝图 v1.65/v1.67）：证据形态按介质分派 + 落盘归档内嵌 + check.sh 证据资产存在性机械门与行为三态测试（PR #376 票 4c23）；证据门收紧为三规则——图片必内嵌、反引号相对路径入校验、有图必内嵌（PR #379 票 4c9f）；机械门跳过纪律模板占位字面假红校验（PR #377 票 6acd）；dev-accept 补预存/环境性判定条文须附参考环境证据、非绿先归因红分流衔接、rejected 判据扩至验收场景 Then 点名的检查命令（票 ddb2，含一轮阻断修复复审）。
+
+- 验收报告升格验收留存档（spec 20261219-5832，验收 20261219-c46a passed，PR #373 票 48fd/fc7e；立新 ADR 替代 ADR 0002 归置裁决）：验收报告升格留存档、清扫不再删除；check.sh spec_residue 残留扫描面收窄（acceptance 移出）；legacy_stream 三条枚举交叉钉点与分档定义成文同批翻转（METHOD / GLOSSARY / concepts 分档口径收窄）；seam 2 静态守卫常驻钉住验收留存档文本契约与机械面钉点。
+
+- 保真三档制（need 20261220-db3f / spec 20261220-f517，验收 20261220-3a5a passed，三票 8268/93bb/bd6c 直推主干批，聚合单 #388）：mock / preview / hifi 三档口径成文（蓝图 §11 + 主册共享术语节「高保真级」「保真档位」「样张」词条，修订记录 v0.24/v0.25）；dev-overview 引用支扩展与判档回退 + 预览级分册回退档定位（票 93bb）；dev-clarify × design-ui 档位判定与双调用方联动接线 + 高保真级规格分册落册（票 8268）；评审标准轴阻断修复：零外部依赖锚换样张节独占字面（票 bd6c）。
+
+- 提交通道判定分册（retro 20261219-f581 采纳批）：docs/standards/commit-channel-selection.md 落册并入索引——[trivial] 限 typo/纯文档、小代码走快通道，消「小修」口径歧义（采纳 B）；dev-retro 出口门禁落采纳项落实形态核验条并补报告「采纳与落实」节、豁免审计条补通道判定细则与钉点同批翻转分册指向（票 1326）。
+
+- 注释标准（spec 20261219-a18b，验收 20261219-267c passed；蓝图 v1.61）：ref-implementation 增补第 8 条「注释只说为什么」（窄例外）+ 注释面行号改锚描述（PR #372 票 ce8b）；dev-accept 补取证纪律——集成级取证命令出具前核套件约束声明（PR #374 票 72d1）。
+
+- 检查面自检与 CI：check.sh all 检查循环前落 engines.node 自检三态（票 bc9b）；regression-gate 拆 unit/e2e 两步，unit 红不再短路 e2e（票 2811）；plugin-install e2e 补 node 版本门 + 失败断言消息带输出尾部、assertGate 收敛 test/e2e/skip-gate.ts 单点（票 1d10）。
+
+### Changed
+
+- 42 条技能 description 按附录 A 收敛为「职责句 + 触发句」两段式（spec 20261219-51cc，验收 20261219-26e5 passed，PR #375 票 fc6f/bcae；蓝图 v1.64）：新增《技能描述写法》分册并登记索引 + 描述结构契约机械门与安装器读链不回归守护。
+
+- dsh npx 回退执行体显式钉版 `0.3.0-rc.4` 替代浮动取版（票 6979，提交 c758418；`src/kernel/dsh-command.ts` 新增 `DSH_PINNED_VERSION`）：npm 对 `@*` 区间在 prerelease-only registry 结构性 ETARGET、CI 冷缓存必红；钉版依据与复核触发点注释在源。dsh-mcp e2e 真跑分支改同款钉版常量（票 63b6，ADR 20261118-ad91 决策 2 补录 supersede）。
+
+- README 与 getting-started 最小闭环对齐 v1.35/v1.55 链序：合并候选验收前置（accept 在合并门前）、ship 内含验收与收口。
+
+- Merge Danger 判定口径修正：判改动功能可逆性，不判流程清理（蓝图 v1.56 §11.8 括注 + concepts 单向门/双向门词条使用对象分层）。
+
+- check.sh 双份对齐：豁免通道软守护块自 assets 反向同步活本。
+
+### Fixed
+
+- engines 自检测试提取锚定失效：pattern 改 match() 置 RSTART（双态）+ 上限形态误拦与 minified fail-open 修复 + 前置键序用例与 --version 失败态补齐（票 bc9b）。
+
+- verify-pack 骨架册第四查三处修复：§11.1 锚组改规格行读取面，消同文遮蔽与修订记录假绿；缺件报错按侧分支报因；主册待回写漂移检出一条并消解（票 36a9）。
+
+- store-sync 守护测试哈希改 node:crypto 内建，清 unit 段平台分叉红因（票 b3c4）。
+
 ## [v0.7.0] - 2026-12-09
 
 ### Added
