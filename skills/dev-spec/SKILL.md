@@ -109,6 +109,7 @@ created: <date>
 3. 批准 → frontmatter `status` 改 `approved`、追加 `approved: <今日>`，
    运行 `.sdlc/check.sh publish <取号返回的路径>`。
    投影按 METHOD「投影约定」执行：config.sh TRACKER=codeup 且会话有 Codeup MCP 工具走 MCP 路径零 REST 配置，其余一律走 REST 适配器同口径，失败警告跳过 exit 0 不阻断。
+   收口批的投影记账随批须含票级 → 聚合单映射行——票无独立单也落绑定行（聚合化后票不单独投影，清扫先于推送时 pre-push 幽灵引用回退查账依赖该行命中；蓝图 §11.4 v1.73）。
    **置位同批核对（retro 20261220-308b；规格 = docs/standards/commit-channel-selection.md 钉点同批翻转节）**：`approved` 置位提交的豁免理由须同批指认批准依据（用户显式确认时点）；收口类会话结束前自查「盘上状态 = 已提交状态」，发现终态置位缺口当会话补齐，不留补提交给下一会话。
 4. **含界面交付的建议（只建议不强制）**：spec 的用户故事或验收场景提及
    界面、页面、原型 → 建议用户"先述标再拆票"：走 /design-brief 链（design-brief →
