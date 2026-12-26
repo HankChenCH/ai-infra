@@ -1,6 +1,6 @@
 ---
 name: dev-overview
-description: 开工前把一张 approved spec 名下的 need、design 与全部工票合成四段方案讲述在会话一次给全，陪用户走查并把暴露的缝隙归置回 spec 与工单。当用户要求出总览、开工前走查、看功能会实现成什么样时使用。
+description: 开工前把一张 approved spec 名下的 need、design 与全部工单合成四段方案讲述在会话一次给全，陪用户走查并把暴露的缝隙归置回 spec 与工单。当用户要求出总览、开工前走查、看功能会实现成什么样时使用。
 ---
 
 # dev-overview：开工前方案讲述合成与走查

@@ -256,13 +256,16 @@ test('dev-overview SKILL.md：收口交互在盘（讲述一次给全交付后�
 
 test('dev-overview SKILL.md：重入三支在盘（读留痕续接收口按变化面重讲 / 回置 draft 重讲一遍新问题清单 / 全覆盖留痕不动）', () => {
   assertAnchored([overviewSkill()], [
-    // 重入三支（spec FR-7 实现决策字面）
-    '读留痕（问题清单拍板记录 + 归置记录）续接收口',
+    // 三支跨箭头整句锚（static-anchor-guard 纪律 1——条件半句必须入锚防碎片遮蔽，评审
+    // 20261226-a336 阻断 1：后果半句碎片钉法下三支条件互换仍绿；字面 = SKILL.md §1.4）
+    '① 既有 draft → 读留痕（问题清单拍板记录 + 归置记录）续接收口',
+    '② 既有 reviewed → 收口前先核对内部找缝定位与盘上票集',
+    '③ 既有 reviewed 且核对全覆盖（无补票）→ 留痕不动（不回置、不重合成）',
+    // 后果细节辅助锚（整句锚的条件-后果配对补强）
     '讲述按变化面重讲受影响段，不重新全量讲述',
     '注明补票回置缘由',
     '重讲一遍 + 新问题清单',
     '回置期间开工门禁照旧拦',
-    '留痕不动',
   ]);
 });
 
@@ -356,12 +359,16 @@ test('负向：dev-overview SKILL.md 澄清级旧口径五锚零命中（保真�
 
 // ── 负向：五节退役词同步面清零（spec 20261226-5078 FR-6 / 票 20261226-7726 验收标准 5–6）──
 // 读取面边界（static-anchor-guard 纪律 5 头注义务）：四文件均无修订记录块，负向打全文。
-// 「样张节」载体语境词退役一律改「样张段落」；「差距清单」清单名退役一律改「问题清单」；
-// dev-overview SKILL.md 另含「五节总览」「固定五节」「全景一行」「全景矩阵」「黄金场景
-// 走查」五条合成形态 / 节名退役词（矩阵内化为合成期动作，讲述语境不作正文节）。design-ui /
-// design-deliver 为评审 20261226-a767 路由补列的镜像载体语境词（v1.74 推迟面）。蓝图 /
-// 主册 / GLOSSARY / docs/skills.md 面由 overview-pitch-static-guard 守护；check.sh overview
-// 节清单归票 20261226-7352；历史知识档与修订块历史行不在守护面。
+// 锚面区分（评审 20261226-a336 建议项补声明）：「样张节」「差距清单」两条载体语境词
+// 在四读取面改前各 ≥1 处命中（改前现状文本实证：design-ui 样张节×2 差距清单×1 /
+// design-deliver 样张节×2 差距清单×0 / 预览级分册样张节×2 差距清单×1 / SKILL.md 旧版
+// 多处），属改后清零型负向；「五节总览」「固定五节」「全景一行」「全景矩阵」「黄金场景
+// 走查」五条合成形态 / 节名退役词在 design-ui / design-deliver / 预览级分册三面改前即
+// 零命中、仅在 dev-overview SKILL.md 旧版命中，在该三面属防回潮型负向（矩阵内化为
+// 合成期动作，讲述语境不作正文节）。design-ui / design-deliver 为评审 20261226-a767
+// 路由补列的镜像载体语境词（v1.74 推迟面）。蓝图 / 主册 / GLOSSARY / docs/skills.md
+// 面由 overview-pitch-static-guard 守护；check.sh overview 节清单归票 20261226-7352；
+// 历史知识档与修订块历史行不在守护面。
 
 test('负向：dev-overview SKILL.md、预览级分册与 design-ui / design-deliver 五节退役词七锚零命中（合成形态 / 节名 / 清单名 / 载体语境词退役）', () => {
   assertRetiredAbsent([overviewSkill(), booklet(), designUiSkill(), designDeliverSkill()], [
