@@ -43,7 +43,8 @@
 // 翻转，防回潮）。docs/overviews/ 过程档、docs/specs、docs/needs、docs/research 历史知识档
 // 与蓝图修订块历史行不在守护面（历史记录不回改；spec 20261226-5078「有意变更留痕」节口径；
 // 蓝图 / 主册 / GLOSSARY / docs/skills.md 面由 overview-pitch-static-guard 守护，check.sh
-// overview 节清单归票 20261226-7352）。
+// overview 节清单归票 20261226-7352，其字面锚随该票节清单翻转同批落盘——见文件尾 check.sh
+// 双份锚组）。
 //
 // 红证义务（docs/standards/static-anchor-guard.md 纪律 5）：每个正向锚逐处删除须红、每个
 // 负向锚逐个写回须红、哈希锚任一字节漂移须红——反向审计证据记票 Progress（讲述形态重写
@@ -411,4 +412,32 @@ test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.m
     return actual === expected ? [] : [`${rel} 哈希漂移：期望 ${expected}，实际 ${actual}（澄清级规格一字不动，除非工票显式拍板改澄清级并更新本锚）`];
   });
   assert.deepEqual(drifted, [], `澄清级规格被改动（need D3 一字不动）：${drifted.join('；')}`);
+});
+
+// ── check.sh overview 节清单字面锚（seam ① 新增锚，spec 20261226-5078 修订三路由注：
+// 随票 20261226-7352 节清单翻转同批落盘；锚形态先例 run-mechanics-gate-discipline 锚
+// check.sh）──
+// 守护面 = 活本 .sdlc/check.sh 与双份副本 skills/setup-workspace/assets/check.sh：留痕
+// 节清单字面各恰一处（唯一出现钉法），五节旧清单字面零命中（旧节清单回潮即红）。红绿
+// 双证：翻转前正向锚缺、负向锚命中（本组用例红），节清单翻转后转绿。
+
+const liveCheck = (): Surface => ({
+  label: '.sdlc/check.sh（活本）',
+  text: read(path.join('.sdlc', 'check.sh')),
+});
+const assetCheck = (): Surface => ({
+  label: 'skills/setup-workspace/assets/check.sh（双份副本）',
+  text: read(path.join('skills', 'setup-workspace', 'assets', 'check.sh')),
+});
+
+test('check.sh overview 节清单为留痕节清单字面（活本与 assets 双份各恰一处：问题清单拍板记录|归置记录）', () => {
+  assertAnchored([liveCheck(), assetCheck()], [
+    'check_sections "$file" "问题清单拍板记录|归置记录"',
+  ]);
+});
+
+test('check.sh overview 五节清单字面退役（活本与 assets 双份零命中——旧节清单回潮即红）', () => {
+  assertRetiredAbsent([liveCheck(), assetCheck()], [
+    '全景一行|全景矩阵|黄金场景走查|样张|差距清单',
+  ]);
 });

@@ -903,7 +903,7 @@ cmd_validate() {
       ticket_cycles >/dev/null 2>&1 || err "工单依赖存在环：$(ticket_cycles | sed 's/^CYCLE //')"
       ;;
     overview)
-      check_sections "$file" "全景一行|全景矩阵|黄金场景走查|样张|差距清单"
+      check_sections "$file" "问题清单拍板记录|归置记录"
       spec_id="$(fm_get "$file" spec)"
       if [ -n "$spec_id" ]; then
         artifact_file spec "$spec_id" >/dev/null 2>&1 || err "关联 spec $spec_id 不存在"
