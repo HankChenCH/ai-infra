@@ -1,8 +1,9 @@
 ---
 id: 20261226-1a25
-status: confirmed
+status: fulfilled
 confirmed: 2026-12-26
 created: 2026-12-26
+fulfilled: 2026-12-26
 ---
 # dev-overview 走查讲标化：会话内完整方案讲述
 
