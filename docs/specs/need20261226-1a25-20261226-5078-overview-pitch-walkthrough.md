@@ -1,7 +1,8 @@
 ---
 id: 20261226-5078
-status: approved
+status: done
 approved: 2026-12-26
+done: 2026-12-26
 need: 20261226-1a25
 round: 1
 created: 2026-12-26
