@@ -33,7 +33,14 @@
 //
 // 反向审计边界（纪律 5）：本测试落盘批执行——逐处删除每个正向锚词的每一处出现须红、逐个
 // 写回每个负向锚到其守护读取面须红，红证留票 Progress；守护范围不含 dev-overview
-// SKILL.md 与 check.sh overview 节清单（归票 20261226-7726 实现批翻转）。
+// SKILL.md 与 check.sh overview 节清单（归票 20261226-7726 / 20261226-7352 实现批翻转）。
+// 评审修复批补列推迟同步面（grep 实证在盘、仍不在本测试守护面）：design-ui / design-deliver
+// SKILL.md 正文四处镜像载体语境词（归 7726）、docs/METHOD.md + assets/METHOD.md 双份
+// validate 行「总览五节」句（归 7352）、skills/setup-workspace/assets/check.sh 五节清单
+// 副本（归 7352 双份同批）。
+// 次数钉法局限声明（纪律 2）：修订块要点词锚「四段讲述」「留痕降级」在 v1.74 行内多处
+// 出现，不承载逐处删除红义务——本用例契约由溯源强钉（v1.74 / need / spec / 票号独占
+// 字面）承载。
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -100,7 +107,7 @@ function sectionBetween(full: string, startHeading: string, endHeading: string, 
 }
 
 const section8Overview = sectionBetween(blueprint, '### 决策点全表', '## 9.', `${blueprintRel}（§8 决策点全表）`);
-const section1126 = sectionBetween(blueprint, '### 11.26', '## 12.', `${blueprintRel}（§11.26 dev-overview）`);
+const section1126 = sectionBetween(blueprint, '### 11.26', '### 11.27', `${blueprintRel}（§11.26 dev-overview）`);
 
 /** 从行集合中抽含锚的唯一行（表格行 / 词条行钉法）；零条或多条命中即抛错。 */
 function uniqueLineContaining(surface: Surface, needle: string, label: string): Surface {

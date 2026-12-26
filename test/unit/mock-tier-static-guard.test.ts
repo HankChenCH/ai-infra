@@ -111,7 +111,7 @@ const section65 = sectionBetween(blueprint, '### 6.5', '### 6.6', `${blueprintRe
 const section1113 = sectionBetween(blueprint, '### 11.13', '### 11.14', `${blueprintRel}（§11.13 dev-clarify）`);
 const section1122 = sectionBetween(blueprint, '### 11.22', '### 11.23', `${blueprintRel}（§11.22 design-ui）`);
 const section1123 = sectionBetween(blueprint, '### 11.23', '### 11.24', `${blueprintRel}（§11.23 design-deliver）`);
-const section1126 = sectionBetween(blueprint, '### 11.26', '## 12.', `${blueprintRel}（§11.26 dev-overview）`);
+const section1126 = sectionBetween(blueprint, '### 11.26', '### 11.27', `${blueprintRel}（§11.26 dev-overview）`);
 
 /** 从行集合中抽含锚的唯一行（表格行 / 词条行钉法）；零条或多条命中即抛错。 */
 function uniqueLineContaining(surface: Surface, needle: string, label: string): Surface {
