@@ -18,7 +18,7 @@
 | [dev-clarify](../skills/dev-clarify/SKILL.md) | 想法 → need：方法论亮牌路由 + 校准阶梯，原型调研就地联动 design-ui 出高保真原型、定稿留档 assets，开放问题三路归置清零 |
 | [dev-spec](../skills/dev-spec/SKILL.md) | need/对话 → spec：固定模板，验收场景带 FR 追溯（孤儿报错），round 1 圈风险最大的最小范围 |
 | [dev-plan](../skills/dev-plan/SKILL.md) | spec → 工票：tracer-bullet 垂直切片，`blocked-by` 阻塞边 |
-| [dev-overview](../skills/dev-overview/SKILL.md) | 开工前总览：need/spec/design 与名下工票合成五节总览、走查归置缝隙；样张 UI 分支按保真三档制出样（assets 存在即引用 / 判档联动生成 / 预览级回退兜底）并联动打开；名下票 ≥2 的 spec 须 reviewed 总览才准开工（单票豁免） |
+| [dev-overview](../skills/dev-overview/SKILL.md) | 开工前方案讲述：need/spec/design 与名下工票合成四段讲述一次给全（结论先行开场 / 旅程轴分端 / 样张段落 / 末尾收口）、问题清单拍板归置缝隙，留痕降级（frontmatter + 拍板记录 + 归置记录，讲述正文不落盘）；样张 UI 分支按保真三档制出样（assets 存在即引用 / 判档联动生成 / 预览级回退兜底）讲述交付后集中打开；名下票 ≥2 的 spec 须 reviewed 留痕才准开工（单票豁免） |
 | [dev-implement](../skills/dev-implement/SKILL.md) | 按票实现：入口校验状态与依赖（fix 票默认建隔离现场 + 物化过门，豁免/重入分叉），出口跑全量检查 |
 | [dev-review](../skills/dev-review/SKILL.md) | 三轴评审：标准轴（写得对不对）+ Spec 轴（做的是不是要的）+ 安全轴（是否引入安全缺陷），三轴阻断清零才放行 |
 | [dev-ship](../skills/dev-ship/SKILL.md) | 交付：合并候选验收前置（调 dev-accept，passed 才卡合并门，rejected 指路 dev-fix）、PR 三节模板（Summary / Evidence / Merge Danger）、合并、工票 done、passed 收口序列承载、fix 票合并后清现场三步（报告回主工作区 → 票 done → 清现场） |

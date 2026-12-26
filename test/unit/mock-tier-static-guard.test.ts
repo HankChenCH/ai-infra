@@ -111,7 +111,7 @@ const section65 = sectionBetween(blueprint, '### 6.5', '### 6.6', `${blueprintRe
 const section1113 = sectionBetween(blueprint, '### 11.13', '### 11.14', `${blueprintRel}（§11.13 dev-clarify）`);
 const section1122 = sectionBetween(blueprint, '### 11.22', '### 11.23', `${blueprintRel}（§11.22 design-ui）`);
 const section1123 = sectionBetween(blueprint, '### 11.23', '### 11.24', `${blueprintRel}（§11.23 design-deliver）`);
-const section1126 = sectionBetween(blueprint, '### 11.26', '## 12.', `${blueprintRel}（§11.26 dev-overview）`);
+const section1126 = sectionBetween(blueprint, '### 11.26', '### 11.27', `${blueprintRel}（§11.26 dev-overview）`);
 
 /** 从行集合中抽含锚的唯一行（表格行 / 词条行钉法）；零条或多条命中即抛错。 */
 function uniqueLineContaining(surface: Surface, needle: string, label: string): Surface {
@@ -191,10 +191,10 @@ test('蓝图修订块：v1.72 版本行注明 need 20261220-db3f / spec 20261220
   ]);
 });
 
-test('蓝图版本行随最新修订升至 1.73', () => {
-  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.73，复盘
-  // 20261221-f6b7 采纳项落实——收口批投影记账票级映射行与发布判据轮询，票 20261221-3169）
-  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.73']);
+test('蓝图版本行随最新修订升至 1.74', () => {
+  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.74，
+  // dev-overview 走查讲标化治理先行——四段讲述形态规格落册与留痕降级，票 20261226-49e3）
+  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.74']);
 });
 
 // ── 正向：蓝图 §8 dev-overview 出口 cell（联动出样契约与变更范围注记）──
@@ -205,8 +205,8 @@ test('蓝图 §8 dev-overview 行：样张 UI 分支联动出样契约与「desi
     '样张链路',
     // 变更范围注记
     '「design-\\* 出口只指路不自动串联」约定就 overview 样张链路有意变更',
-    // 引用优先支（跨箭头整句，static-anchor-guard 纪律 1）
-    'assets 存在（need 名下留档原型或 design 产物 assets，同位同权）→ 样张节直接引用 + 不联动不重做',
+    // 引用优先支（跨箭头整句，static-anchor-guard 纪律 1；载体语境词随 v1.74 讲述形态改写）
+    'assets 存在（need 名下留档原型或 design 产物 assets，同位同权）→ 样张段落直接引用 + 不联动不重做',
     // 判档两支整句
     '无留档原型 → 判档：有样式依赖可同源 → 就地联动 design-ui 生成高保真级样张',
     'greenfield 或依赖对齐不可用 → 亮牌降预览级 → 就地联动 design-ui 生成预览级样张',
@@ -247,7 +247,7 @@ test('蓝图 §11.13 dev-clarify 条目：决策点② 定稿批留档指针在�
 
 test('蓝图 §11.26 dev-overview 条目：三档制规格句在场（高保真级首选档 / 预览级回退档 / 留档物形态）', () => {
   assertAnchored([section1126], [
-    '样张节（UI 分支三档制规格）',
+    '样张段落（UI 分支三档制规格）',
     '高保真级首选档——有样式依赖项目的出样档',
     '与目标项目同款依赖同源样式、项目内临时入口 dev server 运行、留档物为源码快照 + 运行说明',
     '规格沿高保真级规格分册',
@@ -273,19 +273,20 @@ test('蓝图 §11.26 dev-overview 条目：预览级九要素在场（结构级�
 test('蓝图 §11.26 dev-overview 条目：出样次序（引用优先 + 判档）三支整句与兜底标注在场', () => {
   assertAnchored([section1126], [
     '出样次序（引用优先 + 判档判定）',
-    '① assets 存在（need 名下留档原型或 design 产物 assets，同位同权）→ 样张节直接引用不自产，不联动不重做',
-    '复述分叉：design 档走查时就地调 design-deliver 复述设计理念与使用方法，need 档样张节自述使用方法与拍板要点',
-    '走查发现原型与 spec 出入 → 差距清单三路归置（回 dev-spec），不现场改原型、不现场重出样',
+    '① assets 存在（need 名下留档原型或 design 产物 assets，同位同权）→ 样张段落直接引用不自产，不联动不重做',
+    '复述分叉：design 档走查时就地调 design-deliver 复述设计理念与使用方法，need 档样张段落自述使用方法与拍板要点',
+    '走查发现原型与 spec 出入 → 问题清单三路归置（回 dev-spec），不现场改原型、不现场重出样',
     '② 无留档原型 → 判档：有样式依赖可同源 → 用 Skill 工具就地联动 design-ui 生成高保真级样张（调用携带 spec 编号与样张范围并声明档位）',
     'greenfield 或依赖对齐不可用 → 亮牌降预览级：就地联动 design-ui 生成预览级样张',
-    '③ 联动被拒或不可用 → overview 自产预览级兜底，差距清单标注「样张未经基线背书」，走查不中断',
+    '③ 联动被拒或不可用 → overview 自产预览级兜底，问题清单标注「样张未经基线背书」，走查不中断',
     '每支联动一次尝试，被拒不重试直落兜底',
   ]);
 });
 
-test('蓝图 §11.26 dev-overview 条目：联动打开句在场（执行会话主动打开呈现，命令文案不是默认交付形态）', () => {
+test('蓝图 §11.26 dev-overview 条目：联动打开句在场（讲述交付后集中打开全部样张，命令文案不是默认交付形态）', () => {
   assertAnchored([section1126], [
-    '走查到样张节或联动交付时执行会话主动打开呈现',
+    '讲述交付后集中打开全部样张',
+    '执行会话主动打开呈现',
     '命令文案不是默认交付形态',
     '回退给打开命令并说明原因',
   ]);
@@ -299,9 +300,9 @@ test('蓝图 §11.26 dev-overview 条目：章程改写句在场（保真三档�
     '预览级「零外部依赖」口径就联动生成支被 spec 20261220-f517 有意推翻',
     '高保真级复用目标项目既有依赖树与样式配置，mock/stub 不接真数据禁令保留',
     '预览级转回退档（greenfield / 依赖对齐不可用时亮牌降档）',
-    '「禁高保真视觉稿」旧口径就样张节废止',
+    '「禁高保真视觉稿」旧口径就样张段落废止',
     '不引入新范围承诺',
-    '样张里未决格子以决策点形式逐个指回差距清单，拍板落回 spec 与工单而不是总览里',
+    '样张里未决格子以决策点形式逐个指回问题清单，拍板落回 spec 与工单而不是讲述里',
     '挂真路由为亮牌制可选支路',
     '用完即弃不进提交',
   ]);
