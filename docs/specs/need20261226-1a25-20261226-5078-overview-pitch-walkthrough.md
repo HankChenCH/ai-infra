@@ -109,10 +109,15 @@ created: 2026-12-26
 
 - seam ① 静态守护翻转：overview-preview-tier-static-guard.test.ts 锚词随讲述语境
   翻转 + 新增锚（讲述四段 / 一次给全 / 问题清单收口 / 矩阵内化 / 留痕模板 /
-  check.sh 节清单字面）；红绿循环先改文本观察红再收口（db3f 先例：守护红兜住后按
-  用例名反查翻齐）；反向审计证据记票 Progress。
+  check.sh 节清单字面——该字面锚随票 20261226-7352 节清单翻转同批落盘，届时落锚
+  避免打红未翻转门禁；seam ③④ 双侧 fixture 亦归 7352 批）；红绿循环先改文本观察红
+  再收口（db3f 先例：守护红兜住后按用例名反查翻齐）；反向审计证据记票 Progress。
 - seam ② 对账面：蓝图 §11.26 / §8 修订行 grep 可核；GLOSSARY 双份一致（既有双副本
-  校验测试）；docs/skills.md 与包内编目一致（verify-pack 三查）。
+  校验测试）；docs/skills.md 与包内编目一致（verify-pack 三查）；旧套件等价迁移测试
+  钉点随被守护文本同批翻转（skills/setup-workspace/tests/ 面——dev-overview 旧五节
+  文本钉点归票 20261226-7726、check.sh validate 行为与 METHOD 句夹具归票
+  20261226-7352；钉点随批翻转先例 20261219-48fd / 20261219-fc7e，评审 a767 复审与
+  7726 出口门禁实测补枚举）。
 - seam ③ validate 红绿实测：留痕模板 fixture validate 过；五节旧模板 fixture
   validate 不过（节清单翻转双向实证）。
 - seam ④ 门禁零改动 fixture 实测：留痕文件 draft/reviewed 两态走 overview_gate——
@@ -191,3 +196,11 @@ created: 2026-12-26
   METHOD「无总览口径行」）并路由同步面（镜像语境词归 7726、METHOD 双份与
   assets/check.sh 副本归 7352）；修订不降级，spec 保持 approved（无人值守按流程
   纪律自主修订留痕，dev-retro 可审计）。
+- spec 修订二（2026-12-26，无人值守，7726 出口门禁实测留痕）：测试决策 seam ② 补
+  枚举旧套件等价迁移测试钉点（skills/setup-workspace/tests/ 面——test_migration.py
+  五钉断言 dev-overview 旧五节文本归 7726 随批翻转、legacy_stream.py 夹具归 7352，
+  钉点随被守护文本同批翻转先例 20261219-48fd / 20261219-fc7e）；7726 票改动面随批
+  扩展（修订不降级，spec 保持 approved）。
+- spec 修订三（2026-12-26，无人值守，评审 a336 建议项留痕）：测试决策 seam ① 补
+  路由注——check.sh 节清单字面锚与 seam ③④ 双侧 fixture 归票 20261226-7352 同批
+  落盘（实现路由与 spec 正文对齐，修订不降级，spec 保持 approved）。
