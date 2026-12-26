@@ -76,7 +76,8 @@ created: 2026-12-26
 - **check.sh validate 一处同步（FR-6）**：overview 分支 check_sections 节清单从
   五节清单改为留痕节清单（探索实证：L906 为 overview 节清单唯一调用点，publish 侧
   无节校验）；状态机表（draft/reviewed 合法态）、overview_gate、名下关系、claim
-  取号零改动。
+  取号零改动；skills/setup-workspace/assets/check.sh 为活本双份副本（同节清单在盘，
+  评审 grep 实证补列），节清单翻转同批双份同步。
 - **重入三支（FR-7）**：① 留痕 draft 在盘重入 = 读留痕（问题清单 + 归置记录）续接
   收口，讲述按变化面重讲受影响段，不重新全量讲述；② reviewed 后补票 = 回置 draft
   （frontmatter 翻转并注明缘由）、重讲一遍 + 新问题清单，差距清零后显式确认重置
@@ -94,9 +95,12 @@ created: 2026-12-26
   清单」等在 dev-overview SKILL.md 全文零命中）；红证义务沿 static-anchor-guard
   纪律 5。
 - **零改动声明**：dev-clarify SKILL.md 与 references/prototype.md 零改动（哈希钉
-  在盘）；design-ui / design-deliver 条目与文本零改动（联动契约不含五节语境，控制权
-  交接语义不变）；check.sh 门禁/状态机/名下关系零改动；dev-plan 出口衔接语义零改动
-  （免点名链式进入、单票豁免照旧）；METHOD 无总览口径行（grep 实证归实现票）。
+  在盘）；design-ui / design-deliver 条目联动契约与控制权交接语义零改动（正文四处
+  镜像载体语境词评审 grep 实证在盘——「不含五节语境」前提失实修正，其文本翻转归票
+  20261226-7726 同步面）；check.sh 门禁/状态机/名下关系零改动；dev-plan 出口衔接语义
+  零改动（免点名链式进入、单票豁免照旧）；METHOD validate 命令行含「总览五节」字样
+  （docs/METHOD.md:123 + assets/METHOD.md:123 双份，评审 grep 实证——「无总览口径行」
+  断言失实修正），翻转随票 20261226-7352 节清单变更同批双份同步。
 - **有意变更留痕**：spec 0014 就总览产物形态（五节合成文档）被本 spec 推翻（讲述
   形态 + 留痕降级）——spec 0014 不回改，变更依据以本 spec 为准，蓝图修订记录留痕
   （8685 先例同款）。
@@ -182,3 +186,8 @@ created: 2026-12-26
 - 行业调研（2026-12-26 会话内，四主线：金字塔原理 / story mapping / tell–show–tell /
   agent plan mode）为 need 依据材料，未触发 dev-research 落盘报告——spec 实现决策
   不引用报告编号（无在盘报告可引）。
+- spec 修订（2026-12-26，无人值守评审修复批留痕，评审报告 20261226-a767 三轴实证）：
+  零改动声明两处失实按事实修正（design-ui / design-deliver「不含五节语境」、
+  METHOD「无总览口径行」）并路由同步面（镜像语境词归 7726、METHOD 双份与
+  assets/check.sh 副本归 7352）；修订不降级，spec 保持 approved（无人值守按流程
+  纪律自主修订留痕，dev-retro 可审计）。
