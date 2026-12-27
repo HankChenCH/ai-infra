@@ -30,6 +30,9 @@ interface GateRow {
   precondition: string;
   status: string;
   files: string[];
+  /** 门形：'assertGate'（单点 helper 引入形）/ 'inline-git'（unit 面内联门形——
+   * gitAvailable 门函数 + t.skip 标注 + 测试体内联 return，无 skip-gate.ts 引入）。 */
+  gateStyle: 'assertGate' | 'inline-git';
 }
 
 // 解析分册「门覆盖面与守护」节的门清单表：| 环境前置 | 现状 | 承载文件 |
@@ -46,7 +49,8 @@ function parseGateTable(markdown: string): GateRow[] {
       `分册门清单行应有三列（环境前置/现状/承载文件），实际：${line}`,
     );
     const files = [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((token) => token.endsWith('.test.ts'));
-    rows.push({ precondition: cells[0], status: cells[1], files });
+    const gateStyle = cells[1].includes('内联门形') ? 'inline-git' : 'assertGate';
+    rows.push({ precondition: cells[0], status: cells[1], files, gateStyle });
   }
   return rows;
 }
@@ -79,6 +83,7 @@ test('分册门清单内每个带门文件的每个测试都过单点门：文�
   const missing: string[] = [];
   for (const row of parseGateTable(markdown)) {
     if (!row.status.includes('带门') || row.status.includes('待补门')) continue; // 待补门/无门行不要求
+    if (row.gateStyle === 'inline-git') continue; // 内联门形行由下方独立断言块判定（不要求 skip-gate.ts 引入）
     for (const token of row.files) {
       const file = resolveListedFile(token);
       if (file === undefined) {
@@ -99,6 +104,40 @@ test('分册门清单内每个带门文件的每个测试都过单点门：文�
     }
   }
   assert.deepEqual(missing, [], `门清单缺门（docs/standards/node-test-skip-gate.md 门清单有文件未带门）：\n${missing.join('\n')}`);
+});
+
+// 内联门形行（unit 面集成型测试的 gitAvailable 前置门，先例 check-sh-engines-selfcheck.test.ts）：
+// 门形与 assertGate 单点收敛形不同——unit 侧自写门函数（返回 boolean）+ t.skip 只标注 +
+// 测试体内联 return 截断。判定三锚：gitAvailable 定义、if (!gitAvailable()) 前置调用、
+// t.skip( 标注。局限头注：return 截断形态不机械钉（skip-后-return 的跨行形态因写法而异，
+// 机械锚会误伤等价写法），靠分册「纪律」节 + 本断言报错文案引导；清单行在册即被本块覆盖，
+// 行文括注中的先例名不得用反引号包 .test.ts token（会被 files 提取误抓为承载文件）。
+test('分册门清单内联门形行的承载文件须自带 gitAvailable 门：门函数定义 + 前置调用 + t.skip 标注，缺任一即红并报文件名', () => {
+  const markdown = fs.readFileSync(path.join(packageRoot, HANDBOOK_REL), 'utf8');
+  const missing: string[] = [];
+  for (const row of parseGateTable(markdown)) {
+    if (row.gateStyle !== 'inline-git' || row.status.includes('待补门')) continue;
+    for (const token of row.files) {
+      const file = resolveListedFile(token);
+      if (file === undefined) {
+        missing.push(`${token}（内联门形行标注带门，但文件不存在——承载文件移动/改名时须同步分册清单）`);
+        continue;
+      }
+      const source = fs.readFileSync(file, 'utf8');
+      if (!/function\s+gitAvailable\s*\(/.test(source)) {
+        missing.push(`${path.relative(packageRoot, file)}（环境前置「${row.precondition}」内联门形须本文件定义 gitAvailable 门函数——返回 boolean，不得依赖外部 helper）`);
+        continue;
+      }
+      if (!/if\s*\(\s*!gitAvailable\(\)\s*\)/.test(source)) {
+        missing.push(`${path.relative(packageRoot, file)}（内联门形须以 if (!gitAvailable()) 前置门调用；环境不对时 t.skip('报因：…') 只标注、下一行内联 return 截断，写法见分册「纪律」节）`);
+        continue;
+      }
+      if (!/t\.skip\s*\(/.test(source)) {
+        missing.push(`${path.relative(packageRoot, file)}（内联门形须 t.skip('报因：…') 只标注——skip 不截断，截断靠下一行 return，纪律见分册）`);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], `门清单内联门形缺门要素（docs/standards/node-test-skip-gate.md）：\n${missing.join('\n')}`);
 });
 
 test('assertGate 定义全仓唯一（收敛态：唯一定义在 test/e2e/skip-gate.ts）', () => {

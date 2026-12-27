@@ -73,7 +73,12 @@ created: 2026-12-27
 function makeFixture(t: TestContext, tickets: Array<{ file: string; status: string }>): string {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'l4-guard-hook-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  spawnSync('git', ['init', '-q'], { cwd: root });
+  const init = spawnSync('git', ['init', '-q'], { cwd: root });
+  assert.equal(
+    init.status,
+    0,
+    `fixture git init 失败（git 门应已拦截环境问题，此处失败为 fixture 自身缺陷）：status=${init.status}，stderr=${init.stderr}`,
+  );
   fs.mkdirSync(path.join(root, '.sdlc', 'hooks'), { recursive: true });
   fs.copyFileSync(LIVE_HOOK, path.join(root, '.sdlc', 'hooks', 'l4-guard.sh'));
   fs.chmodSync(path.join(root, '.sdlc', 'hooks', 'l4-guard.sh'), 0o755);
@@ -115,6 +120,10 @@ function assertDenied(
   res: { status: number | null; stdout: string; stderr: string },
 ): void {
   assert.equal(res.status, 0, `${where}：hook 退出码应为 0`);
+  assert.ok(
+    res.stdout.trim().length > 0,
+    `${where}：deny 应有 stdout JSON（实际 stdout 为空——多为 hook 异常提前退出放行，stderr：${res.stderr.trim() || '（空）'}）`,
+  );
   const lines = res.stdout.trim().split('\n');
   assert.equal(lines.length, 1, `${where}：deny 应为 stdout 单行 JSON（实际 ${lines.length} 行）`);
   const verdict = JSON.parse(lines[0]) as { permissionDecision?: string };
@@ -183,4 +192,16 @@ test('过渡窗混合形态：老路径非在办 + 新路径 in-progress 仍放�
     { file: NEW_TICKET, status: 'in-progress' },
   ]);
   assertAllowed('混合形态', runHook(root, 'Edit'));
+});
+
+test('过渡窗混合形态：老路径 in-progress + 新路径非在办仍放行（非在办新票不遮蔽老票）', (t: TestContext) => {
+  if (!gitAvailable()) {
+    t.skip('报因：git 不可用，fixture 仓建不起来（环境问题，非回归）');
+    return;
+  }
+  const root = makeFixture(t, [
+    { file: OLD_TICKET, status: 'in-progress' },
+    { file: NEW_TICKET, status: 'implemented' },
+  ]);
+  assertAllowed('对称混合形态', runHook(root, 'Edit'));
 });
