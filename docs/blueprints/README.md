@@ -37,7 +37,7 @@
 | `test/`（unit / e2e） | maintenance | node:test 全量门（`pnpm test`） |
 | `.sdlc/` | maintenance | 本仓库自宿主门禁：check.sh、config.sh、hooks、trackers 适配器 |
 | `package.json` / `tsconfig.json` | maintenance | 包清单与编译拍板（tsconfig 头注释是拍板权威记录） |
-| `docs/` | 共享 | 流程产物目录：`features/` 一需求一文件夹（`docs/features/<needId>-<slug>/`，谱系产物平铺其中）+ 独立调研 `research/`（挂 need 谱系的调研落需求文件夹）+ 横切顶层（retros / adr / sessions / standards）+ standards/ 分册 + METHOD.md（流程规则唯一来源） |
+| `docs/` | 共享 | 流程产物目录：`features/` 一需求一文件夹（`docs/features/<needId>-<slug>/`，谱系产物平铺其中）+ 独立调研 `research/`（挂 need 谱系的调研落需求文件夹）+ 横切顶层（retros / adr / sessions / standards / arch）+ standards/ 分册 + METHOD.md（流程规则唯一来源） |
 | `GLOSSARY.md` / `AGENTS.md` / `CODING_STANDARDS.md` | 共享 | 术语表、哨兵块与门禁入口说明、编码标准索引 |
 
 ## 关键决策关联
@@ -83,7 +83,7 @@
 - **保真档位（澄清级 / 预览级 / 高保真级）** —— 原型与样张的三档规格：澄清级 = dev-clarify 校准阶梯用，JBGE（≤200 行、单文件零依赖、样式只做状态可见性）——样品是提问工具，防澄清跑偏成审美评审；预览级 = 回退档，greenfield 或依赖对齐不可用时的走查样张与 design-ui 手动形态（brief 述标链）原型用——≥2 个结构级变体 + 切换器（按钮 + 键盘 ←/→）、高密度假数据、贴近目标项目组件观感，行数上限放开改文件数上限（≤5 文件，`ls | wc -l` 可核），零外部依赖与临时目录/用完即弃口径沿两档制；高保真级 = 首选档，dev-clarify 原型调研联动与 dev-overview 联动生成支用（有样式依赖项目）——分析既有界面与样式体系（单页面 + 直接共享样式）、复用项目既有依赖树、mock/stub 不接真数据、项目内临时入口 dev server 运行、留档物源码快照 + 运行说明落需求文件夹 assets/<need-id>/（首次出现：need 20261205-d1eb，两档制随 spec 20261205-8685 定稿；三档制随 need 20261220-db3f 扩档、spec 20261220-f517 治理先行对齐）。
 - **设计基线** —— 项目级设计语言标准：落 docs/standards/ 设计标准分册（按平台分文件）并登记 CODING_STANDARDS.md 索引，由 design-baseline 技能建立与跟随；存在时界面设计须先读基线，偏离须逐条声明理由（首次出现：need 0013）。
 - **架构基线** —— 项目级架构的执行规范分册：落 docs/standards/architecture.md 单册并登记 CODING_STANDARDS.md 索引，由 arch-baseline 技能建立与跟随；存在时架构决策须先读基线，偏离须逐条落模块与证据；与设计基线同机制，语义分工 = 蓝图汇合现状（理解入口）、基线立执行规范（约束）（首次出现：need 20261206-cba5）。
-- **架构审查** —— arch-* 套件在项目实施期的对照动作：手动随时触发（arch-review，报告为无 need 谱系的独立审查档，不入需求文件夹，落点待拍板）或经 dev-accept 验收对照（结论进验收报告既有形态）；结论逐条落模块与证据，偏离项开 dev-fix 票回实现链（首次出现：need 20261206-cba5）。
+- **架构审查** —— arch-* 套件在项目实施期的对照动作：手动随时触发（arch-review，报告为无 need 谱系的独立审查档，不入需求文件夹，落顶层横切目录 docs/arch/）或经 dev-accept 验收对照（结论进验收报告既有形态）；结论逐条落模块与证据，偏离项开 dev-fix 票回实现链（首次出现：need 20261206-cba5）。
 - **时间戳派生 ID** —— 产物编号方案（need 0014 拍板）：号由创建时刻的时间戳加随机段派生（如 `20261104-a3f2`），不依赖目录现存文件或 tracker map 推导；多会话并发取号与清扫后不复用由格式本身保证，旧四位纯数字纪元止于存量产物，新旧格式可区分（首次出现：need 0014）。
 - **谱系前缀** —— 产物归属上级谱系的标记（need 0014 拍板）：features 布局起文件名去 ID 化，谱系归属锚 = 需求文件夹成员资格（`docs/features/<needId>-<slug>/`），frontmatter 父引用字段为权威记录；原文件名 ID 前缀形态（父产物号作前缀、后接本产物时间戳派生段，如 `spec0017-20261104-a3f2-slug.md`，按号即读归属）随布局切换退役，最小覆盖 spec 派生工票、其余父子关系按同一原则扩展的口径不变（首次出现：need 0014）。
 - **值守模式** —— dev-execute 开工确认点选的运行中决策归属模式，与并行档位点选正交：有人值守（默认）运行中决策点全部停下问人，无人值守除合并到主分支与验收二轮 rejected 待判断停点外全部决策点由大模型自主选优（首次出现：need 20261107-873f）。

@@ -7,7 +7,7 @@
 
 # SDLC 技能集设计蓝图
 
-> 版本 1.75 · 2026-12-27（初版 1.0 · 2026-10-25）· 本文档是这套技能集的唯一设计真相源。
+> 版本 1.76 · 2026-12-27（初版 1.0 · 2026-10-25）· 本文档是这套技能集的唯一设计真相源。
 >
 > **v1.1 修订记录（setup-workspace 实现前定稿）**：§5.2 新增 docs/standards/，升级 GLOSSARY.md 与 CODING_STANDARDS.md 语义；§5.3 哨兵块文本更新（去 src/ 假定，增 GLOSSARY 与标准索引引用）；§5.4 ticket 允许 in-progress 重入、all 增加零检查命令行为与 RUN_PREFIX 包裹、publish 适配器缺失行为；§5.5 config.sh 新增 BASE_REF / RUN_ENV / RUN_PREFIX / PKG_MGR / CODE_DIRS；§6.1 增列表字段单行注记；§11.1 setup-workspace 规格全面细化（智能体识别、单仓/monorepo、环境探测、标准导入、按需加载）；§13.1 附件分 assets/ 与 references/ 两类；§14 starters 定稿落点与新增待定项。实现期间补记：轻门禁由 pre-commit 修正为 **commit-msg** hook（git 时点事实：pre-commit 阶段消息未写入，机械校验无从执行）。
 >
@@ -103,6 +103,7 @@
 > **v1.73 修订记录（复盘 20261221-f6b7 采纳项落实——收口批投影记账票级映射行与发布判据轮询，2026-12-21，复盘 20261221-f6b7 / 票 20261221-3169）**：复盘三项采纳中之 2/3（采纳 1 为 AGENTS.md 门禁命令行修正，纯文档走 [trivial] 文档通道，不在本版范围）。① §11.4 dev-spec 门禁行与 §11.9 dev-accept 出口行补票级记账义务：收口批的投影记账随批须含票级 → 聚合单映射行——票无独立单也落绑定行（聚合化后票不再单独投影；票文件 gitignore 清扫先于推送时，pre-push 幽灵引用回退查账依赖该行命中。首例 = v0.8.0 发布前置补账 01089fb：三票 20261220-8268/93bb/bd6c 撞门后补行解堵）（本版）。② §11.15 dev-release 检查单第 5 步补判据形态：npm registry 类判据（如 `npm view` 返回新版本）须轮询重试至命中或超时（建议间隔 20s）——registry 传播延迟可达数分钟，单发非命中不判失败（实证：v0.8.0 发布 `npm view` 前 12 次轮询 0.7.0、第 13 次命中 0.8.0，传播约 4 分钟）（本版）。③ 清单对账静态锚同批更新：蓝图头部版本行 1.72 → 1.73（版本钉三处随批翻转——run-mechanics-gate-discipline 转义正则字面 `/版本 1\.72 · 2026-12-20/`、codeup-projection-sync 与 mock-tier-static-guard 直字面 `'版本 1.72'`；首验两轮漏检教训：转义正则躲过点号 grep、直字面命中被 head 截断，守护红两轮兜住后按用例名反查翻齐；红证留票 Progress）（本版）。④ 技能条文随票 20261221-3169 同批落盘：skills/dev-spec/SKILL.md 批准投影句与 skills/dev-accept/SKILL.md 报告投影句各补票级映射行义务句、skills/dev-release/SKILL.md §4.5 判据句补轮询重试句（本版）。
 > **v1.74 修订记录（dev-overview 走查讲标化治理先行——四段讲述形态规格落册与留痕降级，2026-12-26，need 20261226-1a25 / spec 20261226-5078 / 票 20261226-49e3）**：治理先行票（治理规则「先改文档再改技能」）——走查交付形态从「文档承载 + 会话播报」翻转为「会话内一次给全的完整方案讲述（乙方讲标形态）+ 留痕降级」，规则文档面先行落册，dev-overview SKILL.md 重写、references/preview-prototype.md 语境词、design-ui / design-deliver SKILL.md 正文四处镜像载体语境词（评审 grep 实证补列——§11.22 / §11.23 改写句的技能侧镜像，归票 20261226-7726）、docs/METHOD.md 与 skills/setup-workspace/assets/METHOD.md 双份 validate 行「总览五节」句与 check.sh overview 节清单翻转（活本 + assets 双份副本，归票 20261226-7352）、守卫测试翻转随票 20261226-7726 / 20261226-7352 各自批以本版为唯一依据落盘（评审修复批补穷尽推迟面清单，评审报告 20261226-a767）。① §11.26 dev-overview 条目重写为讲述形态条目（本版）：做什么行改四段讲述合成——结论先行开场（功能一句话 + 切成几块交付，兼长度摘要，篇幅长时开场即摘要、旅程分段自然分层，不设硬上限）/ 旅程轴分端（story mapping 旅程叙事按用户旅程跨端，每段端 × 角色 × 功能 × 业务逻辑 = 用户可见行为 + 关键业务规则，不碰实现机制）/ 样张段落（只写落盘说明 + 拍板要点）/ 末尾收口（问题清单逐条拍板 + reviewed 确认请求），会话回复一次给全交付；全景矩阵内化为合成期内部找缝工具（actor × FR × 场景 × 票号）——不落盘、不作讲述正文节，指不回票 / 讲不出的段落讲述中就地标注不藏，问题清单条目 = 矩阵定位 + 缺口一句话 + 归置建议；留痕降级——docs/overviews/ 只存 frontmatter（id / spec / status / created / reviewed）+ 问题清单拍板记录 + 归置记录（一行一条带去向），讲述正文不落盘；门禁行改收口交互——一次给全交付后集中逐条拍板、用户随时提问属正常交互（解答改变 spec/票则归置落产物并更新讲述相应段）、缝隙清零 + 显式确认才置 reviewed（沉默不算）；重入三支改留痕载体——draft 读留痕（问题清单拍板记录 + 归置记录）续接收口并按变化面重讲受影响段、reviewed 补票回置 draft 重讲一遍 + 新问题清单（回置期间开工门禁照旧拦）、全覆盖留痕不动；载体语境词随讲述形态改写（节改段落、差距改问题——规格正文中的一律改写，本记录不复述退役字面）。② 样张链路语义句逐字保留：三档制规格（高保真级首选档 / 预览级回退档九要素）、出样次序三支（assets 引用 / 判档联动 / 自产兜底）、降级纪律（每支联动一次尝试不重试直落兜底）、「样张未经基线背书」标注、复核纪律（交互逐项点通 + 无运行期报错）、错档禁止口径全部保留，唯联动打开时点改为讲述交付后集中打开全部样张（不再走到样张段落就打开）（本版）。③ §8 决策点表 dev-overview 出口 cell 措辞对齐讲述语境（联动出样契约、「design-* 出口只指路不自动串联」变更范围注记、走查确认语义均不变）；§10.1 清单行与 §10.2 台账行现态描述随形态改写；§11.22 / §11.23 触发行与复述形态行语境词随改（本版）。④ 项目主册共享术语节：「总览（overview）」「走查」词条改写讲述口径、新词条「讲述」登记（双语态——共享术语登记主册共享术语节，主册修订记录 v0.27 随批）；GLOSSARY 双份 overview 词条行讲述口径随批（整文件复制同步）；docs/skills.md dev-overview 行讲述形态描述（技能总数 42 不变）；README grep 实证无残留零改动（本版）。⑤ 守卫测试同批翻转：蓝图头部版本行 1.73 → 1.74（mock-tier-static-guard 版本钉与语境锚翻转 / run-mechanics-gate-discipline / codeup-projection-sync 版本钉翻转）、五节残留同步面负向锚落盘（overview-pitch-static-guard 新测试——读取面经 grep 实证圈定，退役词在同步面文件规格读取面零命中；红绿循环先改文本观察红再收口，红证与反向审计留票 Progress）（本版）。⑥ 零改动声明：开工门禁与状态机零改动——overview_gate、§6.1 状态机表（draft / reviewed 合法态与回置边）、名下关系、claim 取号均不动；dev-clarify SKILL.md 与 references/prototype.md 零改动；design-ui / design-deliver 条目联动契约零改动（仅触发行语境词——正文四处镜像语境词推迟面见本行开头推迟句，归票 20261226-7726）；dev-plan 出口衔接语义零改动（免点名链式进入、单票豁免照旧）；METHOD validate 命令行含「总览五节」字样（docs/ + assets 双份在盘——落盘时「无总览口径行」断言经评审 grep 证伪修正，翻转随票 20261226-7352 节清单变更同批双份同步）；CLI / API 样张分支零改动（need D7 延续）（本版）。
 > **v1.75 修订记录（features 布局契约活规格段改述批——评审修复，2026-12-27，spec 20261227-9c0f / 票 20261227-0f4e）**：R2 治理链首环文档批（c74a675）之后的三轴评审修复批，把实现批未覆盖的蓝图活规格段全部改述到 features 契约（修订记录历史块不动）。① §5.2 目录总览树改述 features 布局（features/<needId>-<slug>/ 一需求一文件夹 + 文件名模式表括注 + research 独立调研分裂 + retros/adr/sessions/standards 横切 + legacy 归置），§5.2 过程档目录段改述为需求文件夹内过程档归置；② §5.4 publish 行受理面识别基础改述为需求文件夹成员资格（语义不变，validate 行证据归档示例路径随改）；③ §5.6 命名与杂项改述文件名去 ID 化模式表（引 METHOD §4.2）；④ §6.5 acceptance/design 行证据归档与 assets 谱系落点改述需求文件夹 assets/；⑤ §10.1 清单三行落点改述（design-deliver 原型落需求文件夹 assets/、arch-review / arch-assess 报告为 arch- 前缀独立审查档）+ §10.2 三条历史行内旧路径摘除（票号留痕不动）；⑥ §11.1 生成步「九个产物目录懒创建」改述（setup 只建 .sdlc/ 与 docs/、需求文件夹 claim 即建）；⑦ §11.4 / §11.13 / §11.14 谱系前缀句全部改述为需求文件夹成员资格（调研报告落需求文件夹 research-<NN>-<slug>.md，独立调研留顶层 research/）；⑧ §11.5 / §11.6 / §11.8 / §11.9 / §11.10 / §11.17 / §11.18 / §11.19 / §11.22 / §11.23 / §11.24 / §11.26 / §11.29 / §11.30 / §11.32 / §12 范文 / §14 L4 行落点句逐一改述（docs/tickets / reviews / acceptance / overviews / needs / specs / designs 旧路径零残留——修订记录历史行除外）；⑨ arch- 独立审查档四处（GLOSSARY 双份 / 主册架构审查词条 / skill-description 好例 / 本册 §10.1·§11.29·§11.30）一致标注「落点待拍板」（spec 拍板项：arch 报告落点——不发明 spec 未拍板的新落点，落点与 gitignore 适配归门禁/技能层票）；⑩ 守护锚同批翻转：版本钉三处（mock-tier-static-guard / run-mechanics-gate-discipline 转义正则 / codeup-projection-sync）1.74 → 1.75、overview-pitch §11.26 留痕降级锚、mock-tier §6.5 assets 谱系锚、research-linkage 六断言读取面拆分（蓝图面改新锚、技能面旧锚保留至技能层票翻转——守卫文本再变同批改锚约定的过渡钉法）；⑪ 历史段不动：修订记录旧行、已消解标记、历史标本引文零回改。（本版）
+> **v1.76 修订记录（arch 审查报告落点拍板落地，2026-12-27，spec 20261227-9c0f 拍板补遗 / 票 20261227-0f4e 评审修复第三笔）**：主会话按 dev-spec 纪律对 v1.75 留待拍板项补拍板——arch 独立审查档（无 need 谱系）落顶层横切目录 `docs/arch/`（候选复用旧 reviews/ 被实现决策 8 / FR-6「旧谱系目录清空移除」否决；docs/arch/ 与 §11.29 / §11.30 A3 报告形态及「过程档归置同 review」既有口径相容、非五类流程产物零门禁影响；spec 实现决策 2 与备注登记随批扩展）。① v1.75 一致标注「落点待拍板」的六处翻转为落点表述「落顶层横切目录 docs/arch/」（METHOD 双份 / GLOSSARY 双份 / 主册架构审查词条 / skill-description 好例 / 本册 §10.1 两行 / §11.29 / §11.30）；② METHOD §4.1 目录树与顶层终态枚举、本册 §5.2 目录树横切位补 arch/，AGENTS.md / getting-started / 主册 docs 行三处横切枚举随批同值（拍板落地一致性）；③ 头部版本行 1.75 → 1.76（版本钉三处随批翻转——mock-tier-static-guard / run-mechanics-gate-discipline 转义正则 / codeup-projection-sync）；④ 存量 3 份 docs/reviews/arch-*.md 归位随迁移批（票 be7a 面），gitignore / 门禁适配随技能层票。（本版）
 
 > **用法**：在新会话中实现某个技能时，将本文档（至少 §2–§8 通用规范、目标技能的规格节、§12 文风基准）作为输入提供给 AI。实现过程中发现设计缺陷：**先改本文档，再改技能**，保证文档与实物不漂移。
 
@@ -190,7 +191,7 @@
 │   │                           #   review-<NN>.md / overview-<NN>.md / acceptance-r<N>.md /
 │   │                           #   research-<NN>-<slug>.md / assets/；无谱系存量归 features/legacy/）
 │   ├── research/               # 独立调研（挂 need 谱系的调研落需求文件夹）
-│   ├── retros/ adr/ sessions/ standards/   # 横切产物（跨需求周期产物）与编码标准分册
+│   ├── retros/ adr/ sessions/ standards/ arch/   # 横切产物（跨需求周期产物；arch/ 收 arch- 独立审查档）与编码标准分册
 │   ├── migrations/             # 迁移对账清单（轻产物，不进 check.sh 门禁）
 │   ├── blueprints/             # 项目蓝图集：项目主册 + 全局册 + 模块册（轻产物，不进 check.sh 门禁）
 │   └── adr/                    # 架构决策记录（横切）
@@ -517,8 +518,8 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 | design-deliver | 流程 | 述标交付：design「界面设计」节四小节 + 原型落需求文件夹 assets/，approved 门即述标评审门 |
 | arch-design | 流程 | 固定走查清单四题（风格选型 / 目录架构 / 模块边界 / 依赖方向）引导产出架构决策：决策逐条落 ADR，基线草案交 arch-baseline；有基线先读再走查、偏离逐条声明理由（规格即 §11.27） |
 | arch-baseline | 流程 | 架构基线分册（docs/standards/architecture.md 单册 + CODING_STANDARDS.md 索引登记）建立 / 读入 / 跟随，同名分册不覆盖（规格即 §11.28） |
-| arch-review | 流程 | 实施期对照架构基线审查：报告为无 need 谱系的独立审查档，不入需求文件夹，落点待拍板；结论逐条落模块与证据，偏离项开 dev-fix 票；手动随时触发（规格即 §11.29） |
-| arch-assess | 流程 | 既有代码库架构现状分析：扫描模块清单与依赖方向实录（证据给 文件:行），有基线逐模块对照出偏离预检清单，报告为无 need 谱系的独立审查档，不入需求文件夹，落点待拍板（assess 模式）；手动随时触发（规格即 §11.30） |
+| arch-review | 流程 | 实施期对照架构基线审查：报告为无 need 谱系的独立审查档，不入需求文件夹，落顶层横切目录 docs/arch/；结论逐条落模块与证据，偏离项开 dev-fix 票；手动随时触发（规格即 §11.29） |
+| arch-assess | 流程 | 既有代码库架构现状分析：扫描模块清单与依赖方向实录（证据给 文件:行），有基线逐模块对照出偏离预检清单，报告为无 need 谱系的独立审查档，不入需求文件夹，落顶层横切目录 docs/arch/（assess 模式）；手动随时触发（规格即 §11.30） |
 | test-env | 流程 | 目标项目环境档案分档建档与维护：非敏感段（背景 / 地址 / 角色 / 业务规则要点）存共享后端（TestHub「环境档案」目录）、敏感段（操作端账号）存本地 gitignore 文件以 `${键名}` 引用，缺键即停；无 TestHub 全本地兜底（手动触发；规格即 §11.31） |
 | test-case-gen | 流程 | 需求材料（need 文档引用或手动描述）+ 环境档案 → 六类别覆盖用例草稿（本地草稿不落云）→ 人工补充 → 审核留痕落库（TC 编号递增、介质与覆盖类别标签；store.md 正本）（手动触发；规格即 §11.32） |
 | test-accept | 流程 | 提测零人工验收：逐用例真实操作取证、三态判定（PASS / FAILURE / 环境阻塞单列）、TestHub 测试计划承载轮次、报告落 docs/test/reports/ 自证、重验两态（手动触发；规格即 §11.33） |
@@ -904,7 +905,7 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 - **输入**：架构基线分册（对照物）+ 代码现状与近期变更；无基线时对话口径。
 - **入口校验**：基线不存在 → 亮牌"无基线可对照"，指路 arch-design → arch-baseline；用户坚持 → 按对话口径审查并在报告注明"无基线对照"。
 - **做什么**：对照基线逐模块审查，结论逐条落模块与证据（模块名 / 文件或目录证据 / 基线条款引用）；偏离项开 dev-fix 票回实现链。
-- **产物（A3 定稿）**：报告为无 need 谱系的独立审查档，不入需求文件夹，落点待拍板；slug 形态 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch- 独立前缀、不属需求文件夹文件名模式表；过程档归置同 review）。
+- **产物（A3 定稿）**：报告为无 need 谱系的独立审查档，不入需求文件夹，落顶层横切目录 docs/arch/；slug 形态 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch- 独立前缀、不属需求文件夹文件名模式表；过程档归置同 review）。
 - **出口**：报告落盘，偏离项 fix 票在盘（dev-fix 链承接）；不自动串联。
 - **审查对象两态（round 2）**：入口增加对象判定——输入为方案文档（含架构章节的设计产物、独立架构方案）→ 方案评审；其余输入 → 实施偏离审计（缺省态，行为与 round 1 逐字不变，本条目既有条文即审计态契约）。方案评审走查清单四题逐题过：① 与基线一致性 ② 关键决策覆盖完整性 ③ 依赖方向符合性 ④ 基线反例核验，逐条结论落模块与证据三要素同款；无基线亮牌两模式同款。
 - **报告 mode 标注（round 2）**：报告 frontmatter 增 `mode: audit|plan`——audit 为缺省（兼容 round 1 报告形态），方案评审标注 plan；偏离项开 dev-fix 票两模式同款。
@@ -918,7 +919,7 @@ dev-implement / dev-fix 按上表固定时机装载 ref-testing **本体**（通
 - **划界（FR-9，三支）**：既有代码库现状分析归本技能；功能级技术方案（给单个功能做技术方案）→ 指路 dev-design——dev-design 管 spec 语境内功能级技术方案，arch-\* 管项目级架构；方案文档评审（对架构方案文档查基线一致性与决策覆盖）→ 指路 arch-review 方案模式；实施偏离审计（实施期对照基线查跑偏）→ 指路 arch-review 审计模式——三支划界写进正文适用性亮牌节，不进 description，四技能互指无环路。
 - **输入**：仓库根（或用户指定目录）；项目蓝图册（docs/blueprints/ 在盘时装载对照，模块地图失配即偏离预检行）；既有架构基线（docs/standards/architecture.md，有则对照，无则报告注明）。
 - **做什么（扫描纪律）**：全程只读。扫描口径 = dev-plan 改动面同款（目录或模块名）；模块清单从目录簇与入口归属实录；依赖方向实录 = import/调用关系逐簇列举，证据逐条给 `文件:行`；有基线 → 逐模块三态结论（跟随 / 偏离 / 基线未覆盖），偏离预检清单逐条带证据；无基线 → 报告注明「无基线对照」，并明示报告可作 arch-design 走查素材底稿。
-- **产物**：现状报告为无 need 谱系的独立审查档，不入需求文件夹，落点待拍板；A3 形态复用，slug 形态 `arch-<YYYYMMDD-4hex>-<slug>.md`（claim review 取号 + 重命名承载，arch-review 先例同款）；frontmatter 无 `tickets:` 字段、终态 done；标注 assess 模式（frontmatter `mode: assess`，区别 arch-review 的 `audit|plan` 两态）；有基线时报告附逐模块偏离预检清单。
+- **产物**：现状报告为无 need 谱系的独立审查档，不入需求文件夹，落顶层横切目录 docs/arch/；A3 形态复用，slug 形态 `arch-<YYYYMMDD-4hex>-<slug>.md`（claim review 取号 + 重命名承载，arch-review 先例同款）；frontmatter 无 `tickets:` 字段、终态 done；标注 assess 模式（frontmatter `mode: assess`，区别 arch-review 的 `audit|plan` 两态）；有基线时报告附逐模块偏离预检清单。
 - **出口门禁（FR-7 同构）**：模块清单 / 依赖方向实录 / 对照结论（三态或无基线注明）缺一不出口——拦停补齐后才准出口。出口 → 指路：有基线偏离项开 dev-fix 票回实现链，无偏离指路 arch-review（后续对照）与 arch-design（后续决策先读）；无基线指路 arch-design（以本报告为走查素材）。不自动串联。
 - **中断**：停前以 draft 状态落盘（扫描进度与已形成实录），重入从盘上续接（arch-\* 同构）。
 - **禁止事项**：扫描中改码（全程只读）；只盘点不规划——出重构方案或功能级技术方案 → dev-design 链；模块清单或依赖实录缺项放行出口；结论不落 `文件:行` 证据；报告混用 spec 谱系取号形态或漏标 assess 模式。

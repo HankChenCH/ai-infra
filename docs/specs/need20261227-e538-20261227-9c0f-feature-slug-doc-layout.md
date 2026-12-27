@@ -29,7 +29,7 @@ approved: 2026-12-27
 依据 need 20261227-e538 FR-1～FR-12；实施顺序沿 need 风险 R2 钉死链：文档层 → 门禁层 → 投影层 → 技能层 → gitignore/迁移层 → 测试层。
 
 1. **目录契约**（FR-1/2）：需求文件夹 `docs/features/<needId>-<slug>/`；文件名模式：`need.md`、`spec-r<N>.md`、`design-<slug>.md`（多份带序号 `design-<N>-<slug>.md`）、`ticket-<NN>-<slug>.md`、`review-<NN>.md`、`overview-<NN>.md`、`acceptance-r<N>.md`、`research-<NN>-<slug>.md`；多轮一律 `-r<N>`；`assets/` 子目录沿现状（其内部按产物 ID 分子目录的既有形态保留，assets 是产物附属非谱系身份）。
-2. **无谱系存量归置**（起草新增决策，念稿确认）：3 张序号代 spec 无 need 锚点（0002 / 0003 / 0016，早期对话综合产物）不可按谱系归位 → 归 `docs/features/legacy/` 原文件名保留，保持顶层只剩 features/ 与横切目录（need 动机 3/5）。
+2. **无谱系存量归置**（起草新增决策，念稿确认）：3 张序号代 spec 无 need 锚点（0002 / 0003 / 0016，早期对话综合产物）不可按谱系归位 → 归 `docs/features/legacy/` 原文件名保留，保持顶层只剩 features/ 与横切目录（need 动机 3/5）。arch 独立审查档（无 need 谱系）横切化，落 `docs/arch/`；存量 3 份 docs/reviews/arch-*.md 随迁移批归位（归票 be7a 面）。
 3. **文档层适配**（R2 首环）：蓝图主册（11 处路径表述）→ METHOD.md（2 处）→ GLOSSARY.md（2 处）→ AGENTS.md（1 处）→ docs/standards/ 3 个分册 → docs/skills.md 技能清单；全部按目录契约新表述改写，治理规则「先改文档再改技能」不倒置。
 4. **门禁层**（FR-7）：check.sh 五命令定位逻辑从目录 glob 前缀匹配改为文件夹内模式匹配——claim 返回 `docs/features/<id>-<slug>/need.md`（即建文件夹，FR-4）；validate 按文件夹内文件模式定位产物并校验状态机；publish 按新路径投影；phase 聚合显示；frontier 扫描 `docs/features/*/`。五命令语义与输出格式不变。
 5. **投影层**（FR-8/12）：4 个 tracker 适配器（codeup / github / gitlab / local）产物类型判定从目录模式改文件名模式：`need.md → need`、`spec-*/design-*/research-* → knowledge`、`ticket-*/review-*/overview-*/acceptance-* → process`；投影语义不变（票不投影只 commit 留痕等规则原样）；映射账本历史行不改写（need A2），新投影用新路径；票级 → 聚合单映射行规则照旧。
@@ -79,3 +79,5 @@ seam 清单与既有同类测试先例：
 - need 假设 A3 的存量估计修正：实测谱系产物 163 个 md（need 原估 300+）；无谱系 3 张归 `docs/features/legacy/` 为起草新增决策，待批准确认。
 - 集成级条目 2 条均走人工形态：迁移完整性与门禁命令链需全仓实操，静态断言无法背书。
 - 投影语义与过程档机制的 ADR 依据：ADR 0002（过程档 gitignore 化）、ADR 20261219-76b1（验收留存档），本批不与任何 accepted ADR 冲突。
+- docs/skills.md 落盘表述归实现决策 6 / 票 2c9f 承载（消解决策 3 与决策 6 枚举冲突，评审 20261227-0f4e Spec 轴建议登记）。
+- arch 报告落点拍板 = docs/arch/（无人值守评审修复批 2026-12-27 自主拍板：候选 reviews/ 复用被 FR-6 否决，新横切目录命名取语义直白；实现决策 2 已随拍板扩展）。
