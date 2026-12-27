@@ -191,10 +191,10 @@ test('蓝图修订块：v1.72 版本行注明 need 20261220-db3f / spec 20261220
   ]);
 });
 
-test('蓝图版本行随最新修订升至 1.74', () => {
-  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.74，
-  // dev-overview 走查讲标化治理先行——四段讲述形态规格落册与留痕降级，票 20261226-49e3）
-  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.74']);
+test('蓝图版本行随最新修订升至 1.76', () => {
+  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.76，
+  // arch 审查报告落点拍板落地——评审修复第三笔，票 20261227-0f4e）
+  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.76']);
 });
 
 // ── 正向：蓝图 §8 dev-overview 出口 cell（联动出样契约与变更范围注记）──
@@ -368,7 +368,7 @@ test('蓝图 §6.5 design 行：assets 目录谱系两形态在场（design-id �
   assertAnchored([section65], [
     '预览级',
     '文件数 ≤5',
-    'assets 目录谱系含两形态——design-id（述标定稿原型，经 design-deliver 定稿）与 need-id（澄清期原型留档：源码快照 + 运行说明，随 need 定稿落盘、不经 design-deliver）',
+    '需求文件夹 assets/ 内谱系含两形态——design-id（述标定稿原型，经 design-deliver 定稿）与 need-id（澄清期原型留档：源码快照 + 运行说明，随 need 定稿落盘、不经 design-deliver）',
   ]);
 });
 
@@ -405,7 +405,7 @@ test('主册共享术语节「样张」词条：保真三档制口径在场（�
     '高保真级首选',
     '预览级回退',
     '澄清级规格专属 dev-clarify 校准阶梯',
-    '留档物源码快照 + 运行说明落 docs/designs/assets/<need-id>/',
+    '留档物源码快照 + 运行说明落需求文件夹 assets/<need-id>/',
   ]);
 });
 
@@ -414,14 +414,14 @@ test('主册共享术语节「保真档位」词条：三档定义齐备（澄�
     '三档规格',
     '高保真级 = 首选档，dev-clarify 原型调研联动与 dev-overview 联动生成支用（有样式依赖项目）',
     'mock/stub 不接真数据',
-    '留档物源码快照 + 运行说明落 docs/designs/assets/<need-id>/',
+    '留档物源码快照 + 运行说明落需求文件夹 assets/<need-id>/',
     '三档制随 need 20261220-db3f 扩档、spec 20261220-f517 治理先行对齐',
   ]);
 });
 
 test('主册共享术语节「高保真级」词条：留档物形态与 spec 谱系括注在场', () => {
   assertAnchored([termHifi], [
-    '源码快照 + 运行说明（落 docs/designs/assets/<need-id>/）',
+    '源码快照 + 运行说明（落需求文件夹 assets/<need-id>/）',
     '词条登记随澄清期双语态登记，三档制规格随 spec 20261220-f517 治理先行对齐',
   ]);
 });
