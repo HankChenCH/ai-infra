@@ -1,6 +1,8 @@
 // .gitignore 插件包 prepack 产物形态守护（seam 落点：git check-ignore 的外部可观察行为）。
 // 票 20261116-bec7：产物登记从具体插件路径通配化后，新增插件包免改 .gitignore——
 // 本测试用「未来第二插件包」的形态路径钉住该承诺，并守护既有兜底面不被弱化。
+// 过程档排除面同 seam 钉住：老谱系四目录目录级排除罩住升级工作树的 untracked 过程档
+// 残留（一次 add -A 不入库），features 四组命中与知识档不命中不回归。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -47,4 +49,22 @@ test('根包兜底面保持：bin、src、根清单备份、暂存目录照旧�
   assert.equal(ignored(path.join('src', 'cli.js')), true);
   assert.equal(ignored('package.json.prepack-bak'), true);
   assert.equal(ignored(path.join('.prepack-stash', 'stash.json')), true);
+});
+
+test('老谱系四目录目录级排除在场：untracked 过程档残留整目录罩住（升级工作树一次 add -A 不入库）', () => {
+  assert.equal(ignored(path.join('docs', 'tickets', '20261227-05d2-fix.md')), true);
+  assert.equal(ignored(path.join('docs', 'reviews', '20261227-1b19.md')), true);
+  assert.equal(ignored(path.join('docs', 'acceptance', 'assets', '20261220-3a5a', 'probe.png')), true);
+  assert.equal(ignored(path.join('docs', 'overviews', '0007-overview.md')), true);
+});
+
+test('features 布局过程档四组照旧命中、知识档照旧不命中（排除行恢复不弱化四组防线）', () => {
+  const folder = path.join('docs', 'features', '20261227-e538-doc-layout');
+  assert.equal(ignored(path.join(folder, 'ticket-08-fix.md')), true);
+  assert.equal(ignored(path.join(folder, 'review-01.md')), true);
+  assert.equal(ignored(path.join(folder, 'overview-01.md')), true);
+  assert.equal(ignored(path.join(folder, 'acceptance-r1.md')), true);
+  assert.equal(ignored(path.join(folder, 'need.md')), false);
+  assert.equal(ignored(path.join(folder, 'spec-r1.md')), false);
+  assert.equal(ignored(path.join(folder, 'design-doc-layout.md')), false);
 });

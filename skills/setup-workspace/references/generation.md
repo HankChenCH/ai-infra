@@ -72,18 +72,22 @@ CHECK_TEST="<同上>"
 
 ### .gitignore
 
-逐行幂等追加四条过程档忽略行（文件模式级，排除需求文件夹内过程档四组），确切写法（逐字落盘）：
+逐行幂等追加八条过程档忽略行（老谱系四目录目录级排除 + features 布局四组文件模式——升级工作树的老目录 untracked 过程档残留与需求文件夹内过程档一律不进库），确切写法（逐字落盘）：
 
 ```
+docs/tickets/
+docs/reviews/
+docs/acceptance/
+docs/overviews/
 docs/features/*/ticket-*.md
 docs/features/*/review-*.md
 docs/features/*/overview-*.md
 docs/features/*/acceptance-*.md
 ```
 
-- 幂等语义：每行先 grep 后追加——缺哪行补哪行，四行齐备即跳过，重跑零变化。文件模式条目，需求文件夹懒创建，对不存在路径无副作用。
+- 幂等语义：每行先 grep 后追加——缺哪行补哪行，八行齐备即跳过，重跑零变化。目录级条目罩住已废弃老目录的 untracked 残留，文件模式条目需求文件夹懒创建，对不存在路径均无副作用。
 - 用户已有 .gitignore 内容一行不动：只追加缺失行，不改写、不重排、不删任何已有行。
-- 不设标记块：四行内容固定、追加去重即幂等，无需标记判定（标记段只有多仓工作区模式的成员登记在用，见「多仓工作区模式」）。
+- 不设标记块：八行内容固定、追加去重即幂等，无需标记判定（标记段只有多仓工作区模式的成员登记在用，见「多仓工作区模式」）。
 
 ### .git/hooks/commit-msg、pre-push
 
@@ -197,7 +201,7 @@ pre-push 同理，子命令换为 `pre-push`（无参数转发）。写完 `chmo
 **本次动作**（覆盖/保留逐项）：
 - 覆盖 .sdlc/check.sh；生成 .sdlc/config.sh（模板）；生成 .sdlc/trackers/local.sh
 - 覆盖 docs/METHOD.md；GLOSSARY.md 补"流程术语与状态"章
-- .gitignore <幂等追加过程档忽略四行 | 四行已齐备跳过>（docs/features/*/ticket-*.md、review-*.md、overview-*.md、acceptance-*.md）
+- .gitignore <幂等追加过程档忽略八行 | 八行已齐备跳过>（docs/tickets/、docs/reviews/、docs/acceptance/、docs/overviews/ 老四目录 + docs/features/*/ticket-*.md、review-*.md、overview-*.md、acceptance-*.md 四组）
 - AGENTS.md <创建|追加哨兵块|替换块内内容>；hooks <安装 commit-msg/pre-push|发现外来 hook：说明>；L4 hook <已装（guard 脚本 + .zcode/config.json hooks 块，ZCode 会话）|未识别 ZCode 会话，未装平台接线，guard 脚本仍就位>
 - 编码标准：<导入 N 份到 docs/standards/ | 引入 <lang> starter | 跳过>
 - 安全场景层（决策 5）：<骨架册 + 场景清单两文件落盘（补缺/覆盖）| 保留：项目自有安全标准册优先，未拷骨架未生成清单 | 同名场景清单保留，骨架册补缺 | 跳过（用户未确认生成）>
