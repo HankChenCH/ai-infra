@@ -1,13 +1,15 @@
-// check.sh 五命令 features 布局适配行为测试（spec 20261227-9c0f，票 20261227-ca89）。
+// check.sh 五命令 features 布局行为测试（spec 20261227-9c0f，票 20261227-ca89 实现、
+// 票 20261227-be7a 收缩收敛为单一文件夹形态）。
 //
 // seam = check.sh 子命令的外部可观察行为（临时仓 + git init（ROOT 前置）+ 拷贝活本
 // .sdlc/check.sh + FIXTURE_CONFIG_SH，经 runCheck 断言退出码与输出），沿
 // overview-retention-validate-gate 先例手法。期望值独立来源 = 票 20261227-ca89 验收
-// 标准五条字面、spec 验收场景 FR-1/FR-4/FR-7 字面、METHOD §4.2 文件名模式表，非实现推导。
+// 标准五条字面、票 20261227-be7a 收缩验收标准字面（谱系型无父对取号 fail-loud、横切
+// 三型顶层 ID 名永久）、spec 验收场景 FR-1/FR-4/FR-7 字面、METHOD §4.2 文件名模式表，
+// 非实现推导。
 //
-// expand–contract 并存（票验收标准 4）：老路径夹具（docs/needs|specs|tickets）与新路径
-// 夹具（docs/features/<needId>-<slug>/）同仓共存，五命令对两类路径照常工作；老路径兼容
-// 分支的移除归存量迁移收缩票，本测试钉并存面本身。
+// 门禁定位单一文件夹形态（收缩终态）：夹具一律 features 形态（docs/features/
+// <needId>-<slug>/），老路径（docs/needs|specs|tickets 等）夹具随收缩移除。
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -158,24 +160,6 @@ function ticketBody(id: string, specId: string, status: string): string {
   ].join('\n');
 }
 
-/** 老路径谱系夹具三件套：old need + 谱系前缀名 spec + 老目录票（expand–contract 并存面）。 */
-function writeOldStock(root: string): { needId: string; specId: string; ticketId: string; ticketBase: string } {
-  const needId = '20261201-a1b2';
-  const specId = '20261202-c3d4';
-  const ticketId = '20261205-e5f6';
-  const ticketBase = '20261205-e5f6-old-ticket';
-  fs.mkdirSync(path.join(root, 'docs', 'needs'), { recursive: true });
-  fs.mkdirSync(path.join(root, 'docs', 'specs'), { recursive: true });
-  fs.mkdirSync(path.join(root, 'docs', 'tickets'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'docs', 'needs', `${needId}-old-flow.md`), needBody(needId));
-  fs.writeFileSync(
-    path.join(root, 'docs', 'specs', `need${needId}-${specId}-old-checkout.md`),
-    specBody(specId, needId),
-  );
-  fs.writeFileSync(path.join(root, 'docs', 'tickets', `${ticketBase}.md`), ticketBody(ticketId, specId, 'ready'));
-  return { needId, specId, ticketId, ticketBase };
-}
-
 // ── 验收标准 1：claim need 返回需求文件夹路径且文件夹与占位同时已建（FR-1 形态 + FR-4 时机）──
 
 test('claim need 返回 docs/features/<needId>-<slug>/need.md 且文件夹与占位在盘（FR-1 形态 + FR-4 时机）', () => {
@@ -238,38 +222,24 @@ test('claim 序号递进：文件夹内同族取最大序号 + 1，多轮 spec �
   assert.equal(claim(root, ['ticket', 'beta', 'spec', specId]), `${folder}/ticket-02-beta.md`);
 });
 
-test('claim 2 参与非规范父对维持老目录老命名（expand–contract 老形态兼容）', () => {
-  const root = makeFixtureRepo('ca89-legacy-claim');
-  const ticketRel = claim(root, ['ticket', 'stray-fix']);
-  assert.match(ticketRel, /^docs\/tickets\/[0-9]{8}-[0-9a-f]{4}-stray-fix\.md$/, '2 参票应维持老目录老命名');
+test('claim 谱系型 2 参与非规范父对 fail-loud，横切三型 2 参维持顶层 ID 名（收缩终态）', () => {
+  const root = makeFixtureRepo('be7a-claim-contract');
+  // 谱系七类无规范父对取号 = 调用错误（独立目录取号已随 features 布局收缩移除）
+  const stray = runCheck(root, ['claim', 'ticket', 'stray-fix']);
+  assert.notEqual(stray.status, 0, '谱系型 2 参取号应 fail-loud');
+  assert.ok(stray.out.includes('规范谱系父对'), `报错缺指路（期望点名规范谱系父对）：${stray.out}`);
+  const orphan = runCheck(root, ['claim', 'review', 'orphan-notes', 'ticket', '0001']);
+  assert.notEqual(orphan.status, 0, '非规范父对（票作父）取号应 fail-loud');
+  // 横切三型顶层 ID 名永久形态（独立调研留顶层，FR-5）
   assert.match(claim(root, ['adr', 'cache-note']), /^docs\/adr\/[0-9]{8}-[0-9a-f]{4}-cache-note\.md$/, 'adr 落点不变');
   assert.match(claim(root, ['retro', 'session-42']), /^docs\/retros\/[0-9]{8}-[0-9a-f]{4}-session-42\.md$/, 'retro 落点不变');
-  const researchRel = claim(root, ['research', 'solo-probe']);
-  assert.match(researchRel, /^docs\/research\/[0-9]{8}-[0-9a-f]{4}-solo-probe\.md$/, '无父调研维持顶层老命名');
-  // 非规范父对（票作父）不带谱系前缀、维持老目录——旧调用形态零变化；老形态占位无存根
-  // （文件名携带 ID），id 从返回路径文件名取；父产物须已写正文（frontmatter id 是唯一事实源）
-  const tid = path.basename(ticketRel, '.md').slice(0, 13);
-  fs.writeFileSync(path.join(root, ticketRel), ticketBody(tid, '0001', 'ready'));
-  const reviewRel = claim(root, ['review', 'orphan-notes', 'ticket', tid]);
-  assert.match(reviewRel, /^docs\/reviews\/[0-9]{8}-[0-9a-f]{4}-orphan-notes\.md$/, '非规范父对 review 维持老目录老命名');
-});
-
-test('claim 老路径谱系父对：老 need 的谱系产物落以其文件名命名的需求文件夹（并存期谱系锚归位）', () => {
-  const root = makeFixtureRepo('ca89-old-parent');
-  const old = writeOldStock(root);
-  const ticketRel = claim(root, ['ticket', 'new-ticket', 'spec', old.specId]);
-  assert.equal(
-    ticketRel,
-    `docs/features/${old.needId}-old-flow/ticket-01-new-ticket.md`,
-    '老路径 need 的谱系产物应落 <老need文件名去.md> 需求文件夹',
-  );
+  assert.match(claim(root, ['research', 'solo-probe']), /^docs\/research\/[0-9]{8}-[0-9a-f]{4}-solo-probe\.md$/, '无父调研维持顶层 ID 名');
 });
 
 // ── 验收标准 3：validate / publish / phase / frontier 在新路径通过、语义与输出格式不变 ──
 
-test('validate 新路径 need/spec/ticket 全过且老路径存量 spec 同样通过（双形态同绿）', () => {
+test('validate 需求文件夹内 need/spec/ticket 全过（模式表文件名 + frontmatter 校验链）', () => {
   const root = makeFixtureRepo('ca89-validate-dual');
-  const old = writeOldStock(root);
   const needRel = claim(root, ['need', 'payment-flow']);
   const needId = stubId(root, needRel);
   fs.writeFileSync(path.join(root, needRel), needBody(needId));
@@ -285,8 +255,6 @@ test('validate 新路径 need/spec/ticket 全过且老路径存量 spec 同样�
     assert.equal(res.status, 0, `validate ${rel} 退出码 ${res.status}（期望 0）：${res.out}`);
     assert.ok(res.out.includes('通过'), `validate ${rel} 输出无通过句：${res.out}`);
   }
-  const oldSpec = runCheck(root, ['validate', `docs/specs/need${old.needId}-${old.specId}-old-checkout.md`]);
-  assert.equal(oldSpec.status, 0, `validate 老路径存量 spec 退出码 ${oldSpec.status}：${oldSpec.out}`);
 });
 
 test('validate 需求文件夹内不符合模式表的文件名 fail-loud（形态门负向）与未写正文占位缺 status 报错', () => {
@@ -312,9 +280,8 @@ test('publish 新路径 spec 经 local 适配器确认在盘（模式表文件�
   assert.ok(res.out.includes('已在盘上'), `publish 输出缺在盘确认句：${res.out}`);
 });
 
-test('phase 双形态输出：老路径 basename 列与需求文件夹 文件夹/文件 列并存，frontier 汇总行形态不变', () => {
+test('phase 输出需求文件夹行（文件夹/文件 展示名 + 附属字段），frontier 汇总行形态不变', () => {
   const root = makeFixtureRepo('ca89-phase');
-  const old = writeOldStock(root);
   const needRel = claim(root, ['need', 'payment-flow']);
   const needId = stubId(root, needRel);
   fs.writeFileSync(path.join(root, needRel), needBody(needId));
@@ -328,11 +295,7 @@ test('phase 双形态输出：老路径 basename 列与需求文件夹 文件夹
   const res = runCheck(root, ['phase']);
   assert.equal(res.status, 0, `phase 退出码 ${res.status}：${res.out}`);
   const lines = res.out.split('\n');
-  // 老路径行 = basename（格式不变）；新路径行 = 文件夹/文件名（单文件名去 ID 化不唯一）
-  assert.ok(
-    lines.some((l) => l.startsWith('need') && l.includes(`${old.needId}-old-flow confirmed`)),
-    `phase 老路径 need 行缺失：\n${res.out}`,
-  );
+  // 需求文件夹行 = 文件夹/文件名（单文件名去 ID 化不唯一）
   assert.ok(
     lines.some((l) => l.startsWith('need') && l.includes(`${folderOf(needRel).replace('docs/features/', '')}/need confirmed`)),
     `phase 需求文件夹 need 行缺失：\n${res.out}`,
@@ -346,14 +309,13 @@ test('phase 双形态输出：老路径 basename 列与需求文件夹 文件夹
     `phase spec 行缺 need=/round= 附属字段：\n${res.out}`,
   );
   assert.ok(
-    lines.some((l) => l.startsWith('frontier') && l.includes(`${old.ticketBase}`) && l.includes('ticket-01-pay-by-qr')),
-    `phase frontier 汇总行缺双形态票：\n${res.out}`,
+    lines.some((l) => l.startsWith('frontier') && l.includes('ticket-01-pay-by-qr')),
+    `phase frontier 汇总行缺票：\n${res.out}`,
   );
 });
 
-test('frontier 双形态列出老路径与新路径可开工票，行格式 = basename + 标题（格式不变）', () => {
+test('frontier 列出需求文件夹可开工票，行格式 = basename + 标题（格式不变）', () => {
   const root = makeFixtureRepo('ca89-frontier');
-  const old = writeOldStock(root);
   const needRel = claim(root, ['need', 'payment-flow']);
   const needId = stubId(root, needRel);
   const specRel = claim(root, ['spec', 'checkout', 'need', needId]);
@@ -366,12 +328,9 @@ test('frontier 双形态列出老路径与新路径可开工票，行格式 = ba
   assert.equal(res.status, 0, `frontier 退出码 ${res.status}：${res.out}`);
   assert.ok(res.out.startsWith('frontier：可开工工单'), `frontier 头行形态漂移：${res.out}`);
   const lines = res.out.split('\n');
-  const oldLine = lines.find((l) => l.includes(old.ticketBase));
-  assert.ok(oldLine !== undefined && oldLine.startsWith(`  ${old.ticketBase}  `), `frontier 老路径票行缺失：\n${res.out}`);
-  assert.ok(oldLine.includes(`: 扫码支付票`), `frontier 老路径票标题列缺失：\n${res.out}`);
   const newLine = lines.find((l) => l.includes('ticket-01-pay-by-qr'));
-  assert.ok(newLine !== undefined && newLine.startsWith('  ticket-01-pay-by-qr  '), `frontier 新路径票行缺失：\n${res.out}`);
-  assert.ok(newLine.includes('扫码支付票'), `frontier 新路径票标题列缺失：\n${res.out}`);
+  assert.ok(newLine !== undefined && newLine.startsWith('  ticket-01-pay-by-qr  '), `frontier 票行缺失：\n${res.out}`);
+  assert.ok(newLine.includes('扫码支付票'), `frontier 票标题列缺失：\n${res.out}`);
 });
 
 test('ticket 子命令接受需求文件夹票的 ID 引用与 basename 回喂，入口校验链路照常', () => {

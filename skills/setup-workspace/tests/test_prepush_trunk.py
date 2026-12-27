@@ -77,9 +77,9 @@ def test_trunk_push_unreferenced_commit_warns_not_blind(trunk_repo: Path):
 
 def test_trunk_push_implemented_without_review_rejected(trunk_repo: Path):
     """主干直推领先 implemented 无 approved 评审提交 → 拒绝，而非空转放行。"""
-    tickets = trunk_repo / "docs" / "tickets"
-    tickets.mkdir(parents=True)
-    (tickets / "0002-coupon.md").write_text(
+    ticket_dir = trunk_repo / "docs" / "features" / "0002-coupon-fixtures"
+    ticket_dir.mkdir(parents=True)
+    (ticket_dir / "ticket-01-coupon.md").write_text(
         TICKET_TEMPLATE.format(tid="0002"), encoding="utf-8"
     )
     _commit_ahead(trunk_repo, "[#0002] coupon")

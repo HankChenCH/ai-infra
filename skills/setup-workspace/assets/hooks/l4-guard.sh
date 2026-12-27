@@ -3,8 +3,8 @@
 # 契约见蓝图 §3 L4 / §14 与 spec 0005：stdin 收平台载荷（snake_case JSON，取
 # tool_name 与 tool_input 的 command/file_path 字段）。
 #   规则 A：Bash 命令含 --no-verify（或 git commit 段内独立 -n 短形式）→ deny；
-#   规则 B：Edit/Write 目标落在 CODE_DIRS 下且 docs/tickets/*.md 与
-#   docs/features/*/ticket-*.md 两处均无 in-progress 工单 → deny。
+#   规则 B：Edit/Write 目标落在 CODE_DIRS 下且 docs/features/*/ticket-*.md 无
+#   in-progress 工单 → deny。
 # 放行 = 无输出 exit 0；deny = stdout 单行 JSON（平台严格 schema，不添 extra key）
 # + stderr 同步一行供日志。失效安全：一切自身异常（非 sdlc 工作区、stdin 非法、
 # 字段缺失、配置留空）一律放行——门禁故障不锁死工作，L1/L3 兜底仍在。
@@ -36,12 +36,12 @@ fm_status() {
   ' "$1"
 }
 
-# any_inprogress：老谱系目录与新需求文件夹双形态探测（目录布局迁移的过渡窗两形态
-# 并存，且老分支可能只剩其一）——任一处存在 status: in-progress 的工单即返回 0；
-# 单形态 glob 不命中跳过继续扫另一形态，两处全空才判无在办
+# any_inprogress：需求文件夹 in-progress 工单探测（features 布局单形态——老路径
+# docs/tickets/ 已随存量迁移清空移除，探测面收敛为文件模式 glob）——任一工单
+# status: in-progress 即返回 0，全空或全非在办返回 1
 any_inprogress() {
   local f
-  for f in "$ROOT"/docs/tickets/*.md "$ROOT"/docs/features/*/ticket-*.md; do
+  for f in "$ROOT"/docs/features/*/ticket-*.md; do
     [ -f "$f" ] || continue
     [ "$(fm_status "$f")" = "in-progress" ] && return 0
   done
