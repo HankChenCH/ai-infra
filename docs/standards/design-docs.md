@@ -3,7 +3,8 @@
 ## 适用范围
 
 本册约束本仓库的文档与看板呈现：GitHub 渲染的 Markdown（README、docs/ 全树、
-GLOSSARY/METHOD 等规则文本）与 docs/designs/assets/ 下 HTML 原型的呈现层。
+GLOSSARY/METHOD 等规则文本）与需求文件夹 assets/（docs/features/<needId>-<slug>/assets/）
+下 HTML 原型的呈现层。
 不约束源码内部实现样式（那归 CODING_STANDARDS 兜底基线的 ref-implementation）。
 平台归属：本仓库无 Web 应用/移动端/桌面端界面，界面交付物全部是文档与看板呈现，
 故按 design-ui 对象路由落 docs 分册。

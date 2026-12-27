@@ -236,7 +236,7 @@ test('METHOD §7.1：三腿统一聚合口径受理面，两腿分叉旧表述�
   const method = read(path.join('docs', 'METHOD.md'));
   assert.ok(method.includes('三腿统一聚合口径'), '受理面应含三腿统一聚合口径话术');
   assert.ok(method.includes('时间线不可变'), '受理面应含时间线不可变话术');
-  assert.ok(method.includes('spec 名义归属前缀'), '受理面应含名义归属定位链话术');
+  assert.ok(method.includes('spec 名义归属不变'), '受理面应含名义归属定位链话术（features 布局起归属锚为需求文件夹，前缀话术随文件名去 ID 化退役）');
   assert.ok(method.includes('触发面仅 need 形态'), '终态关闭应声明仅 need 触发面');
   assert.ok(method.includes('审计留痕 = commit 引用'), '票审计留痕应转 commit 引用');
   assert.equal(

@@ -41,8 +41,12 @@
 │   └── trackers/               # tracker 适配器（local/github/gitlab/codeup.sh，可扩展）
 ├── docs/                       # 流程产物（人文物）
 │   ├── METHOD.md               # 本文档
-│   ├── needs/ specs/ designs/ tickets/ overviews/ reviews/ acceptance/ adr/ research/
-│   └── standards/              # 用户自有/团队编码标准（增量导入，可多份）
+│   ├── features/<needId>-<slug>/   # 需求谱系产物：一需求一文件夹，文件平铺去 ID 化
+│   │                           # （need.md / spec-r<N>.md / design-<slug>.md / ticket-<NN>-<slug>.md /
+│   │                           #   review-<NN>.md / overview-<NN>.md / acceptance-r<N>.md /
+│   │                           #   research-<NN>-<slug>.md / assets/；无谱系存量归 features/legacy/）
+│   ├── research/               # 独立调研（挂 need 谱系的调研落需求文件夹）
+│   └── retros/ adr/ sessions/ standards/   # 横切产物（跨需求周期产物）与编码标准分册
 ├── AGENTS.md                   # sdlc 哨兵块（仅 setup 改块内内容）
 ├── GLOSSARY.md                 # 术语表：流程术语与状态 + 项目术语
 ├── CODING_STANDARDS.md         # 编码标准索引 + 兜底基线
@@ -51,7 +55,7 @@
 
 三条总原则：机器物与人文物分家（`.sdlc/` vs `docs/`）；流程产物按价值是否越过终态分档归置——知识档（need、spec、design、adr、research、standards）进库永久留存，过程档（ticket、review、overview）过程中盘上存在、被 `.gitignore` 排除、不进任何提交，验收通过后随蒸馏清扫删除，验收报告（acceptance）为验收留存档——归置同过程档（`.gitignore` 排除、不进任何提交、tracker 投影照旧），收口后该 spec 名下全部报告留盘、不随清扫删除（ADR 20261219-76b1）——审计链主承载为 tracker 投影（评审/验收经 spec 名义归属挂对应聚合单评论）与源码提交 `[#NNNN]` 引用（票审计留痕 = commit 引用）；可升级不覆盖（setup 幂等重跑，按所有权表决定覆盖/保留/补缺）。`src/` 或其他源码目录——无论仓库实际布局如何——setup 永不触碰。
 
-**目录懒创建**：setup 只建 `.sdlc/` 与 `docs/`，九个产物目录由第一个产物落盘时创建，不留 `.gitkeep`；`designs/` 产物另含界面原型子目录 `designs/assets/<design-id>/`（design-\* 述标交付落点，知识档进仓库）；`reviews/` 目录另收架构审查报告，文件名 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review / arch-assess 落点，arch- 独立前缀与 spec 谱系前缀 `specNNNN-` 区分，过程档归置同 review）。
+**目录懒创建**：setup 只建 `.sdlc/` 与 `docs/`；需求文件夹 `docs/features/<needId>-<slug>/` 由取号时创建并落 `need.md` 占位（claim need 即建文件夹），不留 `.gitkeep`；需求文件夹内 `assets/` 子目录收产物附属——界面原型（design-\* 述标交付落点）与验收证据附件等，内部按产物 ID 分子目录（原型留档等知识档进仓库）；架构审查报告 `arch-<YYYYMMDD-4hex>-<slug>.md`（arch-review / arch-assess 落点，arch- 独立前缀、不属需求文件夹文件名模式表）为无 need 谱系的独立审查档，不入需求文件夹；无谱系存量（早期序号代 spec 0002 / 0003 / 0016）归 `docs/features/legacy/`、原文件名保留；按类型分目录的旧谱系目录随存量迁移清空移除，`docs/` 顶层终态只余 `features/`、横切目录（retros / adr / sessions / standards）与独立调研 `research/`。
 
 `.git/hooks/commit-msg`、`pre-push` 是 setup 安装的一行转发脚本（指向 `.sdlc/check.sh`），本身不进版本库；换机器克隆后重跑 setup-workspace 即恢复。轻门禁挂 commit-msg 而非 pre-commit：git 在 commit-msg 时点才写入 commit message。L4 的平台侧接线同类：setup 在 ZCode 会话中把 PreToolUse hooks 块合并进 `<repo>/.zcode/config.json`（`enabled: true` 必需，hooks 块归 setup、文件其余内容归用户），不进版本库，判定逻辑全在版本化的 `.sdlc/hooks/l4-guard.sh`。
 
@@ -61,12 +65,14 @@
   `.sdlc/check.sh claim` 原子取号分配——排他创建占号、撞号重掷随机段、不与目录现存
   文件及 tracker map/git 历史中的任何已用号相同；号不依赖目录内最大号推导。在途旧
   产物的四位数字号走完生命周期，门禁双格式并存识别（spec 0017）。
-- 产物文件名 `[父类型父ID-]ID-slug.md`：父产物为知识档（need/spec/design/adr/research）
-  的取号自动带**谱系前缀**（ticket←spec、overview←spec、acceptance←spec 等），父为
-  过程档（review←ticket）不带；谱系权威记录是产物 frontmatter 的父引用字段（如
-  ticket 的 `spec`），文件名前缀只是可读投影；frontmatter `id` 取 ID 段（不含前缀），
-  `validate` 校验 id 与文件名 ID 段一致。slug 一律 ASCII 小写短横线（中文标题放正文
-  H1，slug 用英文词，无合适英文时用拼音）。
+- 产物落需求文件夹 `docs/features/<needId>-<slug>/`（文件夹名 = needId 取号 ID 段 + slug，
+  needId 全历史唯一），文件名只表类型与轮次、去 ID 化：`need.md`、`spec-r<N>.md`、
+  `design-<slug>.md`（多份带序号 `design-<N>-<slug>.md`）、`ticket-<NN>-<slug>.md`、
+  `review-<NN>.md`、`overview-<NN>.md`、`acceptance-r<N>.md`、`research-<NN>-<slug>.md`；
+  多轮一律 `-r<N>` 短后缀。归属判断 = 所在文件夹，frontmatter `need:` 锚点保留为兜底
+  校验；谱系权威记录是产物 frontmatter 的父引用字段（如 ticket 的 `spec`）。frontmatter
+  `id` 取号 ID 段，`validate` 校验文件名与上述模式表一致。slug 一律 ASCII 小写短横线
+  （中文标题放正文 H1，slug 用英文词，无合适英文时用拼音）。
 - 正文引用其他产物必须带类型限定（"spec 0003"、"ticket 0007"、"ADR 0002"；新格式
   产物同理写作 "spec 20261104-b7c1"）；裸编号只允许出现在 frontmatter 字段里。
 - commit message 首行带工单引用：旧格式 `[#NNNN]`（多工单 `[#7][#8]`，按四位编号写）
@@ -117,10 +123,10 @@ frontmatter 是 check.sh 的解析依据，全流程单一真相。列表字段�
 |---|---|---|
 | `phase` | 扫全部产物 frontmatter，输出全库状态总览（含轮次） | /sdlc、人 |
 | `frontier` | 列出阻塞已清、可开工的工单 | dev-implement 入口 |
-| `claim <type> <slug> [父类型 父ID]` | 原子取号：生成 YYYYMMDD-4hex 候选号、排他创建占位、撞号与历史号重掷，返回产物文件名（父为知识档自动带谱系前缀） | 各产物技能取号入口 |
-| `ticket NNNN 或 YYYYMMDD-4hex（或票 basename，可带谱系前缀与 .md 尾）` | 入口校验：工单 ready（或 in-progress 重入）、阻塞已清、spec approved | dev-implement 入口 |
+| `claim <type> <slug> [父类型 父ID]` | 原子取号：生成 YYYYMMDD-4hex 候选号、排他创建占位、撞号与历史号重掷，返回产物落盘路径（need 即创建 `docs/features/<needId>-<slug>/` 文件夹并落 `need.md` 占位，谱系产物落需求文件夹内、文件名只表类型与轮次） | 各产物技能取号入口 |
+| `ticket NNNN 或 YYYYMMDD-4hex（或票文件名 basename）` | 入口校验：工单 ready（或 in-progress 重入）、阻塞已清、spec approved | dev-implement 入口 |
 | `all` | 全量 lint / typecheck / test（按 config.sh，经 RUN_PREFIX 包裹）；未定义任何检查命令时响亮警告并视为发现（不静默跳过） | dev-implement 出口、dev-ship、dev-accept |
-| `validate <file>` | 模板完整性：必填节、frontmatter、id 与文件名、FR 追溯（孤儿报错）、依赖无环、总览留痕两节（问题清单拍板记录、归置记录）与 spec 引用校验、done spec 名下过程档残留扫描（未清扫即报错并逐个列出文件；扫描口径不含验收留存档——验收报告收口后留盘，ADR 20261219-76b1） | 各产物技能的出口门禁 |
+| `validate <file>` | 模板完整性：必填节、frontmatter、id 与文件名模式、FR 追溯（孤儿报错）、依赖无环、总览留痕两节（问题清单拍板记录、归置记录）与 spec 引用校验、done spec 名下过程档残留扫描（未清扫即报错并逐个列出文件；扫描口径不含验收留存档——验收报告收口后留盘，ADR 20261219-76b1） | 各产物技能的出口门禁 |
 | `commit-msg` | 轻门禁：message 带 `[#NNNN]` 且工单 in-progress/implemented，或带 `[trivial]`；Merge/Revert 信息头机械放行（合并/回退无工单可挂）（挂 git commit-msg hook） | git hook |
 | `pre-push` | 重门禁：分支上所有 implemented 工单都被某张 approved 评审覆盖 | git hook |
 | `publish <file>` | 按 §7.1 投影约定执行：TRACKER=codeup 且会话检测到 Codeup MCP 工具走 MCP 路径（投影零 REST 配置），其余按 TRACKER 调用 `.sdlc/trackers/<TRACKER>.sh`，两路径同口径受理面与终态关闭见 §7.1；适配器未安装或投影/关闭失败（CLI 缺失/未认证/API 报错/配置缺失）时明确警告并跳过，不阻断 | 各技能落盘后 |
@@ -138,9 +144,9 @@ publish 的投影路径与受理面全在此节定义；各技能 publish 步骤
 | 产物 | 形态 |
 |---|---|
 | need | 新建聚合单（Codeup 需求单 category=Req；GitHub/GitLab issue），标题 = 产物一级标题 |
-| spec / design / adr / research（文件名带 need 谱系前缀） | 对应聚合单下追加评论（正文首行盘上指针行 + 产物全文，超 60000 字节截断并注记；Codeup 为 MARKDOWN 评论） |
-| review / acceptance / overview（文件名带 spec 名义归属前缀） | 经定位链（specID → 盘上 spec 文件名 need 前缀 → 账本需求单行）解析后对应聚合单下追加评论；仅 GitHub/GitLab 腿受理，Codeup 腿过程档不入云效 |
-| 票（tickets）与无 need 谱系前缀的独立知识档 | 不投，stderr 说明——票审计留痕 = commit 引用（源码提交 `[#NNNN]`）；Codeup 腿说明「过程档不入云效」「无 need 谱系」 |
+| spec / design / adr / research（need 谱系知识档） | 对应聚合单下追加评论（正文首行盘上指针行 + 产物全文，超 60000 字节截断并注记；Codeup 为 MARKDOWN 评论） |
+| review / acceptance / overview（需求文件夹内过程档，spec 名义归属不变） | 经定位链（specID → 盘上需求文件夹内 spec → 账本需求单行）解析后对应聚合单下追加评论；仅 GitHub/GitLab 腿受理，Codeup 腿过程档不入云效 |
+| 票（ticket-<NN>-<slug>.md）与无 need 谱系的独立知识档 | 不投，stderr 说明——票审计留痕 = commit 引用（源码提交 `[#NNNN]`）；Codeup 腿说明「过程档不入云效」「无 need 谱系」 |
 
 **幂等共账**：两路径共用映射文件（`.sdlc/trackers/<tracker>.map` 三字段：盘上相对路径 / 对象标识 / 对象 URL）；need 行第二列恒记自身对象标识（两代语义同构），评论形态行（知识档与 GitHub/GitLab 腿的过程档）第二列记其承载需求单的对象标识、第三列留空；同产物重复投影一律追加评论不新建；行已存在不重复记账、旧代际行不回改不迁移，评论定位恒走账本需求单行（spec 20261122-cda7）。
 

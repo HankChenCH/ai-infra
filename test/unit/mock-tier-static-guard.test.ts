@@ -405,7 +405,7 @@ test('主册共享术语节「样张」词条：保真三档制口径在场（�
     '高保真级首选',
     '预览级回退',
     '澄清级规格专属 dev-clarify 校准阶梯',
-    '留档物源码快照 + 运行说明落 docs/designs/assets/<need-id>/',
+    '留档物源码快照 + 运行说明落需求文件夹 assets/<need-id>/',
   ]);
 });
 
@@ -414,14 +414,14 @@ test('主册共享术语节「保真档位」词条：三档定义齐备（澄�
     '三档规格',
     '高保真级 = 首选档，dev-clarify 原型调研联动与 dev-overview 联动生成支用（有样式依赖项目）',
     'mock/stub 不接真数据',
-    '留档物源码快照 + 运行说明落 docs/designs/assets/<need-id>/',
+    '留档物源码快照 + 运行说明落需求文件夹 assets/<need-id>/',
     '三档制随 need 20261220-db3f 扩档、spec 20261220-f517 治理先行对齐',
   ]);
 });
 
 test('主册共享术语节「高保真级」词条：留档物形态与 spec 谱系括注在场', () => {
   assertAnchored([termHifi], [
-    '源码快照 + 运行说明（落 docs/designs/assets/<need-id>/）',
+    '源码快照 + 运行说明（落需求文件夹 assets/<need-id>/）',
     '词条登记随澄清期双语态登记，三档制规格随 spec 20261220-f517 治理先行对齐',
   ]);
 });
