@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 // 期望值来源：src/program.ts 的 renderTopHelp（票 20261116-f761 新命令面顶层帮助；
 // 文本字节定稿锚随硬切票 20261116-bfcf，此处只对账通道形态）。
 import { renderTopHelp } from '../../src/program.ts';
+import { withPackLock } from './dsh-mcp-pack-lock.ts';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BIN = path.join(packageRoot, 'bin', 'infra.ts');
@@ -226,7 +227,7 @@ test('[FR-4] 软链位置被真实文件占用：跳过并在完成摘要列出�
   assert.ok(fs.existsSync(path.join(project, '.agents/skills/dev-spec/SKILL.md')), '技能本体应正常落盘');
 });
 
-test('[FR-4] 跨包版本两次 skill add：按当前包内容刷新、锁文件包版本与指纹更新、无重复条目', (t) => {
+test('[FR-4] 跨包版本两次 skill add：按当前包内容刷新、锁文件包版本与指纹更新、无重复条目', async (t) => {
   const workdir = fs.mkdtempSync(path.join(os.tmpdir(), 'infra-pack-'));
   t.after(() => fs.rmSync(workdir, { recursive: true, force: true }));
 
@@ -236,7 +237,12 @@ test('[FR-4] 跨包版本两次 skill add：按当前包内容刷新、锁文件
     const name = result.stdout.trim().split('\n').pop()!;
     return path.join(workdir, name);
   };
-  const tarballA = pack(packageRoot);
+  // 主包 pack 经共享跨进程 pack 锁互斥（dsh-mcp-pack-lock.ts，票 20261227-3b9f）：node --test
+  // 并行跑测试文件，根 prepack 会把插件成员 node_modules rename 暂存到 .prepack-stash/
+  //（postpack 还原），与 dsh-ts-loading 等 staging 的 node_modules 符号链接并发时悬空，
+  // 插件 prepack exit 1——时红时绿 flaky；与 dsh-mcp 系 pack 消费方同锁串行化。
+  // 解包目录重打包段（下方 pack(pkgDir)）走 prepack 幂等门跳过分支、不触仓库树，无需持锁。
+  const tarballA = await withPackLock(() => pack(packageRoot));
 
   // 版本 B：解包 A → 升版本（根版本 patch +1，恒高于当前包一档、随根版本自动错开）
   // → 改一个技能文件内容 → 重新打包
