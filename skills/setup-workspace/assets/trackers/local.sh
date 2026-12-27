@@ -14,6 +14,11 @@ case "$cmd" in
     # 前缀，过渡兼容）与 arch- 独立审查档名才认产物；畸形名是调用错误 exit 1，不因
     # TRACKER=local 而放宽
     base="$(basename "$file")"
+    # 控制字符拒入先于白名单：含 [[:cntrl:]] 的名字会撕裂日志行（LF 注入面）。
+    # 用 case 全串匹配而非 grep——grep 逐行处理、LF 永远只是行分隔符抓不到；不回显原名直接拒
+    case "$base" in
+      *[[:cntrl:]]*) echo "local: 文件名含控制字符，拒绝受理" >&2; exit 1 ;;
+    esac
     printf '%s\n' "$base" | grep -qE '^(need\.md|spec-r[0-9]+\.md|design-([0-9]+-)?[a-z0-9]+(-[a-z0-9]+)*\.md|ticket-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*\.md|review-[0-9]+\.md|overview-[0-9]+\.md|acceptance-r[0-9]+\.md|research-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*\.md|arch-[0-9]{8}-[0-9a-f]{4}-[a-z0-9]+(-[a-z0-9]+)*\.md|((need|spec|design|adr|research)([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}|[0-9]{8}-[0-9a-f]{4}|[0-9]{4})-[a-z0-9]+(-[a-z0-9]+)*\.md)$' \
       || { echo "local: 文件名不符合产物命名（去 ID 化产物名或旧谱系 ID 名）：$base" >&2; exit 1; }
     echo "local: $(basename "$file") 已在盘上（docs/ 是真相源，无需外发）"

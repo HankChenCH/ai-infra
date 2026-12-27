@@ -480,6 +480,12 @@ test('文件名不符合产物命名：调用错误 exit 1', () => {
   assert.equal(r.status, 1, `畸形名应 exit 1，实际 ${r.status}，stderr：${r.stderr}`);
 });
 
+test('文件名含控制字符（内嵌 LF）：白名单前拒入 exit 1', () => {
+  const r = runAdapter({ kind: 'need', frontmatterStatus: 'confirmed', customBase: 'bad\nname.md' });
+  assert.equal(r.status, 1, `控制字符名应 exit 1，实际 ${r.status}，stderr：${r.stderr}`);
+  assert.ok(r.stderr.includes('控制字符'), `stderr 应点名控制字符拒入，实际：${r.stderr}`);
+});
+
 test('正文超 60000 字节：截断注记、投影不因超限失败', () => {
   const r = runAdapter({ kind: 'need', frontmatterStatus: 'confirmed', bodyPadBytes: 61000 });
   assert.equal(r.status, 0, `应 exit 0，实际 ${r.status}，stderr：${r.stderr}`);

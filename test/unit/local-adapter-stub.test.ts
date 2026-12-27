@@ -77,6 +77,12 @@ test('畸形文件名：调用错误 exit 1 且 stderr 点名，不因 TRACKER=l
   assert.ok(r.stderr.includes('文件名不符合产物命名'), `stderr 应点名畸形名，实际：${r.stderr}`);
 });
 
+test('文件名含控制字符（内嵌 LF）：白名单前拒入 exit 1', () => {
+  const r = publishFixture('bad\nname.md');
+  assert.equal(r.status, 1, `控制字符名应 exit 1，实际 ${r.status}`);
+  assert.ok(r.stderr.includes('控制字符'), `stderr 应点名控制字符拒入，实际：${r.stderr}`);
+});
+
 test('publish 缺文件：调用错误 exit 1', () => {
   const r = runAdapter(['publish', '/nonexistent-path/no-such-need.md']);
   assert.equal(r.status, 1, `缺文件应 exit 1，实际 ${r.status}`);
