@@ -55,7 +55,7 @@
 
 ## 对本方法论 tracker 的映射要点
 
-1. **两套编号空间**：盘上工单编号（docs/tickets/NNNN）与平台编号（GitHub `#N`、GitLab `#N`/`!N`、Codeup localId/identifier）互不相同。适配器单向发布时必须显式记录映射：建议平台对象正文首行标注"盘上工单 NNNN"，适配器本地留"编号↔平台 ID"对照（盘上是真相源，不回读）。
+1. **两套编号空间**：盘上产物编号（时间戳派生 ID，需求文件夹产物文件名只表类型与轮次）与平台编号（GitHub `#N`、GitLab `#N`/`!N`、Codeup localId/identifier）互不相同。适配器单向发布时必须显式记录映射：建议平台对象正文首行标注"盘上产物编号"，适配器本地留"编号↔平台 ID"对照（盘上是真相源，不回读）。
 2. **closing keywords 吃平台编号**：`Closes #N` 里的 N 是平台 issue 编号。若希望"平台合并动作联动关闭投影对象"，适配器必须用平台 issue id 拼写关键词，而不是盘上 NNNN；否则联动静默失效。
 3. **评审投影不改门禁**：dev-review 的 approved 评审是本方法论的重门禁（pre-push 校验，依据 review 产物的 `tickets: []`）。平台侧的 approve / approval rules / 卡点只是投影展示，不改变盘上门禁语义；适配器失败时警告跳过（产物已在盘上）。
 4. **Codeup 坐标更复杂**：GitHub 用 `owner/repo`、GitLab 用 `group/project`，Codeup 需要 organizationId + projectId（+ 代码库 ID），且工作项与合并请求跨产品。TRACKER_REPO 的取值格式与 config 字段扩展是 Codeup 适配器的第一个设计决策。

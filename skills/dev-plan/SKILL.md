@@ -1,6 +1,6 @@
 ---
 name: dev-plan
-description: 把 approved 的 spec 拆成 tracer-bullet 垂直切片工单（docs/tickets/），定阻塞边，并把验收场景映射进票。当用户要求拆工单、排任务、做实现计划、把 spec 变成可开工的票时使用。
+description: 把 approved 的 spec 拆成 tracer-bullet 垂直切片工单（需求文件夹内 ticket-<NN>-<slug>.md），定阻塞边，并把验收场景映射进票。当用户要求拆工单、排任务、做实现计划、把 spec 变成可开工的票时使用。
 ---
 
 # dev-plan：把 spec 拆成工单
@@ -23,7 +23,7 @@ description: 把 approved 的 spec 拆成 tracer-bullet 垂直切片工单（doc
    禁止自行挑一张没被点名的 spec。
 2. 读该 spec 的 frontmatter：`status` 不是 `approved` → **停止**：
    "spec NNNN 还是 draft，先 /dev-spec 完成批准。"不拆任何工单。
-3. **重入**：docs/tickets/ 已有 `spec: NNNN` 指向本 spec 的工单 → 这是续拆不是重拆：
+3. **重入**：需求文件夹内已有 `spec: NNNN` 指向本 spec 的工单（`ticket-*.md`）→ 这是续拆不是重拆：
    向用户展示已有票与场景覆盖的缺口，从缺口继续（见 §3）；已拆完整 → 直接走 §4。
 
 ## 2. 装载上下文
@@ -73,9 +73,9 @@ docs/adr/ 中相关 ADR → GLOSSARY.md → 粗读改动将落到的代码区域
   check.sh 零改动。
 - **固定模板**：确认后逐张运行 `.sdlc/check.sh claim ticket <slug> spec <spec-ID>`
   取号落盘（type 一律 feature——fix 票出自 dev-fix；slug 用 ASCII 小写短横线）——
-  返回占位文件路径，号由入口原子分配、全历史唯一，父为 spec（知识档）自动带
-  `spec<父ID>-` 谱系前缀；用下面的模板写正文覆盖占位文件（frontmatter `id` 填
-  文件名的 ID 段）：
+  返回占位文件路径（spec 所在需求文件夹内 `ticket-<NN>-<slug>.md`），号由入口原子分配、
+  全历史唯一，谱系归属锚 = 需求文件夹成员资格；用下面的模板写正文覆盖占位文件（frontmatter `id` 填
+  取号 ID 段）：
 
 ```markdown
 ---
@@ -111,7 +111,7 @@ created: <date>
    `.sdlc/check.sh validate <该票占位路径>`，都必须通过；不过 → 修复后重跑。
 3. 逐张运行 `.sdlc/check.sh publish <该票占位路径>`。
    投影按 METHOD「投影约定」执行：config.sh TRACKER=codeup 且会话有 Codeup MCP 工具走 MCP 路径零 REST 配置，其余一律走 REST 适配器同口径，失败警告跳过 exit 0 不阻断。
-4. **出口衔接**：名下票全部 publish 后统计本 spec 名下全部票数（docs/tickets/ 中 `spec: NNNN`
+4. **出口衔接**：名下票全部 publish 后统计本 spec 名下全部票数（需求文件夹内 `spec: NNNN`
    指向本 spec 的工单，不分状态，与开工门禁 overview_gate 同口径）——≥2 → 立即用 Skill 工具调用
    dev-overview 并携带本轮 spec 编号（先例：dev-spec 出口调 dev-plan、dev-fix 出口调
    dev-implement；dev-overview 未安装 → 停下说明"spec NNNN 名下 ≥2 票，开工前须走查总览"，

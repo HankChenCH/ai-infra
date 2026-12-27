@@ -21,9 +21,11 @@ description: 开工前把一张 approved spec 名下的 need、design 与全部�
    用户给了编号或路径 → 用它；没给 → 运行 `.sdlc/check.sh phase`，
    列出 `approved` 的 spec 及各自名下 ready 票数，请用户点名。禁止自行挑一张没被点名的 spec。
 2. spec 的 `status` 不是 `approved` → **停止**："spec NNNN 还是 draft，先 /dev-spec 完成批准。"
-3. **名下一张 ready 票都没有**（docs/tickets/ 没有 `spec: NNNN` 且 `status: ready` 的工单）→
+3. **名下一张 ready 票都没有**（需求文件夹内没有 `spec: NNNN` 且 `status: ready` 的工单
+   （`ticket-*.md`））→
    **停止**："spec NNNN 的票还没拆完，先 /dev-plan——讲述的票号定位依赖票在盘上。"
-4. **重入（三支，都不重新合成）**：docs/overviews/ 已有 `spec: NNNN` 指向它的留痕，按状态分三支：
+4. **重入（三支，都不重新合成）**：需求文件夹内已有 `spec: NNNN` 指向它的总览留痕
+   （`overview-*.md`），按状态分三支：
    ① 既有 draft → 读留痕（问题清单拍板记录 + 归置记录）续接收口，讲述按变化面重讲受影响段，不重新全量讲述；由 dev-plan 出口衔接进入的补票场景同走此支。
    ② 既有 reviewed → 收口前先核对内部找缝定位与盘上票集：发现指不回的新票（reviewed 之后补票）→ 不重新合成，把既有留痕回置 draft（frontmatter 翻转并删去 `reviewed:` 行，正文注明补票回置缘由）后重讲一遍 + 新问题清单，问题清零后经用户显式确认重新置 reviewed；回置期间开工门禁照旧拦截（draft 态非零退出并指路 /dev-overview），推迟走查的绕行通道就此关闭——补票后必须重走查才能开工新票（回置是降级方向，不需显式确认）。
    ③ 既有 reviewed 且核对全覆盖（无补票）→ 留痕不动（不回置、不重合成），直接告知已 reviewed 即可。
@@ -37,10 +39,11 @@ design 全文（若有）→ 名下全部工单（做什么 / 改动面 / 验收
 ## 3. 合成纪律（四段讲述，一次给全）
 
 - **落盘（留痕降级）**：运行 `.sdlc/check.sh claim overview <slug> spec <spec-ID>` 取号——返回
-  `docs/overviews/` 下的占位文件路径，号由入口原子分配、全历史唯一，父为 spec
-  （知识档）自动带 `spec<父ID>-` 谱系前缀；slug 用 ASCII 小写短横线。取号后把
-  frontmatter 写入占位文件（固定 `id`（填文件名的 ID 段）`spec` `status: draft` `created`），
-  拍板一条记一条，中断前把待拍板问题记入问题清单。留痕降级：docs/overviews/ 只存
+  spec 所在需求文件夹内 `overview-<NN>.md` 的占位文件路径，号由入口原子分配、全历史唯一，
+  谱系归属锚 = 需求文件夹成员资格；slug 用 ASCII 小写短横线。取号后把
+  frontmatter 写入占位文件（固定 `id`（填取号 ID 段）`spec` `status: draft` `created`），
+  拍板一条记一条，中断前把待拍板问题记入问题清单。留痕降级：需求文件夹内 overview
+  留痕只存
   frontmatter（id / spec / status / created / reviewed）+ 问题清单拍板记录 + 归置记录
   （一行一条带去向），讲述正文不落盘——`reviewed:` 行于置 reviewed 时追加。
   留痕模板（正文两节，节名固定）：
@@ -145,7 +148,7 @@ created: <date>
 3. 样张复核（交付前置）：交互逐项点通（切换器双向循环、状态集切换、主流程点击）+
    无运行期报错；不过修复重验后才进走查。复核形态按可用工具选择（真实浏览器 / DOM 级
    脚本），无自动化条件时人工点验留痕。
-4. 留痕是过程档：不进任何提交（`.gitignore` 已排除 docs/overviews/），落盘后 `git status` 干净。
+4. 留痕是过程档：不进任何提交（`.gitignore` 已排除需求文件夹内 `overview-*.md`），落盘后 `git status` 干净。
 
 ## 6. 中断与交接
 

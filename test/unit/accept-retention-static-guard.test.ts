@@ -287,12 +287,14 @@ const checkShEvidenceGate = sliceBetween(
 );
 
 test('dev-accept 证据形态条：按介质分派取材 + 纯叙述不得判过 + 归档契约句在场（spec 20261219-740f FR-1/FR-2 锚）', () => {
+  // 归档落点锚随票 20261227-2c9f 翻转（features 布局：验收证据归需求文件夹 assets/，
+  // spec 实现决策 1「assets/ 子目录沿现状」；机械门兼容 assets/<id>/ 相对形态不变）。
   assertAnchored([devAcceptEvidence], [
     '按介质分派的可复核实物，纯叙述不得判过',
     'Web 界面场景：每条 ≥1 张关键态截图落盘',
     '文件名"场景-<N>-<说明>"前缀绑定该场景行',
-    '证据附件统一归档 `docs/acceptance/assets/<验收报告ID>/`',
-    '报告首行尾缀"证据归档 = `docs/acceptance/assets/<报告ID>`（零资产可省，反引号形态便于机械门校验）"',
+    '证据附件统一归档需求文件夹 `assets/<验收报告ID>/`',
+    '报告首行尾缀"证据归档 = `assets/<报告ID>`（零资产可省，反引号形态便于机械门校验）"',
   ]);
 });
 
@@ -303,8 +305,9 @@ test('负向：dev-accept 全文旧「实操记录原样引用」证据口径零
 });
 
 test('dev-accept 报告模板行：首行证据归档声明与证据列分派口径在场（spec 20261219-740f FR-2 模板锚）', () => {
+  // 首行证据归档锚随票 20261227-2c9f 翻转为需求文件夹 assets/ 相对形态（同上）。
   assertAnchored([devAcceptFormLine], [
-    '；证据归档 = `docs/acceptance/assets/<报告ID>`（零资产可省）',
+    '；证据归档 = `assets/<报告ID>`（零资产可省）',
   ]);
   assertAnchored([devAcceptTemplateRow], [
     '人工场景按介质分派取材、纯叙述不得判过',

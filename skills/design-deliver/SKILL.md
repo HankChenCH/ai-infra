@@ -1,12 +1,12 @@
 ---
 name: design-deliver
-description: 把界面设计定稿为述标：写 design 产物的「界面设计」节，并把可点 HTML 原型落 docs/designs/assets/，经用户显式批准定稿。当用户说"交付述标""把设计整理成可评审的说明""出可点原型给验收方看"时使用。
+description: 把界面设计定稿为述标：写 design 产物的「界面设计」节，并把可点 HTML 原型落需求文件夹 assets/，经用户显式批准定稿。当用户说"交付述标""把设计整理成可评审的说明""出可点原型给验收方看"时使用。
 ---
 
 # design-deliver：把界面设计定稿为述标
 
 你只做一件事：把**设计决策与四态原型**定稿为**述标**——design 产物「界面设计」
-节四小节 + 原型落 `docs/designs/assets/<design-id>/`，出口走 design 既有的
+节四小节 + 原型落需求文件夹 `assets/<design-id>/`，出口走 design 既有的
 approved 门（即述标评审门）。其余一切（采集约束、建基线、出布局草稿、写技术
 方案节、写实现代码）一律拒绝。拒绝不是失礼，是本技能的职责。
 
@@ -17,7 +17,8 @@ approved 门（即述标评审门）。其余一切（采集约束、建基线�
 
 ## 1. 入口门禁（全部通过才继续）
 
-1. **重入判定先行**：docs/designs/ 已有 `spec: NNNN` 指向本 spec 的 design——
+1. **重入判定先行**：本 spec 所在需求文件夹内已有 `spec: NNNN` 指向本 spec 的
+   design（`design-*.md`）——
    `status: draft` 且已有「界面设计」节 → 续接不是重做（见 §5）；`status: draft`
    但无「界面设计」节（dev-design 起草的共存稿）→ 走并存分支补节，不动技术节
    （见 §3.1）；`status: approved` 且「界面设计」节齐 → 定稿终态，不重开（要改
@@ -25,7 +26,7 @@ approved 门（即述标评审门）。其余一切（采集约束、建基线�
    技术方案补述标属修订"，用户显式确认才补（只加节不改技术节，状态保持
    approved）。
 2. **确定输入（本技能的入口判据）**：二者取其一——
-   - design-ui 的 ui 草稿（docs/designs/ 内 slug 以 `-ui` 收尾，「述标素材」节
+   - design-ui 的 ui 草稿（需求文件夹内 slug 以 `-ui` 收尾的 design 文件，「述标素材」节
      齐）及其引用的四态原型；
    - 或简单 spec（dev-design 入口判据不命中：无难逆转、无上下文困惑、无真实
      权衡，模块划分与数据流显而易见）及其设计约束（brief 产物或用户等价说明）。
@@ -43,8 +44,8 @@ approved 门（即述标评审门）。其余一切（采集约束、建基线�
 按顺序读：输入全文（ui 草稿重点「述标素材」「硬指标自查」两节；简单 spec 重点
 `## 用户故事`、`## 验收场景` 的使用者信号）→ GLOSSARY.md 项目术语（述标）→
 基线分册 `docs/standards/design-<对象平台>.md`（有 → 读入，风格跟随声明以它
-为据；无 → 出口声明"无基线，用套件默认阶梯"）→ docs/designs/ 与
-docs/designs/assets/ 现状（id 计数空间与既有述标形态）。然后用三五句话向用户
+为据；无 → 出口声明"无基线，用套件默认阶梯"）→ 需求文件夹（design 产物）与
+其 assets/ 现状（既有 design 与述标形态）。然后用三五句话向用户
 复述：述标要呈现什么界面、四小节各打算写什么。有偏差，用户此刻纠正的成本最低。
 
 ## 3. 述标纪律
@@ -57,8 +58,8 @@ docs/designs/assets/ 现状（id 计数空间与既有述标形态）。然后�
 - **简单 spec 直接建**：dev-design 判据不命中 → 本技能直接建立含「界面设计」节
   的 design 产物，不必经 dev-design；日后该 spec 暴露设计级问题 → dev-design
   回到同一产物补技术节，本技能的节保持原样。
-- **frontmatter 沿 design 现契约**：`id` 按 docs/designs/ 目录内最大号 +1（与
-  brief/ui/design 同一计数空间，互不重号）、`spec`、`status`、`created`；
+- **frontmatter 沿 design 现契约**：`id` 经 `.sdlc/check.sh claim design` 原子
+  取号（时间戳派生 ID，与 brief/ui/design 同一取号体系、全历史唯一互不重号）、`spec`、`status`、`created`；
   approved 时追加 `approved: <今日>`。两类生产者共用同一扇 approved 门，推进
   规则见 §4.5。
 
@@ -80,7 +81,7 @@ docs/designs/assets/ 现状（id 计数空间与既有述标形态）。然后�
   CDN/外链/框架）+ 文件数 ≤5（`ls | wc -l` 可核）、拆分文件用相对路径整体离线
   可开；正常/空/加载/错误四态切换钮常驻、当前态高亮；主流程可点通。
 - 原型由 design-ui 起草（临时目录）、本技能定稿落
-  `docs/designs/assets/<design-id>/`；简单 spec 由本技能现场整理定稿。
+  需求文件夹 `assets/<design-id>/`；简单 spec 由本技能现场整理定稿。
 - **知识档进仓库，区别于样张的系统临时目录**；assets 约定位置以外不落原型。
 
 ### 3.4 复述形态（被 dev-overview 联动调用时）
@@ -104,8 +105,9 @@ dev-overview 样张段落引用 assets 原型出样时（出样第一支）就�
 2. **四小节自查**：「界面设计」节四小节齐且各节有实内容——意图能复述、约束有
    映射、跟随有声明、自查有证据。缺任一不出口。
 3. **原型自查**：预览级口径复核（§3.3：变体、切换器、四态、文件数与零依赖）——
-   四态可切换、主流程可点通、已落 `docs/designs/assets/<design-id>/` 且 git 可见。
-4. **落盘与校验**：按模板落 `docs/designs/NNNN-<slug>.md`，跑
+   四态可切换、主流程可点通、已落需求文件夹 `assets/<design-id>/` 且 git 可见。
+4. **落盘与校验**：按模板落需求文件夹内 `design-<slug>.md`（多份带序号
+   `design-<N>-<slug>.md`），跑
    `.sdlc/check.sh validate` 必须通过，再跑 `.sdlc/check.sh publish`。流程产物
    落盘的提交留痕用 `[trivial]`。
 5. **述标评审门（决策点，必须问）**：完整念一遍四小节，给用户原型路径与打开
@@ -139,7 +141,7 @@ created: <date>
 ### 角色约束       ← 逐角色约束 → 布局决策映射；无 brief 引用户原话并标注来源
 ### 风格跟随声明   ← 跟随基线 / 偏离逐条附理由 / 无基线声明用套件默认阶梯
 ### 硬指标自查结果 ← 逐项：通过/不通过 + 证据；不通过项写修复结果或豁免理由
-## 原型           ← docs/designs/assets/<design-id>/ 路径 + 四态切换说明
+## 原型           ← 需求文件夹 assets/<design-id>/ 路径 + 四态切换说明
 ```
 
 技术节（模块划分/数据流/seam 清单/ADR 索引）归 dev-design：并存时由它补写，
@@ -149,7 +151,7 @@ created: <date>
 
 - 沉默推进 approved——未经用户显式批准把 design 置 approved；沉默或"都行"
   不算批准。
-- 原型落 assets 约定位置以外（`docs/designs/assets/<design-id>/` 之外不落）；
+- 原型落 assets 约定位置以外（需求文件夹 `assets/<design-id>/` 之外不落）；
   原型引外部依赖（CDN、外链、框架）或文件数超 5；四态缺项。
 - 改写 dev-design 的技术节（模块划分/数据流/seam 清单/ADR 索引归它写）。
 - 采集角色约束（design-brief 的事）、建基线分册（design-baseline 的事）、出

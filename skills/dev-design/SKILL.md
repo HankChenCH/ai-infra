@@ -22,7 +22,7 @@ design 产物两段续写，中间态 `analyzed`，终态 `approved`。两形态
 
 ## 1. 入口门禁（全部通过才继续）
 
-1. **重入判定先行**：docs/designs/ 已有 frontmatter `need: NNNN` 或
+1. **重入判定先行**：需求文件夹内已有 frontmatter `need: NNNN` 或
    `spec: NNNN` 指向本 need / 本 spec 的 design：`status: draft` 或
    `status: analyzed` → 续接不是重起草（draft 续走 §3 动线——从盘上
    「共同拍板记录」续接，已拍板项不重问、已画图不重画；analyzed 见 §6.2
@@ -35,7 +35,7 @@ design 产物两段续写，中间态 `analyzed`，终态 `approved`。两形态
    - confirmed need 与 approved spec **并存** → 列两者（编号、标题）请用户
      点名，禁止代挑。
    - **既无 confirmed need 也无 approved spec → 停止并指路，零产物**：
-     docs/needs/ 里连 confirmed need 都没有 → 指路 /dev-clarify；
+     docs/features/ 需求文件夹里连 confirmed need 都没有 → 指路 /dev-clarify；
      有 confirmed need 但没有 approved spec → 指路 /dev-spec。
 3. **分析形态入口：信号清单亮牌（决策点，用户点名决定）**。need 命中任一
    信号 → 亮牌清单 + 默认建议做系统分析：
@@ -105,8 +105,8 @@ design 产物两段续写，中间态 `analyzed`，终态 `approved`。两形态
   「ADR 索引」默认保留、使用者可点名裁剪（简单方案）；裁剪决定留痕
   「共同拍板记录」。
 - **确认后即取号落盘**：分析形态用 `claim design <slug> need <need-ID>`
-  （文件名带 need 谱系前缀，frontmatter `need` 填父 need 的 ID 段）；方案
-  形态用 `claim design <slug> spec <spec-ID>`（文件名带 spec 谱系前缀）；
+  （design 落父 need 需求文件夹内 `design-<slug>.md`，frontmatter `need` 填父 need 的 ID 段）；方案
+  形态用 `claim design <slug> spec <spec-ID>`（design 落父 spec 所在需求文件夹内）；
   重入续接的不取号（文件已在盘）——draft 续走沿既有文件续写，analyzed
   design 续写方案段沿既有文件补方案段。取号后随即落
   draft 骨架：frontmatter + 标题 + 「共同拍板记录」节（P1 = 定视图 /
@@ -159,7 +159,7 @@ design 产物两段续写，中间态 `analyzed`，终态 `approved`。两形态
 ### 3.5 当场呈现（两形态）
 
 每次触发（分析段 / 方案段）的**最终回复**内嵌，一次呈现——使用者不打开
-docs/designs/ 盘上文档即可完成判断：
+需求文件夹盘上文档即可完成判断：
 
 - 全部所选视图 mermaid 图（方案形态 = 模块划分要点与关键取舍）；
 - 方案要点（分析形态 = 分析结论要点）；
@@ -238,9 +238,9 @@ docs/designs/ 盘上文档即可完成判断：
      提交留痕用 `[trivial]`（流程产物落盘）。
    - **盘上有本 spec 名下的 analyzed design**（分析态回补，§1.1 重入的
      续写点）→ 续写方案段；frontmatter 补 `spec: <spec-ID>`，**文件名
-     need 谱系前缀不变**——谱系权威记录是 frontmatter 父引用字段，
+     与落盘位置不变**——谱系权威记录是 frontmatter 父引用字段，
      文件名不重命名。
-3. 命中三条件的决策逐条按 adr 模板落盘 `docs/adr/NNNN-slug.md`
+3. 命中三条件的决策逐条按 adr 模板落盘 `docs/adr/`（时间戳派生 ID 命名）
    （`status: accepted`）；新决策取代旧 ADR → 旧的置 `superseded` 并追加
    日期，不删除。置 ADR accepted 时亮牌蓝图待回写，建议调 dev-blueprint
    承接回写（round 1 漂移检测仅此一类；只亮牌不代跑）。

@@ -16,19 +16,19 @@ description: 把已通过评审的分支交付出去：合并候选验收前置�
 
 ## 1. 入口门禁（全部通过才继续）
 
-1. **重入判定先行**（按 docs/acceptance/ 盘上报告与合并状态判在途态）：
+1. **重入判定先行**（按需求文件夹内 acceptance 盘上报告与合并状态判在途态）：
    - 当前 HEAD 已合入 BASE_REF（`git merge-base --is-ancestor` HEAD <BASE_REF>）→
      合并已完成，跳到 §4.3 收尾：工单没标 done 就补标，已全部 done 就走衔接出口
      （报告已 passed → 承载收口序列与 fulfilled 门；报告 rejected → 缺陷指路
      /dev-fix，重开归 dev-accept 重验判据，本技能不承载；无报告 → 补验收入口，
      见 §4.3）。
-   - 未合并而 docs/acceptance/ 已有本 spec 报告：`status: draft` → 续接验收，从没有
+   - 未合并而需求文件夹内已有本 spec 验收报告：`status: draft` → 续接验收，从没有
      结论的场景继续（§3.2）；`status: rejected`（终态）→ 停，指路 /dev-fix——修复合回
      （fix 票 approved 合回）后重入，带重验声明走 §3.2 重验；`status: passed` → 验收段
      不重跑（已 passed 判定不回滚），直接从 §3.4 准备 PR 续接（fresh 检查证据缺失时
      补跑 §3.1）。
    - 无报告 → 正常链序继续。
-2. **确定评审**：在 docs/reviews/ 找覆盖当前分支 implemented 工单的评审
+2. **确定评审**：在需求文件夹内（`review-*.md`）找覆盖当前分支 implemented 工单的评审
    （`branch` 字段定位分支），`status` 必须是 `approved`。找不到 → 停止并转述
    缺什么："ticket 0007 还没有 approved 评审覆盖，先 /dev-review 出报告"；
    还是 draft → "评审 0002 还是 draft，先 /dev-review 走完三轴清零"。
@@ -161,7 +161,7 @@ conclusion），**结论写入收口留痕**（PR Evidence 或工单 Progress）
 
 dev-ship 对 fix 票执行合并（用户确认的单向门）后，收口序列加三步惯例延伸，顺序固定：
 
-1. 同步评审报告回主工作区 docs/reviews/（ADR 0003 裁决 4 同款，先于任何现场删除）
+1. 同步评审报告回主工作区对应需求文件夹（ADR 0003 裁决 4 同款，先于任何现场删除）
    ——dev-review 在现场内跑，评审报告落现场的 reviews 目录，合并后同步回主工作区供
    门禁与审计读取。
 2. 主工作区票置 done（盘上落盘不提交，ADR 0003 裁决 3 同款）：主工作区盘上的工单

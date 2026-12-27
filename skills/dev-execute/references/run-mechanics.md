@@ -63,7 +63,7 @@ journal 重放 + 盘上推导（不重走开工确认），已合回票不重做
 
 权威算法（票数 ≤ 数百时手工与 awk 均瞬时完成）：
 
-1. 节点 = 点名 spec 名下全部工票（`docs/tickets/` 中 frontmatter `spec:` 匹配者）。
+1. 节点 = 点名 spec 名下全部工票（需求文件夹 `docs/features/<needId>-<slug>/` 内 `ticket-*.md` 中 frontmatter `spec:` 匹配者）。
 2. 边 = blocked-by。依赖分两类：spec 内依赖与外部依赖（指向其他 spec 的票）。
    - spec 内依赖状态为 done 或 implemented → 已满足，不再连边（done 票本身列
      图外"已完成"）。
@@ -119,7 +119,7 @@ awk '
     }
     print "关键路径深度：" depth " 层"
   }
-' SPEC=0001 docs/tickets/*.md
+' SPEC=0001 docs/features/*/ticket-*.md
 ```
 
 **开工预检（建图后、开工确认前执行一次；SKILL.md §3.2——报告并入开工确认，不硬拦、不新增人工门）**：
@@ -145,12 +145,13 @@ awk '
 git worktree add "<repo>-runs/<spec-id>-run" -b "run/<spec-id>"
 ```
 
-建立后**立即物化**：把主工作区当前过程档目录（docs/tickets、docs/reviews、
-docs/acceptance、docs/overviews）以盘上文件复制进运行 worktree——untracked、
+建立后**立即物化**：把主工作区点名 spec 所在需求文件夹（docs/features/<needId>-<slug>/，
+过程档 ticket / review / acceptance / overview 随文件夹一并）以盘上文件复制进运行
+worktree——untracked、
 照旧不进任何提交（ADR 0003 裁决 1；物化纪律对任何运行/票 worktree 一律成立，
 票 worktree 同款见 §4）。**物化清单 = 门禁输入目录全集**：新增门禁输入目录时
-与本清单同批成文；目录不存在则跳过（如单票 spec 无 docs/overviews）。漏物化
-docs/overviews/ 的失败模式：≥2 票 spec 的票门禁（FR-7 总览前置）在 worktree 内
+与本清单同批成文；需求文件夹不存在则跳过。漏物化
+需求文件夹的失败模式：≥2 票 spec 的票门禁（FR-7 总览前置，读 overview-<NN>.md）在 worktree 内
 fail-loud 误拦（票 20261107-2a2b 演练实证）。
 
 核对清单（任一不满足即停，不派发）：
@@ -174,14 +175,14 @@ git worktree add "<repo>-runs/<spec-id>-t<NNNN>" -b "run/<spec-id>-t<NNNN>" "run
   或 done；blocked-by 未满足的票不建 worktree、不派发（演练：无票 worktree 条目）。
   流水线下派发时机跟着依赖满足走，不等"当前层凑齐"。
 - **物化（建 worktree 后立即执行，ADR 0003 裁决 1）**：把**运行 worktree 现状**的
-  过程档目录（docs/tickets、docs/reviews、docs/acceptance、docs/overviews——清单全集口径
-  与"目录不存在则跳过"同 §3）以盘上文件复制进票 worktree——untracked、照旧不进
+  点名 spec 所在需求文件夹（docs/features/<needId>-<slug>/，过程档随文件夹一并——清单全集口径
+  与"需求文件夹不存在则跳过"同 §3）以盘上文件复制进票 worktree——untracked、照旧不进
   任何提交；**后建票 worktree 以运行 worktree 现状物化（前置票状态取运行 worktree
   已同步副本，票 20261108-6057）**——物化源若取主工作区，前置票合回翻转的
   implemented 未同步回主工作区时，新票开工入口按陈旧 ready 副本误拦（round 3
   运行 spec 20261108-d240、票 20261108-7edc 实录；首票时运行 worktree 与主工作区一致，同式物化不受影响）。
   不物化 → 该 worktree 内门禁读不到过程档，dev-implement 出口提交会被
-  commit-msg hook 拦（fail-loud，非静默）；漏物化 docs/overviews/ → ≥2 票 spec
+  commit-msg hook 拦（fail-loud，非静默）；漏物化需求文件夹（overview-<NN>.md 缺盘）→ ≥2 票 spec
   的票门禁（FR-7 总览前置）在 worktree 内报缺总览（fail-loud，票 20261107-2a2b
   演练实证）。
 - **运行声明段（v1.25，派发时随物化后落笔）**：开工确认双点选结果（值守模式 +
@@ -190,7 +191,7 @@ git worktree add "<repo>-runs/<spec-id>-t<NNNN>" -b "run/<spec-id>-t<NNNN>" "run
   记录）；副本随翻转副本同步机制进运行 worktree（ADR 0003 裁决 2 同款链路），
   零新产物类型。
 - **并行档点选（能力探测决定菜单，点选定档；SKILL.md §5.1，探测对象按
-  docs/research/0003 结论落具体原语，票 0020；v1.25 修订——派发回退链从优先序
+  调研 0003 结论落具体原语，票 0020；v1.25 修订——派发回退链从优先序
   降格为能力约束与退化序）**：开工确认前探测一次、运行中不重探测；回退链只按
   既有逐档判据判定各档**可用性**（决定菜单里有什么与次优落点），不再自动命中
   决定默认落哪档。**缺能力档不进菜单并声明缺什么**；开工确认呈现全部可用档菜单
@@ -220,7 +221,7 @@ git worktree add "<repo>-runs/<spec-id>-t<NNNN>" -b "run/<spec-id>-t<NNNN>" "run
     档 2 不进菜单并声明未核验项，实测核验后启用本档（该宿主默认建议落档 3）。
   - **档 3 同步子代理**：可用性判据 = 子代理原语仅同步可用（四宿主均具备；Codex
     子代理默认启用，但宿主等全部结果同步汇总、无单代理完成通知——档 2 不进菜单
-    时本档为次优默认建议，docs/research/0003）。形态：就绪票并行派发、等全部
+    时本档为次优默认建议，调研 0003）。形态：就绪票并行派发、等全部
     返回；返回即逐票编排评审，派发批次期间主会话不可响应用户输入（宿主形态，
     开工确认已声明）。
   - **档 4 串行逐票（兜底）**：以上各档均不可用（菜单只剩本档）——主会话逐票
@@ -260,12 +261,12 @@ git worktree add "<repo>-runs/<spec-id>-t<NNNN>" -b "run/<spec-id>-t<NNNN>" "run
     主会话（工具自述 main agent only，dev-accept 三态规则态 ②）+ spec 含 Web
     界面集成级场景"→ 经升级提问停回主会话——主会话按使用方走查轴纪律真实操作
     浏览器取证亲做亲判、逐场景结果行作答回填（截图按证据归档契约落
-    docs/acceptance/assets/<报告ID>/ 并在场景行内嵌，同 dev-accept「证据形态」条
+    需求文件夹 assets/<报告ID>/ 并在场景行内嵌，同 dev-accept「证据形态」条
     分派表；内嵌 = Markdown 图片语法 `![场景-<N>](assets/<报告ID>/场景-<N>-<说明>.png)`，
     路径文字不算内嵌），其余介质场景仍归验收代理；回填后
     验收代理**先落盘报告 draft**再聚合后续场景（浏览器证据在盘不悬在对话里，
     中断续接按 §5.6 判读、已出结论场景不重跑），报告聚合两来源出具后运行续走）→
-    **验收报告同步阶段**（每轮完成即同步回主工作区 docs/acceptance/，先于 PR
+    **验收报告同步阶段**（每轮完成即同步回主工作区对应需求文件夹，先于 PR
     准备）→ PR 准备（dev-ship 前半三节模板，Evidence 增验收报告编号与终态项；
     平台建 PR 或本地清单完整呈现，跟 TRACKER）→
     pre-push 门 → 合并确认升级提问 → 执行合并 → 票 done 落盘不提交（ADR 0003
@@ -326,7 +327,7 @@ git worktree add "<repo>-runs/<spec-id>-t<NNNN>" -b "run/<spec-id>-t<NNNN>" "run
    合回前同步与合回落地）；在办票读其票 worktree——流水线下在办票可跨多层并存，
    逐票各读各的，不假定单层；主工作区在运行合回主干前是旧态，不作为运行进度依据
    （演练实锤：同一票文件主仓 ready、运行 worktree implemented）。
-   done=完成；implemented=实现完成，细分两态——票 worktree docs/reviews/ 无
+   done=完成；implemented=实现完成，细分两态——票 worktree 需求文件夹内无
    approved 评审报告=评审环节在途（重新编排评审），有=待合回（走 §7）；in-progress=
    在办（读其 `## Progress` 拿断点）；ready=未开工（依赖已满足即照图派发，未满足
    继续等）。
@@ -341,9 +342,9 @@ git worktree add "<repo>-runs/<spec-id>-t<NNNN>" -b "run/<spec-id>-t<NNNN>" "run
 5. 票集变化（fix 票插入、spec 修订增删票）→ 回 SKILL.md §3 重算图，已完成票仍列
    图外，不重做；档 1 经**脚本修订补图**把 fix 票并入运行图重算后续（§4 整图脚本
    形态细则），已完成步经缓存复用不重做。
-6. 断点落在收口链内（全部票已合回、预演绿，SKILL.md §6 未走完）→ 按 docs/acceptance/
-   盘上报告状态与链序判读续接点，**判读次序固定（v1.35）**。**报告与票状态读取
-   位置**：合并前各分支以运行 worktree 的 docs/acceptance/ 与票状态为准（主工作
+6. 断点落在收口链内（全部票已合回、预演绿，SKILL.md §6 未走完）→ 按需求文件夹内
+   acceptance 盘上报告状态与链序判读续接点，**判读次序固定（v1.35）**。**报告与票状态读取
+   位置**：合并前各分支以运行 worktree 的需求文件夹内验收报告与票状态为准（主工作
    区为旧态，比照第 2 条）；验收报告已按 §8.2 每轮同步主工作区，判读以运行
    worktree 为源：
    - 存在 `status: draft` 报告（验收中段 / 重验环在办）→ 按 dev-accept §1.1 重入
@@ -436,7 +437,7 @@ git merge --no-ff "run/<spec-id>-t<NNNN>" -m "[#NNNN] 合回票 NNNN（评审 ap
 ```
 
 - **合回前同步翻转副本（ADR 0003 裁决 2）**：gitignore 时代过程档不进 git，票
-  worktree 内的 `status: implemented` 翻转与 docs/reviews/ 评审报告都是盘上文件，
+  worktree 内的 `status: implemented` 翻转与需求文件夹内评审报告都是盘上文件，
   由编排者复制进运行 worktree 对应路径，只覆盖该票自己的文件、不触碰其他票。git
   在 commit-msg hook 触发前已把合并结果写进工作树，hook 读到的运行 worktree 票
   文件是这份副本——implemented → 放行；漏同步 → hook 拦（"还是 ready"），
@@ -499,7 +500,7 @@ passed 且合并未执行不清理（§8.6）。**
 派发随附 fix 票合回后预演输出）——dev-accept §2 以派发单随附结果为据、不新增
 探测。验收在**运行 worktree 的运行分支**上执行（当前分支
 = 运行分支；非 BASE_REF），dev-accept 入口门禁编排形态五条件机械满足：spec
-approved、票全 implemented（合回落定）、逐票评审 approved（docs/reviews/ 盘上
+approved、票全 implemented（合回落定）、逐票评审 approved（需求文件夹内 review-<NN>.md 盘上
 报告）、预演绿（§8.1 收口门禁输出）、当前分支 = 声明承载分支。先自动化段后人工段
 （dev-accept §3 纪律全文），每轴恰一个隔离验收代理、各装本轴材料；浏览器介质按
 dev-accept 三态规则（档 2–4 执行体即主会话直接亲做亲判不停机；档 1 经升级提问停回
@@ -509,8 +510,8 @@ dev-accept 三态规则（档 2–4 执行体即主会话直接亲做亲判不�
 报告；无人值守复述确认降为**声明留痕**（不问人，随验收报告与出口报告载明），验收
 全自动到报告——passed/rejected 由 AI 按 dev-accept 分级判据（硬伤 / 瑕疵）机械作出。
 
-**报告同步**：验收报告落运行 worktree docs/acceptance/，**每轮完成即同步回主工作区
-docs/acceptance/（先于 §8.3 PR 准备）**。
+**报告同步**：验收报告落运行 worktree 需求文件夹（acceptance-r<N>.md），**每轮完成即同步回主工作区
+对应需求文件夹（先于 §8.3 PR 准备）**。
 
 **passed**：判定即停——**不即时走 dev-accept §4.4 收口序列**（蒸馏/清扫/置 done
 时点延后到合并后，由 §8.7 承载调用），随后进 §8.3。
@@ -534,8 +535,8 @@ fix 票合回——预演失败既有机制同款），顺序**"修复 → 评�
 - PR 正文三节（dev-ship 前半模板，一篇讲整张 spec；验收 passed 后准备——§8.2）：
   - `## Summary`：运行视图——几层几票 + 逐票一句话（票号 + 交付什么），
     最小可表达视图讲清改动。
-  - `## Evidence`：§8.1 收口门禁输出 + 逐票评审报告编号（docs/reviews/）+
-    **验收报告编号、终态 passed 与硬伤/瑕疵结论摘要（docs/acceptance/，含重验
+  - `## Evidence`：§8.1 收口门禁输出 + 逐票评审报告编号（需求文件夹内 review-<NN>.md）+
+    **验收报告编号、终态 passed 与硬伤/瑕疵结论摘要（需求文件夹内 acceptance-r<N>.md，含重验
     轮次）**。
   - `## Merge Danger`：单向门 / 双向门判定 + 影响半径（spec 名下全部票 +
     BASE_REF 消费方）。判定对象是**改动本身的功能可逆性**——合入 BASE_REF 后
@@ -599,14 +600,14 @@ fix 票合回——预演失败既有机制同款），顺序**"修复 → 评�
    （单向不回删）+ 源码 `[#NNNN]` 引用 + 盘上状态。
 3. TRACKER 指向平台 → 逐张 `publish` 投影（投影失败警告跳过不阻断，
    GLOSSARY"投影"语义）。
-4. **同批：评审报告同步回主工作区 docs/reviews/（§8.6 清理前置步骤，先于任何
-   worktree 删除）**；验收报告已在 §8.2 每轮完成即同步（核对 `ls docs/acceptance/`
+4. **同批：评审报告同步回主工作区对应需求文件夹（§8.6 清理前置步骤，先于任何
+   worktree 删除）**；验收报告已在 §8.2 每轮完成即同步（核对主工作区需求文件夹
    含本 spec 验收报告，缺失 → 报告，不静默）。
 
 ### 8.6 清理
 
 顺序固定——分支被 worktree 占用时 `git branch -d` 拒绝执行；**清理前置步骤：评审
-报告同步回主工作区 docs/reviews/（先于任何 worktree 删除，与 §8.5 done 落盘同批，
+报告同步回主工作区对应需求文件夹（先于任何 worktree 删除，与 §8.5 done 落盘同批，
 票 20261108-a202）**——合回前同步只写到运行 worktree（ADR 0003 裁决 4），清理
 先于同步执行会随 worktree 删除丢失盘上评审报告（round 3 运行 spec 20261108-d240
 实录：两评审报告盘上丢失靠会话内正本恢复，验收报告 20261108-eb9e 折回）：
@@ -625,8 +626,8 @@ git worktree prune
   passed 且合并已执行才清理），不按字面"且"收窄禁止面（验收 passed 而合并未执行
   的停门/拒并态同在禁止面内）。
 - 核对：`git worktree list` 无 run/ 前缀条目、`git branch --list "run/*"` 为空，
-  任一残留 → 报告，不静默；同步核对：`ls docs/reviews/` 含本 spec 逐票评审
-  报告，缺失 → 报告，不静默（先于删除暴露丢失模式）。
+  任一残留 → 报告，不静默；同步核对：需求文件夹内含本 spec 逐票评审
+  报告（review-<NN>.md），缺失 → 报告，不静默（先于删除暴露丢失模式）。
 
 ### 8.7 passed 收口序列承载与 fulfilled 门（合并后）
 

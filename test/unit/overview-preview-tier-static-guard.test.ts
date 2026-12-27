@@ -232,8 +232,9 @@ test('dev-overview SKILL.md：内部找缝内化在盘（不落盘不作讲述�
 
 test('dev-overview SKILL.md：留痕降级在盘（frontmatter + 问题清单拍板记录 + 归置记录，模板两节在盘）', () => {
   assertAnchored([overviewSkill()], [
-    // 留痕三件套（spec FR-5 验收场景字面，蓝图 §11.26 留痕降级句）
-    'docs/overviews/ 只存 frontmatter（id / spec / status / created / reviewed）+ 问题清单拍板记录 + 归置记录',
+    // 留痕三件套（spec FR-5 验收场景字面，蓝图 §11.26 留痕降级句）——落点随票 20261227-2c9f
+    // 翻转为需求文件夹 overview 留痕口径（features 布局）
+    '需求文件夹内 overview 留痕只存 frontmatter（id / spec / status / created / reviewed）+ 问题清单拍板记录 + 归置记录',
     // 模板两节节名（spec FR-5 实现决策字面：问题清单拍板记录、归置记录）
     '## 问题清单拍板记录',
     '## 归置记录',
@@ -402,9 +403,12 @@ test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.m
   // 正文零改动）；又随票 20261220-8268 更新（spec 20261220-f517 FR-1/FR-2：§3 原型调研
   // × design-ui 联动条 + §4.3 定稿留档步，澄清级规格正文与 references/prototype.md 零
   // 改动）；又随同票评审阻断修复更新（Spec 轴 20261220-9254 检出 FR-5 dev-clarify 侧
-  // 接线缺失：联动条补出样后呈现纪律与快照范围括注）；prototype.md 基线未动。
+  // 接线缺失：联动条补出样后呈现纪律与快照范围括注）；又随票 20261227-2c9f 更新
+  //（spec 20261227-9c0f：features 布局路径表述——入口门禁与装载两处 docs/needs 目录行、
+  // §3 高保真留档 assets 行、§4 调研联动三处需求文件夹口径，澄清级规格正文与
+  // references/prototype.md 零改动）；prototype.md 基线未动。
   const baseline: readonly (readonly [string, string])[] = [
-    ['skills/dev-clarify/SKILL.md', 'e7733ea6ecc36e827399eaa5ac2411f01ae24aa3e3bfce0ace1c0ddd54cde81a'],
+    ['skills/dev-clarify/SKILL.md', 'c1cacd5664da0046c00419960518f11adde74333056319515f68f53c3966629b'],
     ['skills/dev-clarify/references/prototype.md', '2fcdfaec1ef16f5fa1ef894e8956f7f44e5fe52d5940f1dbb840f783517e1611'],
   ];
   const drifted = baseline.flatMap(([rel, expected]) => {

@@ -1,6 +1,6 @@
 ---
 name: dev-implement
-description: 按 docs/tickets/ 中的工单实现功能：遵守垂直切片与红绿测试纪律，完成后跑全量检查并逐条勾验收标准。当用户要求实现功能、写代码、继续开发时使用。
+description: 按需求文件夹内的工单实现功能：遵守垂直切片与红绿测试纪律，完成后跑全量检查并逐条勾验收标准。当用户要求实现功能、写代码、继续开发时使用。
 ---
 
 # dev-implement：按工单实现
@@ -57,7 +57,7 @@ description: 按 docs/tickets/ 中的工单实现功能：遵守垂直切片与�
 ## 2. 装载上下文
 
 按顺序读：工单全文 → 关联 spec 的对应章节 → 该 spec 关联的 design 产物
-（docs/designs/ 中 frontmatter `spec` 或 `need` 指向本 spec 及其 need 时装载，
+（需求文件夹内 frontmatter `spec` 或 `need` 指向本 spec 及其 need 时装载，
 重点方案段 seam 清单——测试落点的锚；缺省跳过）→ docs/adr/ 中与改动区域相关的
 ADR → GLOSSARY.md → CODING_STANDARDS.md。
 再用 Skill 工具装载三个参考：ref-implementation、ref-testing、ref-git-commit；

@@ -52,7 +52,7 @@
 | [design-brief](../skills/design-brief/SKILL.md) | 使用者角色 → 书面设计约束（信息优先级 / 密度 / 关键操作路径），链起点 |
 | [design-baseline](../skills/design-baseline/SKILL.md) | 建立 / 读取项目设计语言基线（docs/standards/ 按平台分册 + 标准索引登记） |
 | [design-ui](../skills/design-ui/SKILL.md) | 约束与基线下的多平台布局视觉决策：原型档位判定（高保真级首选——同款依赖同源样式；预览级回退）、四态完备、Web 必含移动端适配决策、硬指标自查 |
-| [design-deliver](../skills/design-deliver/SKILL.md) | 述标交付：design 产物「界面设计」节四小节 + 预览级原型落 designs/assets/，approved 门即述标评审门；被 dev-overview 联动时只做样张复述（设计理念与使用方法，不建改 design 产物） |
+| [design-deliver](../skills/design-deliver/SKILL.md) | 述标交付：design 产物「界面设计」节四小节 + 预览级原型落需求文件夹 assets/，approved 门即述标评审门；被 dev-overview 联动时只做样张复述（设计理念与使用方法，不建改 design 产物） |
 
 **架构治理（arch-\* 套件）**
 
@@ -62,8 +62,8 @@
 |---|---|
 | [arch-design](../skills/arch-design/SKILL.md) | 固定走查清单四题（风格选型 / 目录架构 / 模块边界 / 依赖方向）引导产出架构决策：决策逐条落 ADR，基线草案交 arch-baseline；有基线先读再走查、偏离逐条声明理由（规格见蓝图 §11.27） |
 | [arch-baseline](../skills/arch-baseline/SKILL.md) | 架构基线分册（docs/standards/architecture.md 单册 + CODING_STANDARDS.md 索引登记）建立 / 读入 / 跟随，同名分册不覆盖（规格见蓝图 §11.28） |
-| [arch-review](../skills/arch-review/SKILL.md) | 实施期对照架构基线审查（审计态，缺省）+ 架构方案文档评审（方案态，四题走查；报告 frontmatter 标注 `mode: audit\|plan`，audit 缺省兼容）：报告落 docs/reviews/（arch- 前缀形态），结论逐条落模块与证据，偏离项开 dev-fix 票两模式同款；手动随时触发（规格见蓝图 §11.29） |
-| [arch-assess](../skills/arch-assess/SKILL.md) | 既有代码库架构现状分析：扫描模块清单与依赖方向实录（证据给 文件:行），有基线逐模块对照出偏离预检清单，报告落 docs/reviews/（arch- 前缀形态，assess 模式）；手动随时触发（规格见蓝图 §11.30） |
+| [arch-review](../skills/arch-review/SKILL.md) | 实施期对照架构基线审查（审计态，缺省）+ 架构方案文档评审（方案态，四题走查；报告 frontmatter 标注 `mode: audit\|plan`，audit 缺省兼容）：报告落顶层横切目录 docs/arch/（arch- 前缀形态、无 need 谱系独立审查档），结论逐条落模块与证据，偏离项开 dev-fix 票两模式同款；手动随时触发（规格见蓝图 §11.29） |
+| [arch-assess](../skills/arch-assess/SKILL.md) | 既有代码库架构现状分析：扫描模块清单与依赖方向实录（证据给 文件:行），有基线逐模块对照出偏离预检清单，报告落顶层横切目录 docs/arch/（arch- 前缀形态、无 need 谱系独立审查档，assess 模式）；手动随时触发（规格见蓝图 §11.30） |
 
 **测试（test-\* 套件）**
 
