@@ -422,10 +422,76 @@ test('claim need 并发四路各得互异文件夹（noclobber 零协调，恒�
   for (const rel of rels) assert.ok(fs.existsSync(path.join(root, rel)), `并发取号占位缺失：${rel}`);
 });
 
+test('ticket 子命令对同名票文件名多命中拒绝并列候选清单（评审修复 C：消歧门）', () => {
+  const root = makeFixtureRepo('ca89-multi-hit');
+  // 两个需求文件夹各落一张同名 ticket-01-pay-by-qr.md（不同 frontmatter id）
+  for (const slug of ['payment-flow', 'refund-flow']) {
+    const needRel = claim(root, ['need', slug]);
+    const needId = stubId(root, needRel);
+    const specRel = claim(root, ['spec', 'checkout', 'need', needId]);
+    const specId = stubId(root, specRel);
+    claim(root, ['ticket', 'pay-by-qr', 'spec', specId]);
+  }
+  const res = runCheck(root, ['ticket', 'ticket-01-pay-by-qr']);
+  assert.notEqual(res.status, 0, '同名票文件名多命中应拒绝');
+  assert.ok(res.out.includes('多命中'), `输出缺多命中报因：${res.out}`);
+  assert.ok(
+    res.out.includes('payment-flow/ticket-01-pay-by-qr') && res.out.includes('refund-flow/ticket-01-pay-by-qr'),
+    `候选清单缺两文件夹路径：${res.out}`,
+  );
+  assert.ok(res.out.includes('限定形态'), `输出缺限定形态指路：${res.out}`);
+});
+
+test('ticket 子命令限定形态（<文件夹>/<票名>）回喂命中正确票（评审修复 C：消歧形态）', () => {
+  const root = makeFixtureRepo('ca89-qualified');
+  const folders: string[] = [];
+  const ids: string[] = [];
+  for (const slug of ['payment-flow', 'refund-flow']) {
+    const needRel = claim(root, ['need', slug]);
+    const needId = stubId(root, needRel);
+    fs.writeFileSync(path.join(root, needRel), needBody(needId));
+    const specRel = claim(root, ['spec', 'checkout', 'need', needId]);
+    const specId = stubId(root, specRel);
+    fs.writeFileSync(path.join(root, specRel), specBody(specId, needId));
+    const ticketRel = claim(root, ['ticket', 'pay-by-qr', 'spec', specId]);
+    const ticketId = stubId(root, ticketRel);
+    fs.writeFileSync(path.join(root, ticketRel), ticketBody(ticketId, specId, 'ready'));
+    folders.push(folderOf(ticketRel).replace('docs/features/', ''));
+    ids.push(ticketId);
+  }
+  // 限定形态分别命中各自文件夹的同名票（消歧正确性按工单 id 断言）
+  for (let i = 0; i < 2; i += 1) {
+    const res = runCheck(root, ['ticket', `${folders[i]}/ticket-01-pay-by-qr`]);
+    assert.equal(res.status, 0, `限定形态回喂退出码 ${res.status}：${res.out}`);
+    assert.ok(res.out.includes(`✓ 工单 ${ids[i]} 就绪`), `限定形态未命中正确票（期望 ${ids[i]}）：${res.out}`);
+  }
+  // 带 .md 尾同判
+  const resMd = runCheck(root, ['ticket', `${folders[1]}/ticket-01-pay-by-qr.md`]);
+  assert.equal(resMd.status, 0, `带 .md 尾限定形态退出码 ${resMd.status}：${resMd.out}`);
+  assert.ok(resMd.out.includes(`✓ 工单 ${ids[1]} 就绪`), `带 .md 尾未命中正确票：${resMd.out}`);
+});
+
+test('local.sh publish 文件名内嵌控制字符（LF）拒绝受理（评审修复 A：白名单前控制字符门）', () => {
+  const root = makeFixtureRepo('ca89-lf-reject');
+  const badRel = `docs/features/pay/ticket-01-bad${'\n'}name.md`;
+  fs.mkdirSync(path.join(root, 'docs', 'features', 'pay'), { recursive: true });
+  fs.writeFileSync(path.join(root, badRel), 'x');
+  const res = spawnSync('bash', [path.join(root, '.sdlc', 'trackers', 'local.sh'), 'publish', badRel], {
+    cwd: root,
+    encoding: 'utf8',
+    env: process.env,
+  });
+  assert.equal(res.status, 1, `LF 文件名应拒绝（exit 1），实得 ${res.status}`);
+  assert.ok(`${res.stdout}${res.stderr}`.includes('控制字符'), `输出缺控制字符报因：${res.stdout}${res.stderr}`);
+});
+
 test('claim 全盘 ID 查重：需求文件夹名已占用同 ID 段时重掷（新形态 ID 载体入查重面）', () => {
   const root = makeFixtureRepo('ca89-id-dedup');
-  // 种子：需求文件夹名携带今日 ID 段 <today>-dead（占位存根 id 同值），新形态唯一键载体
-  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  // 种子：需求文件夹名携带今日 ID 段 <today>-dead（占位存根 id 同值），新形态唯一键载体。
+  // 日期取本地时区（Date 本地 getter 拼 YYYYMMDD），与 check.sh `date +%Y%m%d` 同口径——
+  // toISOString 的 UTC 日期在跨日窗口（UTC 已翻日而本地未翻）会与 claim 实际取号日期错位。
+  const now = new Date();
+  const today = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
   const seededFolder = path.join(root, 'docs', 'features', `${today}-dead-probe`);
   fs.mkdirSync(seededFolder, { recursive: true });
   fs.writeFileSync(path.join(seededFolder, 'need.md'), `---\nid: ${today}-dead\n---\n`);

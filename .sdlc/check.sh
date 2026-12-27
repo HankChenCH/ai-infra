@@ -227,7 +227,7 @@ features_id_file() {
 id_used_on_disk() {
   local id="$1" f dir
   for f in "$FEATURES/${id}"-*/; do [ -d "$f" ] && return 0; done
-  for dir in needs specs designs tickets overviews reviews acceptance research retros adr; do
+  for dir in needs specs designs tickets overviews reviews acceptance research retros adr arch; do
     for f in "$DOCS/$dir/${id}"-*.md "$DOCS/$dir/"*-"${id}"-*.md; do [ -f "$f" ] && return 0; done
   done
   [ -n "$(features_id_file "$id")" ] && return 0
@@ -250,13 +250,28 @@ scan_type() {
   return 0
 }
 
-# features_basename_file TYPE NAME：需求文件夹内按文件名 basename 定位（frontier 输出的
-# 去 ID 化 basename 可回喂 ticket 子命令）。
-features_basename_file() {
+# features_basename_hits TYPE NAME：需求文件夹内按文件名 basename 的全部命中（每行一个
+# 路径）。同名模式表名跨需求文件夹合法并存，多命中由调用方拒绝并指路消歧（ID 引用或
+# <文件夹>/<票名> 限定形态）。
+features_basename_hits() {
   local type="$1" want="${2%.md}" f
   while IFS= read -r f; do
-    [ "$(basename "$f" .md)" = "$want" ] && { printf '%s\n' "$f"; return 0; }
+    [ "$(basename "$f" .md)" = "$want" ] && printf '%s\n' "$f"
   done < <(scan_type "$type")
+  return 0
+}
+
+# features_qualified_file TYPE FOLDER NAME：需求文件夹限定形态定位（<文件夹>/<模式表名>，
+# phase 展示名可回喂）。文件夹段限 ASCII 小写数字短横线（防越界），类型经 type_of 复核。
+features_qualified_file() {
+  local type="$1" folder="$2" want="${3%.md}" f
+  case "$folder" in
+    ''|*[!a-z0-9-]*) return 1 ;;
+  esac
+  f="$FEATURES/$folder"
+  [ -d "$f" ] || return 1
+  f="$f/$want.md"
+  [ -f "$f" ] && [ "$(type_of "$f")" = "$type" ] && { printf '%s\n' "$f"; return 0; }
   return 1
 }
 
@@ -490,12 +505,10 @@ spec_residue() {
     [ -n "$tid" ] || continue
     tids="$tids$tid "
   done < <(scan_type ticket)
-  for dir in overviews; do
-    while IFS= read -r f; do
-      tspec="$(ref_key "$(fm_get "$f" spec)" 2>/dev/null)" || continue
-      [ "$tspec" = "$sid" ] && echo "${f#"$ROOT"/}"
-    done < <(scan_type overview)
-  done
+  while IFS= read -r f; do
+    tspec="$(ref_key "$(fm_get "$f" spec)" 2>/dev/null)" || continue
+    [ "$tspec" = "$sid" ] && echo "${f#"$ROOT"/}"
+  done < <(scan_type overview)
   while IFS= read -r f; do
     for t in $(fm_list "$f" tickets); do
       tid="$(ref_key "$t" 2>/dev/null)" || continue
@@ -537,7 +550,7 @@ overview_gate() {
   if [ -n "$draft" ]; then
     echo "✗ spec $1 名下 ${own} 张票，总览 $(basename "$draft") 还是 draft——开工前置：在 /dev-overview 完成走查（缝隙归置清零 + 用户显式确认）置 reviewed"
   else
-    echo "✗ spec $1 名下 ${own} 张票，缺 reviewed 总览（docs/overviews/）——开工前置：先 /dev-overview 合成总览、走查归置并确认后置 reviewed"
+    echo "✗ spec $1 名下 ${own} 张票，缺 reviewed 总览（docs/overviews/ 或需求文件夹 overview-<NN>.md）——开工前置：先 /dev-overview 合成总览、走查归置并确认后置 reviewed"
   fi
   return 1
 }
@@ -614,21 +627,47 @@ cmd_frontier() {
 
 cmd_ticket() {
   [ -n "${1:-}" ] || die "用法：check.sh ticket NNNN 或 YYYYMMDD-4hex"
-  local disp f ref
+  local disp f ref rid hits fdir fname
   ref="$1"
-  # frontier 输出的票 basename 可直接回喂：老路径名（含谱系前缀）经 artifact_name_id
-  # 单点归约成 ID 段再按引用定位（.md 尾归约内部自剥，票 20261108-7b58）；引用形态走
-  # ref_key；需求文件夹内票文件名去 ID 化（ticket-<NN>-<slug>），按名定位后取 frontmatter id。
-  if ! ref_key "$ref" >/dev/null 2>&1; then
-    if ! rid="$(artifact_id_of_name "$ref")"; then
-      if ! f="$(features_basename_file ticket "$ref")"; then
-        die "工单号必须是 NNNN-slug 或 YYYYMMDD-4hex：$1"
-      fi
+  case "$ref" in
+    */*)
+      # 需求文件夹限定形态（<文件夹>/<票名>[.md]）：phase 展示名回喂，先于引用归约识别
+      fdir="${ref%.md}"; fname="${fdir#*/}"; fdir="${fdir%%/*}"
+      f="$(features_qualified_file ticket "$fdir" "$fname")" \
+        || die "工单限定形态无法定位（<需求文件夹>/<票文件名>）：$1"
       rid="$(fm_get "$f" id)"
       [ -n "$rid" ] || die "工单 $1 尚未落 frontmatter（取号占位未写正文）"
-    fi
-    ref="$rid"
-  fi
+      ref="$rid"
+      ;;
+    *)
+      # frontier 输出的票 basename 可直接回喂：老路径名（含谱系前缀）经 artifact_name_id
+      # 单点归约成 ID 段再按引用定位（.md 尾归约内部自剥，票 20261108-7b58）；引用形态走
+      # ref_key；需求文件夹内票文件名去 ID 化（ticket-<NN>-<slug>），按名定位后取
+      # frontmatter id——同名跨文件夹多命中拒绝并指路消歧。
+      if ! ref_key "$ref" >/dev/null 2>&1; then
+        if ! rid="$(artifact_id_of_name "$ref")"; then
+          hits="$(features_basename_hits ticket "$ref")"
+          case "$(printf '%s\n' "$hits" | grep -c .)" in
+            0) die "工单号必须是 NNNN-slug 或 YYYYMMDD-4hex：$1" ;;
+            1)
+              rid="$(fm_get "$hits" id)"
+              [ -n "$rid" ] || die "工单 $1 尚未落 frontmatter（取号占位未写正文）"
+              ref="$rid"
+              ;;
+            *)
+              { echo "✗ 票文件名 $1 跨需求文件夹多命中，须消歧："
+                printf '    %s\n' "$hits"
+                echo "  改用工单 ID 引用（ticket <YYYYMMDD-4hex>）或限定形态（ticket <需求文件夹>/<票文件名>）。"
+              } >&2
+              return 1
+              ;;
+          esac
+        else
+          ref="$rid"
+        fi
+      fi
+      ;;
+  esac
   disp="$(ref_key "$ref")"
   f="$(artifact_file ticket "$ref")" || die "工单 ${disp} 不存在（docs/tickets/ 或需求文件夹）"
   local rc=0 st dep dep_f dst spec_id spec_f sst
@@ -967,7 +1006,7 @@ cmd_publish() {
 # （noclobber）占号 → 同掷互见重掷 → 返回仓库相对路径。
 cmd_claim() {
   [ $# -eq 2 ] || [ $# -eq 4 ] || die "用法：check.sh claim <type> <slug> [父类型 父ID]"
-  local type="$1" slug="$2" prefix="" ptype="" pid="" pfile="" dir="" path="" id="" hexseg="" attempt="" dup="" g folder="" name=""
+  local type="$1" slug="$2" prefix="" ptype="" pid="" pfile="" dir="" path="" id="" hexseg="" attempt="" dup="" g folder="" name="" name_clash=""
   dir="$(dir_of_type "$type")" || die "未知产物类型：${type}（须为九类产物之一，或轻产物 retro）"
   printf '%s\n' "$slug" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' \
     || die "slug 非法（限 ASCII 小写/数字/短横线）：$slug"
@@ -1042,8 +1081,13 @@ cmd_claim() {
       printf '%s\n' "${path#"$ROOT"/}"
       return 0
     fi
+    # 谱系派生名 noclobber 恒败 = 同名产物已在盘（序号派生撞名，非 ID 撞号），留因给出口分支
+    [ -n "$lineage" ] && [ -e "$path" ] && name_clash=1
     [ -e "$path" ] || die "占位文件创建失败：${path}（目录不可写？）"
   done
+  if [ "$name_clash" = 1 ]; then
+    die "谱系产物派生名已被同名占位占用（非 ID 撞号）：${path}——核对需求文件夹内既有产物的序号派生"
+  fi
   die "取号连续 16 次撞号，放弃（${prefix}$(date +%Y%m%d)-* 段拥挤或随机源异常）"
 }
 

@@ -14,6 +14,9 @@ case "$cmd" in
     # ticket-<NN>-<slug>.md / review-<NN>.md / overview-<NN>.md / acceptance-r<N>.md /
     # research-<NN>-<slug>.md）才认产物；畸形名是调用错误 exit 1，不因 TRACKER=local 而放宽
     base="$(basename "$file")"
+    case "$base" in
+      *[[:cntrl:]]*) echo "local: 文件名含控制字符，拒绝受理：$base" >&2; exit 1 ;;
+    esac
     printf '%s\n' "$base" | grep -qE '^(((need|spec|design|adr|research)([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}|[0-9]{8}-[0-9a-f]{4}|[0-9]{4})-[a-z0-9]+(-[a-z0-9]+)*|need|spec-r[0-9]+|design-([0-9]+-[a-z0-9]+(-[a-z0-9]+)*|[a-z0-9]+(-[a-z0-9]+)*)|ticket-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*|review-[0-9]+|overview-[0-9]+|acceptance-r[0-9]+|research-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*)\.md$' \
       || { echo "local: 文件名不符合产物命名（NNNN-slug.md、[父类型父ID-]YYYYMMDD-4hex-slug.md 或需求文件夹模式表八种）：$base" >&2; exit 1; }
     echo "local: $(basename "$file") 已在盘上（docs/ 是真相源，无需外发）"
