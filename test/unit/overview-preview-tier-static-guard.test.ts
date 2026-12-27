@@ -404,7 +404,10 @@ test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.m
   // 改动）；又随同票评审阻断修复更新（Spec 轴 20261220-9254 检出 FR-5 dev-clarify 侧
   // 接线缺失：联动条补出样后呈现纪律与快照范围括注）；prototype.md 基线未动。
   const baseline: readonly (readonly [string, string])[] = [
-    ['skills/dev-clarify/SKILL.md', 'e7733ea6ecc36e827399eaa5ac2411f01ae24aa3e3bfce0ace1c0ddd54cde81a'],
+    // SKILL.md 哈希随票 20261227-ca89 评审修复 F 更新：§2 取号成稿条「frontmatter `id`
+    // 从 claim 占位存根读取」改述（features 布局下 need.md 不含 ID 段）——评审修复批
+    // 显式点名行，属工票显式拍板的澄清级改动；prototype.md 未动。
+    ['skills/dev-clarify/SKILL.md', '4df16fe19cb9fb638a843633f078eb643c5ff5297c403a5ff09eade95af6b13b'],
     ['skills/dev-clarify/references/prototype.md', '2fcdfaec1ef16f5fa1ef894e8956f7f44e5fe52d5940f1dbb840f783517e1611'],
   ];
   const drifted = baseline.flatMap(([rel, expected]) => {

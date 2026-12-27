@@ -36,10 +36,10 @@ design 全文（若有）→ 名下全部工单（做什么 / 改动面 / 验收
 
 ## 3. 合成纪律（四段讲述，一次给全）
 
-- **落盘（留痕降级）**：运行 `.sdlc/check.sh claim overview <slug> spec <spec-ID>` 取号——返回
-  `docs/overviews/` 下的占位文件路径，号由入口原子分配、全历史唯一，父为 spec
-  （知识档）自动带 `spec<父ID>-` 谱系前缀；slug 用 ASCII 小写短横线。取号后把
-  frontmatter 写入占位文件（固定 `id`（填文件名的 ID 段）`spec` `status: draft` `created`），
+- **落盘（留痕降级）**：运行 `.sdlc/check.sh claim overview <slug> spec <spec-ID>` 取号——
+  规范父对（父为 spec）落谱系根需求文件夹 `overview-<NN>.md`（文件名不含 ID 段），号由
+  入口原子分配、全历史唯一；slug 用 ASCII 小写短横线。取号后把
+  frontmatter 写入占位文件（固定 `id`（从 claim 占位存根读取）`spec` `status: draft` `created`），
   拍板一条记一条，中断前把待拍板问题记入问题清单。留痕降级：docs/overviews/ 只存
   frontmatter（id / spec / status / created / reviewed）+ 问题清单拍板记录 + 归置记录
   （一行一条带去向），讲述正文不落盘——`reviewed:` 行于置 reviewed 时追加。

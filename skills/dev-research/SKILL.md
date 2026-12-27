@@ -55,10 +55,11 @@ description: 把技术调研问题变成 docs/research/ 的带一手来源引用
 
 1. 落盘前用 Skill 工具装载 ref-writing，一次只载一个。
 2. 运行 `.sdlc/check.sh claim research <slug> need <need-ID>` 取号（slug 用 ASCII 小写短横线）——
-   有对应 need 时带父参数 `need <need-ID>`，文件名带 need 谱系前缀（随 publish 挂对应聚合单评论）；
-   纯调研需求可按主题多张，文件名带 need 谱系前缀；无对应 need 的独立调研沿用
-   `.sdlc/check.sh claim research <slug>` 无前缀取号。返回占位文件路径，号由入口原子分配、全历史唯一；
-   用下面的模板写正文覆盖占位文件（frontmatter `id` 填文件名的 ID 段），运行 `.sdlc/check.sh validate <占位路径>`
+   有对应 need 时带父参数 `need <need-ID>`，落谱系根需求文件夹 `research-<NN>-<slug>.md`
+   （文件名不含 ID 段，随 publish 挂对应聚合单评论）；纯调研需求可按主题多张；无对应
+   need 的独立调研沿用 `.sdlc/check.sh claim research <slug>` 无前缀取号（`docs/research/`
+   老命名，文件名含 ID 段）。返回占位文件路径，号由入口原子分配、全历史唯一；
+   用下面的模板写正文覆盖占位文件（frontmatter `id` 从 claim 占位存根读取），运行 `.sdlc/check.sh validate <占位路径>`
    必须通过；不过 → 修复后重跑。再跑 `.sdlc/check.sh publish <占位路径>`——
    need 尚未投影时（就地联动形态与 need 尚为 draft 的手动触发）报告首次 publish 会被适配器警告跳过，属预期，由 dev-clarify 在定稿、need 首次 publish 后补投；
    need 已 confirmed 但从未投影（定稿时投影失败或当时未配 tracker）时手动形态的报告同样跳过，遇此警告先重发 need 再重发报告；

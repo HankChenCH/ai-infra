@@ -1148,6 +1148,18 @@ cmd_validate() {
       else
         new_name_ok "$type" "$base" \
           || err "文件名不符合需求文件夹模式表（need.md / spec-r<N>.md / design-<slug>.md / ticket-<NN>-<slug>.md / review-<NN>.md / overview-<NN>.md / acceptance-r<N>.md / research-<NN>-<slug>.md）：$base"
+        # frontmatter id 全盘唯一轻核对（去 ID 化文件名的身份面；need.md 由文件夹 ID 段核对覆盖）
+        local clash="" g h
+        for g in "$FEATURES/${id}"-*/; do [ -d "$g" ] && { clash="需求文件夹 docs/features/$(basename "$g")"; break; }; done
+        [ -n "$clash" ] || clash="$(features_id_file "$id" "$file")"
+        if [ -z "$clash" ]; then
+          for g in needs specs designs tickets overviews reviews acceptance research retros adr arch; do
+            for h in "$DOCS/$g/${id}"-*.md "$DOCS/$g/"*-"${id}"-*.md; do
+              [ -f "$h" ] && { clash="${h#"$ROOT"/}"; break 2; }
+            done
+          done
+        fi
+        [ -n "$clash" ] && err "frontmatter id 已被其他产物占用（${clash}）：$base"
       fi
       ;;
     *)

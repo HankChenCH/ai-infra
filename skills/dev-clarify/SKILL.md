@@ -93,7 +93,8 @@ GLOSSARY.md 项目术语 → 粗探相关代码现状。落盘前用 Skill 工�
      草稿骨架 = 按 need 模板 frontmatter（`id` / `status: draft` / `created`）加七节标题——触发 dev-research 前 need 已取号在盘。
    - 已取号 → 沿用既有文件，不重复取号。
    - 成稿（两态同款）：未取号 = 写入返回的占位路径，已取号 = 在既有文件上补齐、不覆盖已落盘内容；
-     用 need 模板写正文（frontmatter `id` 填文件名的 ID 段，形如 `YYYYMMDD-4hex`），运行
+     用 need 模板写正文（frontmatter `id` 从 claim 占位存根读取，形如 `YYYYMMDD-4hex`——
+     新形态文件名 `need.md` 不含 ID 段），运行
      `.sdlc/check.sh validate <该文件路径>` 必须通过；不过 → 修复后重跑。
 3. **定稿（决策点，必须问）**：完整念一遍七节内容，请求确认。沉默不算确认，
    要改 → 回 §3 改完重念。通过 → `status: confirmed`、追加 `confirmed: <今日>`，

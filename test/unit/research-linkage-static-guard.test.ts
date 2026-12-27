@@ -378,15 +378,21 @@ test('手动形态重入：报告已落盘而通读拍板或记账未完成 → 
 // ── 正向：need 谱系前缀与报告投影时序 ──
 
 test('取号带父参数 need <need-ID>，报告落需求文件夹 research-<NN>-<slug>.md（蓝图 §11.14 产物行 / dev-research §4 第 2 步）', () => {
-  // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹落盘口径，dev-research
-  // 技能面文件名前缀旧锚保留待技能层票翻转（读取面拆分钉法）。
+  // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹落盘口径。dev-research
+  // 技能面锚原为「文件名带 need 谱系前缀」旧句（保留待技能层票翻转）——票 20261227-ca89
+  // 评审修复 F 提前翻转该文案（id 取法同簇：规范父对落需求文件夹、文件名不含 ID 段），
+  // 锚随之更新为需求文件夹落盘口径；旧句退役由负向锚防回潮。
   assertAnchored([blueprintSpec], ['取号带父参数 `need <need-ID>`，谱系归属锚 = 需求文件夹成员资格']);
-  assertAnchored([devResearch], ['带父参数 `need <need-ID>`，文件名带 need 谱系前缀']);
+  assertAnchored([devResearch], ['带父参数 `need <need-ID>`，落谱系根需求文件夹 `research-<NN>-<slug>.md`']);
 });
 
 test('纯调研需求可按主题多张，报告落需求文件夹（蓝图 §11.14 产物行 / dev-research）', () => {
   assertAnchored([blueprintSpec], ['纯调研需求可按主题多张，同落需求文件夹']);
-  assertAnchored([devResearch], ['可按主题多张，文件名带 need 谱系前缀']);
+  assertAnchored([devResearch], ['纯调研需求可按主题多张']);
+});
+
+test('负向：dev-research 技能面「文件名带 need 谱系前缀」旧句零命中（features 契约翻转后防回潮，票 20261227-ca89）', () => {
+  assertRetiredAbsent([devResearch], ['文件名带 need 谱系前缀']);
 });
 
 test('need 未投影时报告首次 publish 被适配器警告跳过，属预期，由 dev-clarify 在定稿、need 首次 publish 后补投；遇此警告先重发 need 再重发报告（蓝图 §11.14 产物行 / dev-research §4 第 2 步）', () => {
