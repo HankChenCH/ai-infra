@@ -23,6 +23,9 @@ const BIN = path.join(packageRoot, 'bin', 'infra.ts');
 // 根包版本单一事实源（票 20261116-0fdd）：锁文件 packageVersion 断言期望值随根 package.json 走，字面量退役
 const rootVersion = (JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as { version: string }).version;
 const REPO_SKILLS = path.join(packageRoot, 'skills');
+// pack 持有预算（与 dsh-mcp 系消费方同款）：跨进程陈锁强收阈值 = 预算 10 分钟 + 余量 2 分钟，
+// spawnSync 无 timeout 则持有预算无界，病态挂死下等待方强收判据失效、互斥跟着失效
+const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
 
 // 交互路径勾选目标：期望值来源 = 菜单实物（b78c32a 纪律）——skills/ 目录序即编目与
 // 菜单序，技能增删推移字典序时下标自动跟随。硬编码 [1,5] 曾被 20261124-f9e5 新增
@@ -232,7 +235,7 @@ test('[FR-4] 跨包版本两次 skill add：按当前包内容刷新、锁文件
   t.after(() => fs.rmSync(workdir, { recursive: true, force: true }));
 
   const pack = (cwd: string) => {
-    const result = spawnSync('npm', ['pack', '--pack-destination', workdir], { cwd, encoding: 'utf8' });
+    const result = spawnSync('npm', ['pack', '--pack-destination', workdir], { cwd, encoding: 'utf8', timeout: INSTALL_TIMEOUT_MS });
     assert.equal(result.status, 0, `npm pack 失败：${result.stderr}`);
     const name = result.stdout.trim().split('\n').pop()!;
     return path.join(workdir, name);
