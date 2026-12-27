@@ -157,8 +157,12 @@ npx @hankchen/infra plugin list-remote   # 列包内可装插件：正名 + 描�
 │   └── trackers/           # tracker 适配器（local/github/gitlab/codeup，可扩展）
 ├── docs/                   # 流程产物（人文物）
 │   ├── METHOD.md           # 流程规则唯一来源
-│   ├── needs/ specs/ designs/ tickets/ overviews/ reviews/ acceptance/ adr/ research/
-│   └── standards/          # 编码标准（增量导入）
+│   ├── features/<needId>-<slug>/  # 需求谱系产物：一需求一文件夹，文件平铺去 ID 化
+│   │                       #  （need / spec-rN / design / ticket-NN / review-NN /
+│   │                       #    overview-NN / acceptance-rN / research-NN + assets/；
+│   │                       #    无谱系存量归 features/legacy/）
+│   ├── research/           # 独立调研（挂 need 谱系的调研落需求文件夹）
+│   └── retros/ adr/ sessions/ standards/   # 横切产物与编码标准（增量导入）
 ├── AGENTS.md               # sdlc 哨兵块
 ├── GLOSSARY.md             # 流程术语与项目术语
 ├── CODING_STANDARDS.md     # 编码标准索引 + 兜底基线

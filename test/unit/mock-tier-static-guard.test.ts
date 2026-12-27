@@ -191,10 +191,10 @@ test('蓝图修订块：v1.72 版本行注明 need 20261220-db3f / spec 20261220
   ]);
 });
 
-test('蓝图版本行随最新修订升至 1.74', () => {
-  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.74，
-  // dev-overview 走查讲标化治理先行——四段讲述形态规格落册与留痕降级，票 20261226-49e3）
-  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.74']);
+test('蓝图版本行随最新修订升至 1.75', () => {
+  // 版本行钉点随最新修订同批更新（受守护文本再变时本测试与文档同批改；现为 v1.75，
+  // features 布局契约活规格段改述批——评审修复，票 20261227-0f4e）
+  assertAnchored([{ label: `${blueprintRel}（版本行）`, text: blueprint.split('\n').find((line) => line.startsWith('> 版本 ')) ?? '' }], ['版本 1.75']);
 });
 
 // ── 正向：蓝图 §8 dev-overview 出口 cell（联动出样契约与变更范围注记）──
@@ -368,7 +368,7 @@ test('蓝图 §6.5 design 行：assets 目录谱系两形态在场（design-id �
   assertAnchored([section65], [
     '预览级',
     '文件数 ≤5',
-    'assets 目录谱系含两形态——design-id（述标定稿原型，经 design-deliver 定稿）与 need-id（澄清期原型留档：源码快照 + 运行说明，随 need 定稿落盘、不经 design-deliver）',
+    '需求文件夹 assets/ 内谱系含两形态——design-id（述标定稿原型，经 design-deliver 定稿）与 need-id（澄清期原型留档：源码快照 + 运行说明，随 need 定稿落盘、不经 design-deliver）',
   ]);
 });
 
