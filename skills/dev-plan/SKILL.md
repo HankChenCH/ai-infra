@@ -73,13 +73,13 @@ docs/adr/ 中相关 ADR → GLOSSARY.md → 粗读改动将落到的代码区域
   check.sh 零改动。
 - **固定模板**：确认后逐张运行 `.sdlc/check.sh claim ticket <slug> spec <spec-ID>`
   取号落盘（type 一律 feature——fix 票出自 dev-fix；slug 用 ASCII 小写短横线）——
-  返回占位文件路径（spec 所在需求文件夹内 `ticket-<NN>-<slug>.md`），号由入口原子分配、
-  全历史唯一，谱系归属锚 = 需求文件夹成员资格；用下面的模板写正文覆盖占位文件（frontmatter `id` 填
-  取号 ID 段）：
+  返回占位文件路径（spec 所在需求文件夹内 `ticket-<NN>-<slug>.md`，文件名不含 ID 段），号由入口原子分配、
+  全历史唯一，谱系归属锚 = 需求文件夹成员资格；用下面的模板写正文覆盖占位文件（frontmatter `id` 从
+  claim 占位存根读取）：
 
 ```markdown
 ---
-id: <ID 段，YYYYMMDD-4hex>
+id: <占位存根的 id，YYYYMMDD-4hex>
 type: feature
 spec: 0001
 status: ready

@@ -279,9 +279,11 @@ test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.m
   //（spec 20261219-51cc FR-3：frontmatter description 行按附录 A 逐字重写，澄清级规格
   // 正文零改动）；又随票 20261227-2c9f 更新（spec 20261227-9c0f：features 布局路径表述
   // ——入口门禁与装载两处 docs/needs 目录行、§3 高保真留档 assets 行、§4 调研联动三处
-  // 需求文件夹口径，澄清级规格正文零改动）；prototype.md 基线未动。
+  // 需求文件夹口径，澄清级规格正文零改动）；又随票 20261227-ca89 评审修复 F 更新（§2
+  // 取号成稿条「frontmatter `id` 从 claim 占位存根读取」改述——评审修复批显式点名行；
+  // 合回解冲突后哈希取 2c9f+修复F 叠加态实测值）；prototype.md 基线未动。
   const baseline: readonly (readonly [string, string])[] = [
-    ['skills/dev-clarify/SKILL.md', 'c1cacd5664da0046c00419960518f11adde74333056319515f68f53c3966629b'],
+    ['skills/dev-clarify/SKILL.md', '44d74c26847d4250df7a888a2b5d3af538c4f71713cb4be728335e0d95b1c173'],
     ['skills/dev-clarify/references/prototype.md', '2fcdfaec1ef16f5fa1ef894e8956f7f44e5fe52d5940f1dbb840f783517e1611'],
   ];
   const drifted = baseline.flatMap(([rel, expected]) => {

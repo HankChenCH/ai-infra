@@ -102,9 +102,9 @@ Progress、实现交接转交验收代理。串联调用时执行体自带实现
 1. **落盘前用 Skill 工具装载 ref-writing**：执行体自写部分（frontmatter、验收形态行、「下一轮建议」）写法以它为准；验收代理产出节（场景结果 / 假设验证 / 残余风险）原样聚合，不为套写法改写。
 2. 运行 `.sdlc/check.sh claim acceptance <slug> spec <spec-ID>` 取号落盘
    （`round` = spec 的 round，slug 用 ASCII 小写短横线）——返回占位文件路径（spec
-   所在需求文件夹内 `acceptance-r<N>.md`），号由
+   所在需求文件夹内 `acceptance-r<N>.md`，文件名不含 ID 段），号由
    入口原子分配、全历史唯一，谱系归属锚 = 需求文件夹成员资格；
-   用下面的固定模板写正文覆盖占位文件（frontmatter `id` 填取号 ID 段），跑
+   用下面的固定模板写正文覆盖占位文件（frontmatter `id` 从 claim 占位存根读取），跑
    `.sdlc/check.sh validate <占位路径>` 必须通过，再跑 `publish <占位路径>`。
    投影按 METHOD「投影约定」执行：config.sh TRACKER=codeup 且会话有 Codeup MCP 工具走 MCP 路径零 REST 配置，其余一律走 REST 适配器同口径，失败警告跳过 exit 0 不阻断。
    收口批的投影记账随批须含票级 → 聚合单映射行——票无独立单也落绑定行（聚合化后票不单独投影，清扫先于推送时 pre-push 幽灵引用回退查账依赖该行命中；蓝图 §11.9 v1.73）。

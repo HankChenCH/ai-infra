@@ -74,11 +74,11 @@ description: 对当前分支已实现工单做三轴评审：标准轴（写得�
 ## 4. 出口门禁（全部通过才算完）
 
 1. 运行 `.sdlc/check.sh claim review <slug> spec <spec-ID>` 取号（slug 用 ASCII
-   小写短横线）——返回占位文件路径（spec 所在需求文件夹内 `review-<NN>.md`），
-   号由入口原子分配、全历史唯一；spec 为**名义
+   小写短横线）——返回占位文件路径（spec 所在需求文件夹内 `review-<NN>.md`，
+   文件名不含 ID 段），号由入口原子分配、全历史唯一；spec 为**名义
    归属**（需求文件夹成员资格即归属锚，供投影聚合单定位链解析；跨 spec 真实
    覆盖面仍由下方 frontmatter `tickets:` 如实声明，归属任选被覆盖票的主 spec）。
-   写评审报告正文覆盖占位文件（模板见下，frontmatter `id` 填取号 ID 段），
+   写评审报告正文覆盖占位文件（模板见下，frontmatter `id` 从 claim 占位存根读取），
    运行 `.sdlc/check.sh validate <占位路径>` 必须通过。
 2. **安全轴核验出口纪律**：安全轴 finding 进阻断前须实证核验——复现命令 /
    探针调用 / 最小复现说明三选一，含命令（或步骤）与输出摘录，附在 finding 内；

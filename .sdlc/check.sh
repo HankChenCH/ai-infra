@@ -20,6 +20,7 @@ ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || die "不在 git 仓库内
 ROOT="$(cd "$ROOT" && pwd -P)"   # 物理路径，避免 /var 等符号链接导致路径前缀不匹配
 SDL="$ROOT/.sdlc"
 DOCS="$ROOT/docs"
+FEATURES="$DOCS/features"   # 需求谱系产物收口目录（一需求一文件夹，文件名只表类型与轮次）
 
 # ---------- frontmatter 解析 ----------
 
@@ -98,6 +99,23 @@ dir_of_type() {
 
 type_of() {
   case "$1" in
+    "$FEATURES"/*)
+      # 需求文件夹内类型按文件名模式粗路由（精确形态门在 new_name_ok / validate）；legacy
+      # 归置目录按原文件名保留、类型按目录契约固定 spec（无谱系存量均为早期序号代 spec）
+      case "$(basename "$1")" in
+        need.md) echo need ;;
+        spec-*.md) echo spec ;;
+        design-*.md) echo design ;;
+        ticket-*.md) echo ticket ;;
+        review-*.md) echo review ;;
+        overview-*.md) echo overview ;;
+        acceptance-*.md) echo acceptance ;;
+        research-*.md) echo research ;;
+        *)
+          case "$1" in "$FEATURES"/legacy/*) echo spec ;; *) return 1 ;; esac
+          ;;
+      esac
+      ;;
     "$DOCS"/needs/*) echo need ;;          "$DOCS"/specs/*) echo spec ;;
     "$DOCS"/designs/*) echo design ;;      "$DOCS"/tickets/*) echo ticket ;;
     "$DOCS"/overviews/*) echo overview ;;
@@ -162,9 +180,213 @@ id_hits() {
   done
 }
 
+# ---------- 需求文件夹（features 布局）定位面 ----------
+# 新形态：一需求一文件夹 docs/features/<needId>-<slug>/，文件名只表类型与轮次（模式表八种）。
+# 老路径（docs/needs|specs|tickets/…）存量在并存阶段照常定位——定位面一律双形态：先老路径
+# （存量优先），再需求文件夹；老路径兼容分支的移除归存量迁移收缩票，本层只加兼容不做移除。
+
+# new_name_ok TYPE BASENAME：需求文件夹内文件名严格模式表判定（八种；slug 字符集与 claim
+# 同规）。type_of 是粗路由，此处是 validate 用的精确形态门。
+new_name_ok() {
+  case "$1" in
+    need)       [ "$2" = "need.md" ] ;;
+    spec)       printf '%s\n' "$2" | grep -qE '^spec-r[0-9]+\.md$' ;;
+    design)     printf '%s\n' "$2" | grep -qE '^design-([0-9]+-[a-z0-9]+(-[a-z0-9]+)*|[a-z0-9]+(-[a-z0-9]+)*)\.md$' ;;
+    ticket)     printf '%s\n' "$2" | grep -qE '^ticket-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*\.md$' ;;
+    review)     printf '%s\n' "$2" | grep -qE '^review-[0-9]+\.md$' ;;
+    overview)   printf '%s\n' "$2" | grep -qE '^overview-[0-9]+\.md$' ;;
+    acceptance) printf '%s\n' "$2" | grep -qE '^acceptance-r[0-9]+\.md$' ;;
+    research)   printf '%s\n' "$2" | grep -qE '^research-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*\.md$' ;;
+    *) return 1 ;;
+  esac
+}
+
+# features_id_index：需求文件夹内全部 md 的 frontmatter id 索引（单次 awk，输出「ID<TAB>路径」）。
+# 谱系产物文件名去 ID 化，frontmatter id 是其盘上唯一身份落点——按 ID 定位与取号查重共用本索引。
+features_id_index() {
+  awk '
+    FNR==1 { infm=0; if ($0=="---") { infm=1; next } }
+    infm && $0=="---" { infm=0; nextfile }
+    infm && index($0, "id:")==1 {
+      v=substr($0, 4)
+      gsub(/^[ \t]+/, "", v); gsub(/[ \t]+$/, "", v)
+      print v "\t" FILENAME
+    }
+  ' "$FEATURES"/*/*.md 2>/dev/null
+}
+
+# features_id_file ID [SELF]：frontmatter id 命中的需求文件夹内产物路径；给 SELF 时排除该
+# 路径（claim 并发同掷核验的自见豁免——自身占位已带 id 存根）。
+features_id_file() {
+  features_id_index | awk -v id="$1" -v self="${2:-}" -F'\t' '$1==id && $2!=self {print $2; exit}'
+}
+
+# id_used_on_disk ID：全盘产物面 ID 查重——需求文件夹名 ID 段 / 老目录文件名两种位置 /
+# 需求文件夹内 frontmatter id（含 legacy 归置目录）。文件名去 ID 化后「同目录文件名查重」
+# 失去意义，ID 唯一键从目录面扩为全盘面，ID 全历史唯一的语义不变。
+id_used_on_disk() {
+  local id="$1" f dir
+  for f in "$FEATURES/${id}"-*/; do [ -d "$f" ] && return 0; done
+  for dir in needs specs designs tickets overviews reviews acceptance research retros adr arch; do
+    for f in "$DOCS/$dir/${id}"-*.md "$DOCS/$dir/"*-"${id}"-*.md; do [ -f "$f" ] && return 0; done
+  done
+  [ -n "$(features_id_file "$id")" ] && return 0
+  return 1
+}
+
+# scan_type TYPE：某类型产物双形态全集（老路径存量 + 需求文件夹内模式文件；legacy 归置目录
+# 仅 spec 类型并入），每行一个绝对路径。并存阶段统一遍历点：phase / frontier / 依赖环 /
+# 残留扫描 / 总览门 / 评审覆盖共用。
+scan_type() {
+  local type="$1" dir f
+  dir="$(dir_of_type "$type")" || return 0
+  for f in "$DOCS/$dir"/*.md; do [ -f "$f" ] && printf '%s\n' "$f"; done
+  case "$type" in
+    need) for f in "$FEATURES"/*/need.md; do [ -f "$f" ] && printf '%s\n' "$f"; done ;;
+    spec) for f in "$FEATURES"/*/spec-*.md "$FEATURES"/legacy/*.md; do [ -f "$f" ] && printf '%s\n' "$f"; done ;;
+    design|ticket|review|overview|acceptance|research)
+          for f in "$FEATURES"/*/"$type"-*.md; do [ -f "$f" ] && printf '%s\n' "$f"; done ;;
+  esac
+  return 0
+}
+
+# features_basename_hits TYPE NAME：需求文件夹内按文件名 basename 的全部命中（每行一个
+# 路径）。同名模式表名跨需求文件夹合法并存，多命中由调用方拒绝并指路消歧（ID 引用或
+# <文件夹>/<票名> 限定形态）。
+features_basename_hits() {
+  local type="$1" want="${2%.md}" f
+  while IFS= read -r f; do
+    [ "$(basename "$f" .md)" = "$want" ] && printf '%s\n' "$f"
+  done < <(scan_type "$type")
+  return 0
+}
+
+# features_qualified_file TYPE FOLDER NAME：需求文件夹限定形态定位（<文件夹>/<模式表名>，
+# phase 展示名可回喂）。文件夹段限 ASCII 小写数字短横线（防越界），类型经 type_of 复核。
+features_qualified_file() {
+  local type="$1" folder="$2" want="${3%.md}" f
+  case "$folder" in
+    ''|*[!a-z0-9-]*) return 1 ;;
+  esac
+  f="$FEATURES/$folder"
+  [ -d "$f" ] || return 1
+  f="$f/$want.md"
+  [ -f "$f" ] && [ "$(type_of "$f")" = "$type" ] && { printf '%s\n' "$f"; return 0; }
+  return 1
+}
+
+# lineage_folder PFILE：谱系父产物 → 谱系根 need 的需求文件夹（新形态落点）。父已在需求
+# 文件夹内 → 归属即所在文件夹；老路径则沿 frontmatter 父引用上溯至 need，老 need 的文件夹
+# 名 = 文件名去 .md（<needId>-<slug>，与文件夹名模式同构，迁移批按同一锚归位）。找不到根
+# need（legacy 无谱系存量、父链断裂）返回 1。
+lineage_folder() {
+  local f="$1" t nref sref hop
+  for hop in 1 2 3 4 5 6 7 8; do
+    case "$f" in
+      "$FEATURES"/legacy/*) return 1 ;;
+      "$FEATURES"/*) printf '%s\n' "$(dirname "$f")"; return 0 ;;
+    esac
+    t="$(type_of "$f")" || return 1
+    case "$t" in
+      need)
+        printf '%s\n' "$FEATURES/$(basename "$f" .md)"; return 0 ;;
+      spec|design)
+        nref="$(fm_get "$f" need)"
+        if [ -n "$nref" ]; then
+          f="$(artifact_file need "$nref")" || return 1
+          continue
+        fi
+        if [ "$t" = design ]; then
+          sref="$(fm_get "$f" spec)"
+          [ -n "$sref" ] || return 1
+          f="$(artifact_file spec "$sref")" || return 1
+          continue
+        fi
+        return 1 ;;
+      *) return 1 ;;
+    esac
+  done
+  return 1
+}
+
+# name_seq PREFIX BASENAME：模式表序号族文件名 → 序号数字（无序号输出空）。prefix 传序号
+# 段前的完整前缀（含分隔短横线，如 ticket- / review- / spec-r），整行锚定防 s/// 残尾。
+name_seq() {
+  printf '%s\n' "$2" | sed -En "s/^${1}0*([0-9]+)(-.*|\.md)\$/\1/p"
+}
+
+# lineage_new_name TYPE SLUG FOLDER PARENT_ID：需求文件夹内新形态文件名推导（模式表八种）。
+# 序号 = 文件夹内同族最大序号 + 1；spec / acceptance 轮次另并老路径同谱系存量轮（并存期同
+# 谱系的 round 1 spec 还在老路径时，新轮次不得再从 r1 起数）。review / overview 文件名不含
+# slug（模式表字面），slug 仅作取号参数。
+lineage_new_name() {
+  local type="$1" slug="$2" folder="$3" ppid="$4" f n max=0 any=0
+  case "$type" in
+    need) printf 'need.md\n'; return 0 ;;
+    spec|acceptance)
+      for f in "$folder/${type}-r"*.md; do
+        [ -f "$f" ] || continue
+        n="$(name_seq "${type}-r" "$(basename "$f")")"
+        case "$n" in ''|*[!0-9]*) continue ;; esac
+        [ "$n" -gt "$max" ] && max="$n"
+      done
+      case "$type" in
+        spec)       for f in "$DOCS/specs/need${ppid}-"*.md; do
+                      [ -f "$f" ] || continue
+                      n="$(fm_get "$f" round)"
+                      case "$n" in ''|*[!0-9]*) continue ;; esac
+                      [ "$n" -gt "$max" ] && max="$n"
+                    done ;;
+        acceptance) for f in "$DOCS/acceptance/spec${ppid}-"*.md; do
+                      [ -f "$f" ] || continue
+                      n="$(fm_get "$f" round)"
+                      case "$n" in ''|*[!0-9]*) continue ;; esac
+                      [ "$n" -gt "$max" ] && max="$n"
+                    done ;;
+      esac
+      printf '%s-r%d.md\n' "$type" "$((max+1))"
+      ;;
+    design)
+      for f in "$folder"/design-*.md; do [ -f "$f" ] && any=$((any+1)); done
+      if [ "$any" -eq 0 ]; then printf 'design-%s.md\n' "$slug"
+      else printf 'design-%d-%s.md\n' "$((any+1))" "$slug"; fi
+      ;;
+    review|overview)
+      for f in "$folder/${type}-"*.md; do
+        [ -f "$f" ] || continue
+        n="$(name_seq "${type}-" "$(basename "$f")")"
+        case "$n" in ''|*[!0-9]*) continue ;; esac
+        [ "$n" -gt "$max" ] && max="$n"
+      done
+      printf '%s-%02d.md\n' "$type" "$((max+1))"
+      ;;
+    ticket|research)
+      for f in "$folder/${type}-"*.md; do
+        [ -f "$f" ] || continue
+        n="$(name_seq "${type}-" "$(basename "$f")")"
+        case "$n" in ''|*[!0-9]*) continue ;; esac
+        [ "$n" -gt "$max" ] && max="$n"
+      done
+      printf '%s-%02d-%s.md\n' "$type" "$((max+1))" "$slug"
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# claim_id_free ID：取号候选号全来源查重（盘上双形态产物面 + tracker map + git 历史）。
+# map 检索从老目录锚扩为 docs/ 全路径锚——新形态行的路径在需求文件夹（文件夹名含 needId）。
+claim_id_free() {
+  id_used_on_disk "$1" && return 1
+  grep -Eq -- "docs/.*$1" "$SDL"/trackers/*.map 2>/dev/null && return 1
+  [ -n "$(git log --fixed-strings --format=%h --grep="$1" -1 2>/dev/null)" ] && return 1
+  return 0
+}
+
 # artifact_file TYPE REF：按 NNNN（旧，可带 -slug 尾）或 YYYYMMDD-4hex（新，可带 -slug 尾）
-# 定位产物文件；找不到返回 1。引用先经 ref_key 规整，按键长分派：>4 位为新格式
-# （含谱系前缀文件名两种位置），≤4 位走旧四位 glob（spec 0017 决策 5）。
+# 定位产物文件；找不到返回 1。双形态定位：先老路径文件名 ID glob（存量优先，含谱系前缀
+# 两种位置），再需求文件夹——need 按文件夹名 ID 段，谱系产物文件名去 ID 化、按 frontmatter
+# id 索引定位后核对类型。引用先经 ref_key 规整，按键长分派：>4 位为新格式，≤4 位走旧四位
+# glob（spec 0017 决策 5）。
 artifact_file() {
   local dir key f
   dir="$(dir_of_type "$1")" || return 1
@@ -177,6 +399,15 @@ artifact_file() {
     f="$(id_hits "$DOCS/$dir" "$key" | head -n 1)"
     [ -n "$f" ] && { printf '%s\n' "$f"; return 0; }
   fi
+  if [ "$1" = need ]; then
+    for f in "$FEATURES/${key}"-*/need.md; do
+      [ -f "$f" ] || continue
+      echo "$f"; return 0
+    done
+    return 1
+  fi
+  f="$(features_id_file "$key")"
+  [ -n "$f" ] && [ "$(type_of "$f")" = "$1" ] && { printf '%s\n' "$f"; return 0; }
   return 1
 }
 
@@ -208,20 +439,21 @@ artifact_id_of_name() {
 title_of() { head -n 30 "$1" | grep -m1 '^# ' | sed 's/^#[[:space:]]*//'; }
 
 # 依赖环检测：读全部工单的 blocked-by 建图，输出 "CYCLE a -> b -> a" 或无输出。
-# 节点键经 artifact_id_of_name 从文件名归约 ID 段（兼容谱系前缀文件名），边键走 ref_key
-# 规整引用，两键同处 ID 段空间：新旧格式、带前缀与否的工单互指环均可检出（票 0038 评审核销）。
+# 节点键经 artifact_id_of_name 从文件名归约 ID 段（兼容谱系前缀文件名）；需求文件夹内工票
+# 文件名去 ID 化，归约失败回退 frontmatter id。边键走 ref_key 规整引用，两键同处 ID 段空间：
+# 新旧格式、带前缀与否、双形态落点的工单互指环均可检出（票 0038 评审核销）。
 ticket_cycles() {
   local f id deps edges="" pad
-  for f in "$DOCS/tickets"/*.md; do
-    [ -f "$f" ] || return 0
-    id="$(artifact_id_of_name "$(basename "$f" .md)")" || continue
+  while IFS= read -r f; do
+    id="$(artifact_id_of_name "$(basename "$f" .md)")" || id="$(fm_get "$f" id)"
+    [ -n "$id" ] || continue
     deps=""
     for d in $(fm_list "$f" blocked-by); do
       pad="$(ref_key "$d")" && deps="$deps $pad"
     done
     edges="$edges$id$deps
 "
-  done
+  done < <(scan_type ticket)
   printf '%s' "$edges" | awk '
     {
       id=$1; n[id]=NF-1
@@ -264,30 +496,27 @@ spec_residue() {
   local sid f tspec t tids tid
   sid="$(ref_key "$1" 2>/dev/null)" || return 0
   tids=" "
-  for f in "$DOCS"/tickets/*.md; do
-    [ -f "$f" ] || continue
+  while IFS= read -r f; do
     tspec="$(ref_key "$(fm_get "$f" spec)" 2>/dev/null)" || continue
     [ "$tspec" = "$sid" ] || continue
     echo "${f#"$ROOT"/}"
-    tid="$(artifact_id_of_name "$(basename "$f" .md)")" || continue
+    # 老 ID 段在文件名，需求文件夹内工票去 ID 化——归约失败回退 frontmatter id
+    tid="$(artifact_id_of_name "$(basename "$f" .md)")" || tid="$(fm_get "$f" id)"
+    [ -n "$tid" ] || continue
     tids="$tids$tid "
-  done
-  for dir in overviews; do
-    for f in "$DOCS"/"$dir"/*.md; do
-      [ -f "$f" ] || continue
-      tspec="$(ref_key "$(fm_get "$f" spec)" 2>/dev/null)" || continue
-      [ "$tspec" = "$sid" ] && echo "${f#"$ROOT"/}"
-    done
-  done
-  for f in "$DOCS"/reviews/*.md; do
-    [ -f "$f" ] || continue
+  done < <(scan_type ticket)
+  while IFS= read -r f; do
+    tspec="$(ref_key "$(fm_get "$f" spec)" 2>/dev/null)" || continue
+    [ "$tspec" = "$sid" ] && echo "${f#"$ROOT"/}"
+  done < <(scan_type overview)
+  while IFS= read -r f; do
     for t in $(fm_list "$f" tickets); do
       tid="$(ref_key "$t" 2>/dev/null)" || continue
       case "$tids" in
         *" $tid "*) echo "${f#"$ROOT"/}"; break ;;
       esac
     done
-  done
+  done < <(scan_type review)
 }
 
 # overview_gate SPEC_ID：FR-7 开工门禁——名下票 ≥2 的 spec 须有 reviewed 总览才准开工。
@@ -298,24 +527,22 @@ overview_gate() {
   local sid own tf tspec of ospec found draft
   sid="$(ref_key "$1" 2>/dev/null)" || return 0
   own=0
-  for tf in "$DOCS"/tickets/*.md; do
-    [ -f "$tf" ] || continue
+  while IFS= read -r tf; do
     tspec="$(ref_key "$(fm_get "$tf" spec)" 2>/dev/null)" || continue
     [ "$tspec" = "$sid" ] || continue
     own=$((own+1))
-  done
+  done < <(scan_type ticket)
   if [ "$own" -le 1 ]; then
     [ "$own" -eq 1 ] && info "✓ spec $1 单票，免总览门禁"
     return 0
   fi
   found=""; draft=""
-  for of in "$DOCS"/overviews/*.md; do
-    [ -f "$of" ] || continue
+  while IFS= read -r of; do
     ospec="$(ref_key "$(fm_get "$of" spec)" 2>/dev/null)" || continue
     [ "$ospec" = "$sid" ] || continue
     if [ "$(fm_get "$of" status)" = "reviewed" ]; then found="$of"; break; fi
     [ -n "$draft" ] || draft="$of"
-  done
+  done < <(scan_type overview)
   if [ -n "$found" ]; then
     info "✓ spec $1 名下 ${own} 张票，总览 $(basename "$found") 已 reviewed"
     return 0
@@ -323,7 +550,7 @@ overview_gate() {
   if [ -n "$draft" ]; then
     echo "✗ spec $1 名下 ${own} 张票，总览 $(basename "$draft") 还是 draft——开工前置：在 /dev-overview 完成走查（缝隙归置清零 + 用户显式确认）置 reviewed"
   else
-    echo "✗ spec $1 名下 ${own} 张票，缺 reviewed 总览（docs/overviews/）——开工前置：先 /dev-overview 合成总览、走查归置并确认后置 reviewed"
+    echo "✗ spec $1 名下 ${own} 张票，缺 reviewed 总览（docs/overviews/ 或需求文件夹 overview-<NN>.md）——开工前置：先 /dev-overview 合成总览、走查归置并确认后置 reviewed"
   fi
   return 1
 }
@@ -332,13 +559,16 @@ overview_gate() {
 
 cmd_phase() {
   info "== SDLC 状态总览（${ROOT}）=="
-  local t dir f any extra v
+  local t f any extra v disp
   for t in need spec design ticket overview review acceptance adr research; do
-    dir="$(dir_of_type "$t")"
     any=0
-    for f in "$DOCS/$dir"/*.md; do
-      [ -f "$f" ] || continue
+    while IFS= read -r f; do
       any=1; extra=""
+      case "$f" in
+        # 需求文件夹内文件名去 ID 化、单文件名不唯一：显示名带文件夹限定
+        "$FEATURES"/*) disp="${f#"$FEATURES"/}"; disp="${disp%.md}" ;;
+        *) disp="$(basename "$f" .md)" ;;
+      esac
       case "$t" in
         spec)
           v="$(fm_get "$f" need)";   [ -n "$v" ] && extra="$extra need=$v"
@@ -346,20 +576,26 @@ cmd_phase() {
         design|ticket|acceptance|overview)
           v="$(fm_get "$f" spec)";   [ -n "$v" ] && extra="$extra spec=$v" ;;
       esac
-      printf '%-11s %s %s%s\n' "$t" "$(basename "$f" .md)" "$(fm_get "$f" status)" "$extra"
-    done
+      printf '%-11s %s %s%s\n' "$t" "$disp" "$(fm_get "$f" status)" "$extra"
+    done < <(scan_type "$t")
     [ "$any" = 0 ] && printf '%-11s （无）\n' "$t"
   done
   local ids; ids="$(frontier_ids)"
-  if [ -n "$ids" ]; then printf 'frontier    %s\n' "$(echo "$ids" | tr '\n' ' ')"; else printf 'frontier    （空）\n'; fi
+  if [ -n "$ids" ]; then
+    ids="$(printf '%s\n' "$ids" | while IFS= read -r f; do basename "$f" .md; done)"
+    printf 'frontier    %s\n' "$(printf '%s\n' "$ids" | tr '\n' ' ')"
+  else
+    printf 'frontier    （空）\n'
+  fi
   return 0
 }
 
-# frontier_ids：可开工工单（ready 且 blocked-by 全部 implemented/done），每行一个 basename
+# frontier_ids：可开工工单（ready 且 blocked-by 全部 implemented/done），每行一个完整路径。
+# 双形态全集遍历；老实现返回 basename，需求文件夹内工票文件名去 ID 化，路径是唯一无歧义
+# 形态——basename 显示与回喂由调用方派生。
 frontier_ids() {
   local f dep dep_f st ok
-  for f in "$DOCS/tickets"/*.md; do
-    [ -f "$f" ] || return 0
+  while IFS= read -r f; do
     [ "$(fm_get "$f" status)" = "ready" ] || continue
     ok=1
     for dep in $(fm_list "$f" blocked-by); do
@@ -367,39 +603,73 @@ frontier_ids() {
       st="$(fm_get "$dep_f" status)"
       case "$st" in implemented|done) ;; *) ok=0; break ;; esac
     done
-    [ "$ok" = 1 ] && basename "$f" .md
-  done
+    [ "$ok" = 1 ] && printf '%s\n' "$f"
+  done < <(scan_type ticket)
   return 0
 }
 
 cmd_frontier() {
-  local ids title
+  local f ids title
   ids="$(frontier_ids)"
   if [ -z "$ids" ]; then
     info "frontier：（空）当前没有阻塞已清、可开工的工单"
   else
     info "frontier：可开工工单"
-    for i in $ids; do
-      # $i 是 frontier_ids 刚从 docs/tickets/ 列出的 basename，补 .md 即原文件——
-      # 不经 ref 解析：ref_key 按设计不认谱系前缀文件名，直喂 artifact_file 空转
-      # （标题列空 + head 噪声，票 20261108-7b58）。
-      title="$(title_of "$DOCS/tickets/$i.md")"
-      info "  $i  $title"
-    done
+    while IFS= read -r f; do
+      # 路径直用（frontier_ids 返回双形态全集路径），标题读文件本身——不经 ref 解析：
+      # ref_key 不认谱系前缀与模式表文件名，直喂 artifact_file 空转（票 20261108-7b58）。
+      title="$(title_of "$f")"
+      info "  $(basename "$f" .md)  $title"
+    done <<< "$ids"
   fi
   return 0
 }
 
 cmd_ticket() {
   [ -n "${1:-}" ] || die "用法：check.sh ticket NNNN 或 YYYYMMDD-4hex"
-  local disp f ref
+  local disp f ref rid hits fdir fname
   ref="$1"
-  # frontier 输出的票 basename（含谱系前缀）可直接回喂：文件名先经 artifact_name_id
-  # 单点归约成 ID 段再按引用定位（.md 尾归约内部自剥，票 20261108-7b58）；引用形态仍走 ref_key。
-  ref_key "$ref" >/dev/null 2>&1 || ref="$(artifact_id_of_name "$ref")" \
-    || die "工单号必须是 NNNN-slug 或 YYYYMMDD-4hex：$1"
+  case "$ref" in
+    */*)
+      # 需求文件夹限定形态（<文件夹>/<票名>[.md]）：phase 展示名回喂，先于引用归约识别
+      fdir="${ref%.md}"; fname="${fdir#*/}"; fdir="${fdir%%/*}"
+      f="$(features_qualified_file ticket "$fdir" "$fname")" \
+        || die "工单限定形态无法定位（<需求文件夹>/<票文件名>）：$1"
+      rid="$(fm_get "$f" id)"
+      [ -n "$rid" ] || die "工单 $1 尚未落 frontmatter（取号占位未写正文）"
+      ref="$rid"
+      ;;
+    *)
+      # frontier 输出的票 basename 可直接回喂：老路径名（含谱系前缀）经 artifact_name_id
+      # 单点归约成 ID 段再按引用定位（.md 尾归约内部自剥，票 20261108-7b58）；引用形态走
+      # ref_key；需求文件夹内票文件名去 ID 化（ticket-<NN>-<slug>），按名定位后取
+      # frontmatter id——同名跨文件夹多命中拒绝并指路消歧。
+      if ! ref_key "$ref" >/dev/null 2>&1; then
+        if ! rid="$(artifact_id_of_name "$ref")"; then
+          hits="$(features_basename_hits ticket "$ref")"
+          case "$(printf '%s\n' "$hits" | grep -c .)" in
+            0) die "工单号必须是 NNNN-slug 或 YYYYMMDD-4hex：$1" ;;
+            1)
+              rid="$(fm_get "$hits" id)"
+              [ -n "$rid" ] || die "工单 $1 尚未落 frontmatter（取号占位未写正文）"
+              ref="$rid"
+              ;;
+            *)
+              { echo "✗ 票文件名 $1 跨需求文件夹多命中，须消歧："
+                printf '    %s\n' "$hits"
+                echo "  改用工单 ID 引用（ticket <YYYYMMDD-4hex>）或限定形态（ticket <需求文件夹>/<票文件名>）。"
+              } >&2
+              return 1
+              ;;
+          esac
+        else
+          ref="$rid"
+        fi
+      fi
+      ;;
+  esac
   disp="$(ref_key "$ref")"
-  f="$(artifact_file ticket "$ref")" || die "工单 ${disp} 不存在（docs/tickets/）"
+  f="$(artifact_file ticket "$ref")" || die "工单 ${disp} 不存在（docs/tickets/ 或需求文件夹）"
   local rc=0 st dep dep_f dst spec_id spec_f sst
   st="$(fm_get "$f" status)"
   case "$st" in
@@ -622,7 +892,7 @@ EOT
         *)      echo "✗ 工单 $d 状态非法：$st"; rc=1 ;;
       esac
     else
-      echo "✗ 提交引用的工单 $d 不存在（docs/tickets/）"; rc=1
+      echo "✗ 提交引用的工单 $d 不存在（docs/tickets/ 或需求文件夹）"; rc=1
     fi
   done
   [ "$rc" = 0 ] && info "✓ commit-msg 门禁通过"
@@ -679,14 +949,13 @@ cmd_pre_push() {
       done) info "✓ [$d] 已 done" ;;
       implemented)
         cov=0
-        for rv in "$DOCS"/reviews/*.md; do
-          [ -f "$rv" ] || continue
+        while IFS= read -r rv; do
           [ "$(fm_get "$rv" status)" = "approved" ] || continue
           for t in $(fm_list "$rv" tickets); do
             [ "$(ref_key "$t" 2>/dev/null)" = "$d" ] && { cov=1; break; }
           done
           [ "$cov" = 1 ] && break
-        done
+        done < <(scan_type review)
         if [ "$cov" = 1 ]; then
           info "✓ [$d] 已被 approved 评审覆盖"
         else
@@ -726,55 +995,99 @@ cmd_publish() {
   esac
 }
 
-# cmd_claim TYPE SLUG [PARENT_TYPE PARENT_REF]：原子取号入口（spec 0017）。
-# 一次调用完成：生成 YYYYMMDD-4hex 候选号 → 以排他创建（noclobber）落占位文件占号 →
-# 撞号重掷随机段重试 → 返回最终产物文件名（仓库相对路径，占位由调用会话写正文覆盖）。
-# 父为知识档（need/spec/design/adr/research）必带谱系前缀 <父类型><父ID>-；父为过程档不带。
-# 类型含九类门禁产物与轻产物 retro（retro → docs/retros/，仅取号落盘，validate 不受理，票 0041）。
+# cmd_claim TYPE SLUG [PARENT_TYPE PARENT_REF]：原子取号入口（spec 0017 引入，features
+# 布局适配）。落点三分：need → 取号即建需求文件夹 docs/features/<needId>-<slug>/ 并落
+# need.md 占位（文件夹与占位同时在盘）；规范谱系父对（spec←need、design←need|spec、
+# research←need、ticket|review|overview|acceptance←spec）→ 落谱系根 need 的需求文件夹，
+# 文件名按模式表（去 ID 化）；其余形态（2 参、非规范父对、adr/retro）→ 老目录老命名原样
+# （expand–contract 并存兼容，收缩归存量迁移票）。新形态占位落 frontmatter id 存根——文件名
+# 不携带 ID，存根使并发同掷可互见（调用会话整文件覆盖写正文）。一次调用完成：生成
+# YYYYMMDD-4hex 候选号 → 全来源查重（盘上双形态 / map / git 历史）撞号重掷 → 排他创建
+# （noclobber）占号 → 同掷互见重掷 → 返回仓库相对路径。
 cmd_claim() {
   [ $# -eq 2 ] || [ $# -eq 4 ] || die "用法：check.sh claim <type> <slug> [父类型 父ID]"
-  local type="$1" slug="$2" prefix="" ptype pid pfile dir path id hexseg attempt dup g
+  local type="$1" slug="$2" prefix="" ptype="" pid="" pfile="" dir="" path="" id="" hexseg="" attempt="" dup="" g folder="" name="" name_clash=""
   dir="$(dir_of_type "$type")" || die "未知产物类型：${type}（须为九类产物之一，或轻产物 retro）"
   printf '%s\n' "$slug" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' \
     || die "slug 非法（限 ASCII 小写/数字/短横线）：$slug"
+  local lineage=""
   if [ $# -eq 4 ]; then
     ptype="$3"; pid="$4"
     dir_of_type "$ptype" >/dev/null || die "未知父产物类型：${ptype}（须为九类产物之一，或轻产物 retro）"
     pfile="$(artifact_file "$ptype" "$pid")" || die "父产物 $ptype $pid 不存在（docs/）"
-    pid="$(fm_get "$pfile" id)"   # 前缀取父产物 frontmatter id（唯一事实源）
+    pid="$(fm_get "$pfile" id)"   # 谱系根与 ID 查重键取父产物 frontmatter id（唯一事实源）
     # 守卫：id 非空且为规整键不动点，否则拼出的谱系前缀产出过不了自家命名门的文件名
     if [ -z "$pid" ] || [ "$(ref_key "$pid")" != "$pid" ]; then
       die "父产物 frontmatter id 缺失或非法：$pfile"
     fi
-    case "$ptype" in
+    case "$type/$ptype" in
+      spec/need | design/need | design/spec | research/need | \
+      ticket/spec | review/spec | overview/spec | acceptance/spec) lineage=1 ;;
       need|spec|design|adr|research) prefix="$ptype$pid-" ;;
     esac
   fi
-  mkdir -p "$DOCS/$dir"
+  if [ "$type" = need ]; then
+    :   # 文件夹随候选号逐轮重掷，循环内建
+  elif [ -n "$lineage" ]; then
+    folder="$(lineage_folder "$pfile")" \
+      || die "无法定位谱系根 need 的需求文件夹（父产物缺 need 上溯且不在需求文件夹）：$pfile"
+    mkdir -p "$folder"
+  else
+    mkdir -p "$DOCS/$dir"
+  fi
   for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
     hexseg="$(od -An -N2 -tx1 /dev/urandom | tr -d ' \n')"
-    [ "${#hexseg}" -eq 4 ] || die "随机段异常（${#hexseg} 字符）：$hexseg（检查 od 与系统熵源）"
+    [ "${#hexseg}" -eq 4 ] || die "随机段异常（${#hexseg} 字符）：${hexseg}（检查 od 与系统熵源）"
     id="$(date +%Y%m%d)-$hexseg"
-    path="$DOCS/$dir/${prefix}${id}-${slug}.md"
-    # 唯一键是 ID 段而非全路径：同目录已有同 ID 产物（任意 slug、任意前缀位置）即重掷
-    if [ -n "$(id_hits "$DOCS/$dir" "$id")" ]; then continue; fi
-    # 历史号不复用（spec 0017 FR-1 场景 1）：tracker map 持久记录被清扫产物的路径
-    # （含其 ID 段），git 历史引用为第二来源；同类同 ID 任一来源命中即重掷
-    grep -Eq -- "^docs/$dir/.*$id" "$SDL"/trackers/*.map 2>/dev/null && continue
-    [ -n "$(git log --fixed-strings --format=%h --grep="$id" -1 2>/dev/null)" ] && continue
+    if [ "$type" = need ]; then
+      folder="$FEATURES/${id}-${slug}"
+      path="$folder/need.md"
+    elif [ -n "$lineage" ]; then
+      name="$(lineage_new_name "$type" "$slug" "$folder" "$pid")" \
+        || die "未知谱系产物类型：${type}"
+      path="$folder/$name"
+    else
+      path="$DOCS/$dir/${prefix}${id}-${slug}.md"
+    fi
+    # 唯一键是 ID 段而非全路径：双形态产物面任意位置已有同 ID 产物即重掷
+    if ! claim_id_free "$id"; then continue; fi
+    # 文件夹名是 need 的 ID 载体：查重通过后才建（文件夹先于占位，noclobber 才能落盘）
+    [ "$type" = need ] && mkdir -p "$folder"
     if ( set -C; : > "$path" ) 2>/dev/null; then
-      # 并发同掷核验：创建后同 ID 异文件在场即删自身重掷（互见者让位，恒至一者存活）
-      dup=0
-      while IFS= read -r g; do
-        [ "$g" = "$path" ] && continue
-        dup=1; break
-      done < <(id_hits "$DOCS/$dir" "$id")
-      if [ "$dup" = 1 ]; then rm "$path"; continue; fi
+      if [ "$type" = need ] || [ -n "$lineage" ]; then
+        printf -- '---\nid: %s\n---\n' "$id" > "$path"
+        # 并发同掷核验：同 ID 在他处落盘（他文件夹 / 他存根）即删自身重掷
+        # （互见者让位，恒至一者存活）
+        dup=0
+        for g in "$FEATURES/${id}"-*/; do
+          [ -d "$g" ] || continue
+          [ "${g%/}" = "$(dirname "$path")" ] || { dup=1; break; }
+        done
+        if [ "$dup" = 0 ] && [ -n "$(features_id_file "$id" "$path")" ]; then dup=1; fi
+        if [ "$dup" = 1 ]; then
+          rm -f "$path"
+          [ "$type" = need ] && rmdir "$folder" 2>/dev/null
+          continue
+        fi
+      else
+        # 老形态唯一键在文件名：同目录已有同 ID 产物（任意 slug、任意前缀位置）即重掷
+        dup=0
+        while IFS= read -r g; do
+          [ "$g" = "$path" ] && continue
+          dup=1; break
+        done < <(id_hits "$DOCS/$dir" "$id")
+        if [ "$dup" = 1 ]; then rm "$path"; continue; fi
+      fi
       printf '%s\n' "${path#"$ROOT"/}"
       return 0
     fi
-    [ -e "$path" ] || die "占位文件创建失败：$path（目录不可写？）"
+    # 谱系派生名 noclobber 恒败 = 同名产物已在盘（序号派生撞名，非 ID 撞号），留因给出口分支
+    [ -n "$lineage" ] && [ -e "$path" ] && name_clash=1
+    [ -e "$path" ] || die "占位文件创建失败：${path}（目录不可写？）"
   done
+  if [ "$name_clash" = 1 ]; then
+    die "谱系产物派生名已被同名占位占用（非 ID 撞号）：${path}——核对需求文件夹内既有产物的序号派生"
+  fi
   die "取号连续 16 次撞号，放弃（${prefix}$(date +%Y%m%d)-* 段拥挤或随机源异常）"
 }
 
@@ -808,7 +1121,7 @@ cmd_validate() {
   file="$(abs_path "$1")"
   [ -f "$file" ] || die "找不到文件：$file"
   local type
-  type="$(type_of "$file")" || die "无法识别产物类型（文件须位于 docs/ 九个产物目录内）：$file"
+  type="$(type_of "$file")" || die "无法识别产物类型（文件须位于 docs/ 九个产物目录或需求文件夹内）：$file"
   local ERRORS=0
   err() { echo "  ✗ $*"; ERRORS=$((ERRORS+1)); }
   local base id id_key status spec_id need_id need_file frs covered missing round dep t any residue r
@@ -822,17 +1135,46 @@ cmd_validate() {
   if ! id_key="$(ref_key "$id")" || [ "$id_key" != "$id" ]; then
     err "frontmatter id 必须是四位数字或 YYYYMMDD-4hex：${id:-（空）}"
   fi
-  local name_parse="" name_id="" name_prefix=""
-  name_parse="$(artifact_name_id "$base" 2>/dev/null)" || name_parse=""
-  if [ -z "$name_parse" ]; then
-    err "文件名不符合产物命名（NNNN-slug.md 或 [父类型父ID-]YYYYMMDD-4hex-slug.md，slug 限 ASCII 小写/数字/短横线）：$base"
-  else
-    # shellcheck disable=SC2086
-    set -- $name_parse
-    if [ $# -eq 2 ]; then name_prefix="$1"; name_id="$2"; else name_id="$1"; fi
-    [ "$name_id" = "$id" ] \
-      || err "id 与文件名前缀不一致（文件名 ID 段 ${name_id}，frontmatter id ${id}）：$base"
-  fi
+  # 文件名门双形态：需求文件夹内按模式表（need.md 另核 frontmatter id 与文件夹 ID 段一致
+  # ——文件夹名是 need 的命名身份）；老路径与 legacy 归置目录沿用旧命名门（ID 在文件名）。
+  local name_parse="" name_id="" name_prefix="" fdir="" fid=""
+  case "$file" in
+    "$FEATURES"/*)
+      if [ "$base" = "need.md" ]; then
+        fdir="$(basename "$(dirname "$file")")"
+        fid="$(ref_key "$fdir" 2>/dev/null)" || fid=""
+        [ "$fid" = "$id" ] \
+          || err "need.md frontmatter id 与所在需求文件夹 ID 段不一致（文件夹 ${fdir}，frontmatter id ${id:-（空）}）"
+      else
+        new_name_ok "$type" "$base" \
+          || err "文件名不符合需求文件夹模式表（need.md / spec-r<N>.md / design-<slug>.md / ticket-<NN>-<slug>.md / review-<NN>.md / overview-<NN>.md / acceptance-r<N>.md / research-<NN>-<slug>.md）：$base"
+        # frontmatter id 全盘唯一轻核对（去 ID 化文件名的身份面；need.md 由文件夹 ID 段核对覆盖）
+        local clash="" g h
+        for g in "$FEATURES/${id}"-*/; do [ -d "$g" ] && { clash="需求文件夹 docs/features/$(basename "$g")"; break; }; done
+        [ -n "$clash" ] || clash="$(features_id_file "$id" "$file")"
+        if [ -z "$clash" ]; then
+          for g in needs specs designs tickets overviews reviews acceptance research retros adr arch; do
+            for h in "$DOCS/$g/${id}"-*.md "$DOCS/$g/"*-"${id}"-*.md; do
+              [ -f "$h" ] && { clash="${h#"$ROOT"/}"; break 2; }
+            done
+          done
+        fi
+        [ -n "$clash" ] && err "frontmatter id 已被其他产物占用（${clash}）：$base"
+      fi
+      ;;
+    *)
+      name_parse="$(artifact_name_id "$base" 2>/dev/null)" || name_parse=""
+      if [ -z "$name_parse" ]; then
+        err "文件名不符合产物命名（NNNN-slug.md 或 [父类型父ID-]YYYYMMDD-4hex-slug.md，slug 限 ASCII 小写/数字/短横线）：$base"
+      else
+        # shellcheck disable=SC2086
+        set -- $name_parse
+        if [ $# -eq 2 ]; then name_prefix="$1"; name_id="$2"; else name_id="$1"; fi
+        [ "$name_id" = "$id" ] \
+          || err "id 与文件名前缀不一致（文件名 ID 段 ${name_id}，frontmatter id ${id}）：$base"
+      fi
+      ;;
+  esac
   status="$(fm_get "$file" status)"
   if [ "$type" != research ]; then
     if [ -z "$status" ]; then
@@ -946,7 +1288,13 @@ cmd_validate() {
       # 规则②③ 命中图片即报红，不降级为存在性校验（图片类判定见 is_image_file）。
       # 含尖括号占位符或省略号字面的引用是纪律模板占位字面（报告引模板句为说明性引用非真实
       # 资产引用），跳过校验——bash case 字面比对无多字节字符类歧义。
-      local assets_refs ref asset_path archive_dir archived embed_seen
+      # 归档基目录按报告落点布局解析：老路径报告 → docs/acceptance/；需求文件夹报告 →
+      # 所在需求文件夹（assets/ 子目录收产物附属，内部按产物 ID 分子目录，形态同构）。
+      local rel_base assets_refs ref asset_path archive_dir archived embed_seen
+      case "$file" in
+        "$FEATURES"/*) rel_base="$(dirname "$file")" ;;
+        *) rel_base="${DOCS}/acceptance" ;;
+      esac
       embed_seen=0
       assets_refs="$(sec_body "$file" "场景结果" | grep -oiE '!\[[^][]*(\[[^][]*\][^][]*)*\]\(assets/[^)[:space:]"]+([[:space:]]+"[^"]*")?[[:space:]]*\)|`(docs/acceptance/assets/[^`[:space:]]+|assets/'"${id}"'/[^`[:space:]]+)|(docs/acceptance/)?assets/'"${id}"'/[^[:space:]`]*\.'"$(image_ext_group)" || true)"
       if [ -n "${assets_refs}" ]; then
@@ -965,14 +1313,14 @@ cmd_validate() {
               asset_path="${ref#*](assets/}"
               asset_path="${asset_path%%[[:space:]]*}"
               asset_path="${asset_path%\)}"
-              asset_path="${DOCS}/acceptance/assets/${asset_path}"
+              asset_path="${rel_base}/assets/${asset_path}"
               [ -f "${asset_path}" ] || err "证据资产缺失（内嵌图须为在盘文件）：${ref}"
               ;;
             '`'*)
               asset_path="${ref#\`}"
               case "${asset_path}" in
-                docs/acceptance/*) asset_path="${ROOT}/${asset_path}" ;;
-                *) asset_path="${DOCS}/acceptance/${asset_path}" ;;
+                docs/*) asset_path="${ROOT}/${asset_path}" ;;
+                *) asset_path="${rel_base}/${asset_path}" ;;
               esac
               [ -e "${asset_path}" ] || err "证据资产缺失（引用路径不在盘）：${ref}"
               ;;
@@ -984,8 +1332,8 @@ cmd_validate() {
 ${assets_refs}
 EOF_ASSET_REFS
       fi
-      # 有图必内嵌：归档目录按报告 id 定位（与归档契约目录同值）；隐藏文件（.DS_Store）不计。
-      archive_dir="${DOCS}/acceptance/assets/${id}"
+      # 有图必内嵌：归档目录按报告 id 与报告落点布局定位；隐藏文件（.DS_Store）不计。
+      archive_dir="${rel_base}/assets/${id}"
       if [ "${embed_seen}" = 0 ] && [ -n "${id}" ] && [ -d "${archive_dir}" ]; then
         for archived in "${archive_dir}"/*; do
           [ -f "${archived}" ] || continue
@@ -1183,14 +1531,17 @@ cmd_worktree() {
 usage() {
   cat <<'EOF'
 用法：check.sh <子命令> [参数]
-  phase                 全库状态总览（九类产物 + frontier）
-  frontier              列出阻塞已清、可开工的工单
+  phase                 全库状态总览（九类产物 + frontier；老路径存量与需求文件夹双形态）
+  frontier              列出阻塞已清、可开工的工单（老路径存量与需求文件夹双形态）
   claim <type> <slug> [父类型 父ID]
                         原子取号：生成 YYYYMMDD-4hex 候选号、排他创建占位、撞号重掷，
-                        返回产物文件名（类型为九类产物或轻产物 retro；父为知识档自动带谱系前缀）
-  ticket NNNN           dev-implement 入口校验（ready/重入、阻塞已清、spec approved、多票 spec 须 reviewed 总览）
+                        返回产物落盘路径（need 即建需求文件夹 docs/features/<needId>-<slug>/
+                        并落 need.md 占位；规范谱系父对落需求文件夹模式表名；其余维持
+                        docs/<类型>/ 老命名——并存阶段兼容，收缩归存量迁移票）
+  ticket NNNN 或 YYYYMMDD-4hex（或票文件名 basename）
+                        dev-implement 入口校验（ready/重入、阻塞已清、spec approved、多票 spec 须 reviewed 总览）
   all                   全量 lint/typecheck/test（按 .sdlc/config.sh，经 RUN_PREFIX 包裹）
-  validate <file>       产物模板完整性与追溯校验（必填节/frontmatter/FR 追溯/依赖环/done 残留扫描）
+  validate <file>       产物模板完整性与追溯校验（必填节/frontmatter/文件名形态/FR 追溯/依赖环/done 残留扫描）
   worktree list|sweep   worktree 现场（只读清单：路径/分支/归属/四态信号/末行主工作区）；
                         sweep 按白名单安全集合回收（悬空 prune、已合并且干净 remove+branch -d，
                         其余列出不动 exit 0）

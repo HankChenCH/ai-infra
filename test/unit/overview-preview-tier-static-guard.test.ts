@@ -408,7 +408,11 @@ test('dev-clarify 澄清级规格零改动：SKILL.md 与 references/prototype.m
   // §3 高保真留档 assets 行、§4 调研联动三处需求文件夹口径，澄清级规格正文与
   // references/prototype.md 零改动）；prototype.md 基线未动。
   const baseline: readonly (readonly [string, string])[] = [
-    ['skills/dev-clarify/SKILL.md', 'c1cacd5664da0046c00419960518f11adde74333056319515f68f53c3966629b'],
+    // SKILL.md 哈希随票 20261227-ca89 评审修复 F 更新：§2 取号成稿条「frontmatter `id`
+    // 从 claim 占位存根读取」改述（features 布局下 need.md 不含 ID 段）——评审修复批
+    // 显式点名行，属工票显式拍板的澄清级改动；合回解冲突后哈希取 2c9f+修复F 叠加态
+    // 实测值（2c9f 路径表述行见上文锚史）；prototype.md 未动。
+    ['skills/dev-clarify/SKILL.md', '44d74c26847d4250df7a888a2b5d3af538c4f71713cb4be728335e0d95b1c173'],
     ['skills/dev-clarify/references/prototype.md', '2fcdfaec1ef16f5fa1ef894e8956f7f44e5fe52d5940f1dbb840f783517e1611'],
   ];
   const drifted = baseline.flatMap(([rel, expected]) => {

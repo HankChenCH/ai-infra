@@ -46,13 +46,13 @@ docs/adr/ 中相关 ADR → GLOSSARY.md → 一张同类既有 spec（校准粒�
 - **固定模板**：一律用下面的模板落盘。先运行 `.sdlc/check.sh claim spec <slug>
   [need <need-ID>]` 取号（slug 用 ASCII 小写短横线）——返回占位文件路径，号由入口
   原子分配、全历史唯一；有对应 need 时带父参数，spec 落该 need 需求文件夹内
-  （`spec-r<N>.md`，多轮 `-r<N>` 短后缀，谱系归属锚 = 需求文件夹成员资格），
-  对话综合无 need 时不带父参数。用模板写正文覆盖占位文件（frontmatter `id` 填取号的
-  ID 段）：
+  （`spec-r<N>.md`，多轮 `-r<N>` 短后缀，文件名不含 ID 段，谱系归属锚 = 需求文件夹成员资格），
+  对话综合无 need 时不带父参数、维持 `docs/specs/` 老命名。用模板写正文覆盖占位文件
+  （frontmatter `id` 从 claim 占位存根读取）：
 
 ```markdown
 ---
-id: <ID 段，YYYYMMDD-4hex>
+id: <占位存根的 id，YYYYMMDD-4hex>
 status: draft
 need: 0003          # 可选；填了则取号带 need 父参数
 round: 1

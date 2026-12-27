@@ -39,9 +39,9 @@ design 全文（若有）→ 名下全部工单（做什么 / 改动面 / 验收
 ## 3. 合成纪律（四段讲述，一次给全）
 
 - **落盘（留痕降级）**：运行 `.sdlc/check.sh claim overview <slug> spec <spec-ID>` 取号——返回
-  spec 所在需求文件夹内 `overview-<NN>.md` 的占位文件路径，号由入口原子分配、全历史唯一，
+  spec 所在需求文件夹内 `overview-<NN>.md`（文件名不含 ID 段）的占位文件路径，号由入口原子分配、全历史唯一，
   谱系归属锚 = 需求文件夹成员资格；slug 用 ASCII 小写短横线。取号后把
-  frontmatter 写入占位文件（固定 `id`（填取号 ID 段）`spec` `status: draft` `created`），
+  frontmatter 写入占位文件（固定 `id`（从 claim 占位存根读取）`spec` `status: draft` `created`），
   拍板一条记一条，中断前把待拍板问题记入问题清单。留痕降级：需求文件夹内 overview
   留痕只存
   frontmatter（id / spec / status / created / reviewed）+ 问题清单拍板记录 + 归置记录

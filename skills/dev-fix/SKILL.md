@@ -50,9 +50,9 @@ description: 为缺陷开 fix 工单并送入实现链：先分诊定级、与�
 
 1. 运行 `.sdlc/check.sh claim ticket <slug> spec <归属 spec-ID>` 取号落盘
    （slug 用 ASCII 小写短横线）——返回占位文件路径（归属 spec 所在需求文件夹内
-   `ticket-<NN>-<slug>.md`），号由入口原子分配、全历史唯一，
+   `ticket-<NN>-<slug>.md`，文件名不含 ID 段），号由入口原子分配、全历史唯一，
    谱系归属锚 = 需求文件夹成员资格；用下面的固定模板写正文覆盖
-   占位文件（frontmatter `id` 填取号 ID 段，`type: fix`，`spec` 必填），跑
+   占位文件（frontmatter `id` 从 claim 占位存根读取，`type: fix`，`spec` 必填），跑
    `.sdlc/check.sh validate <占位路径>` 必须通过，再跑
    `publish <占位路径>`。开票提交带 `[trivial]`（流程产物落盘）。
    投影按 METHOD「投影约定」执行：config.sh TRACKER=codeup 且会话有 Codeup MCP 工具走 MCP 路径零 REST 配置，其余一律走 REST 适配器同口径，失败警告跳过 exit 0 不阻断。
