@@ -119,27 +119,34 @@ function makeFixtureRepo(prefix: string): string {
   return root;
 }
 
-/** 写 approved spec（validate 侧只核 spec 引用存在；gate 侧配套 ready 票另写）。 */
+/** 写 approved spec（features 形态：需求文件夹内 spec-r1.md；validate 侧只核 spec 引用存在）。 */
 function writeApprovedSpec(root: string, specId: string): void {
-  fs.mkdirSync(path.join(root, 'docs', 'specs'), { recursive: true });
+  const folder = path.join(root, 'docs', 'features', `${specId}-gate-fixture`);
+  fs.mkdirSync(folder, { recursive: true });
   fs.writeFileSync(
-    path.join(root, 'docs', 'specs', `${specId}-gate.md`),
+    path.join(folder, 'spec-r1.md'),
     `---\nid: ${specId}\nstatus: approved\nround: 1\ncreated: 2026-12-26\n---\n# ${specId}: gate 夹具规格\n`,
   );
 }
 
-/** 写 approved spec 与其名下 ready 票（≥2 票触发 overview_gate，单票豁免支用 1 票仓）。 */
-function writeSpecAndTickets(root: string, specId: string, ticketIds: string[]): void {
+/** 写 approved spec 与其名下 ready 票（features 形态同文件夹；≥2 票触发 overview_gate，
+ * 单票豁免支用 1 票仓）。票 frontmatter id 与 spec id 解冲突（同文件夹 id 索引唯一），
+ * 引用参数走 ref_key 规整（<id>-<slug> 尾合法）。 */
+function writeSpecAndTickets(root: string, specId: string, tickets: Array<{ id: string; slug: string }>): void {
   writeApprovedSpec(root, specId);
-  fs.mkdirSync(path.join(root, 'docs', 'tickets'), { recursive: true });
-  for (const tid of ticketIds) {
-    fs.writeFileSync(path.join(root, 'docs', 'tickets', `${tid}.md`), gateTicket(tid, specId));
-  }
+  const folder = path.join(root, 'docs', 'features', `${specId}-gate-fixture`);
+  fs.mkdirSync(folder, { recursive: true });
+  tickets.forEach((tk, i) => {
+    const nn = String(i + 1).padStart(2, '0');
+    fs.writeFileSync(path.join(folder, `ticket-${nn}-${tk.slug}.md`), gateTicket(tk.id, specId));
+  });
 }
 
-function writeOverview(root: string, fileName: string, body: string): void {
-  fs.mkdirSync(path.join(root, 'docs', 'overviews'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'docs', 'overviews', fileName), body);
+/** 写 overview（features 形态：需求文件夹内 overview-<NN>.md；folder 含 ID 段即可独立成夹具仓）。 */
+function writeOverview(root: string, folderId: string, body: string): void {
+  const folder = path.join(root, 'docs', 'features', `${folderId}-fixture`);
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, 'overview-01.md'), body);
 }
 
 // ── seam ③：validate 红绿双向（节清单翻转实证）──
@@ -152,8 +159,8 @@ test('留痕模板总览过 validate（draft 态：frontmatter + 问题清单拍
   const root = makeFixtureRepo('ov-7352-retention');
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   writeApprovedSpec(root, '0001');
-  writeOverview(root, '20261226-aaaa-checkout.md', retentionOverview('20261226-aaaa', 'draft'));
-  const res = runCheck(root, ['validate', 'docs/overviews/20261226-aaaa-checkout.md']);
+  writeOverview(root, '7001', retentionOverview('7011', 'draft'));
+  const res = runCheck(root, ['validate', 'docs/features/7001-fixture/overview-01.md']);
   assert.equal(res.status, 0, `留痕模板应 validate 通过。输出全文：\n${res.out}`);
   assert.ok(res.out.includes('通过（overview）'), `应报通过（overview）。输出全文：\n${res.out}`);
 });
@@ -166,8 +173,8 @@ test('留痕模板总览过 validate（reviewed 态：状态机两态合法不�
   const root = makeFixtureRepo('ov-7352-retention-reviewed');
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   writeApprovedSpec(root, '0001');
-  writeOverview(root, '20261226-bbbb-checkout.md', retentionOverview('20261226-bbbb', 'reviewed'));
-  const res = runCheck(root, ['validate', 'docs/overviews/20261226-bbbb-checkout.md']);
+  writeOverview(root, '7002', retentionOverview('7012', 'reviewed'));
+  const res = runCheck(root, ['validate', 'docs/features/7002-fixture/overview-01.md']);
   assert.equal(res.status, 0, `reviewed 留痕应 validate 通过。输出全文：\n${res.out}`);
   assert.ok(res.out.includes('通过（overview）'), `应报通过（overview）。输出全文：\n${res.out}`);
 });
@@ -179,8 +186,8 @@ test('五节旧模板总览 validate 不过（节清单翻转红证：缺留痕�
   }
   const root = makeFixtureRepo('ov-7352-five-section');
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  writeOverview(root, '20261226-cccc-legacy.md', fiveSectionOverview('20261226-cccc'));
-  const res = runCheck(root, ['validate', 'docs/overviews/20261226-cccc-legacy.md']);
+  writeOverview(root, '7003', fiveSectionOverview('7013'));
+  const res = runCheck(root, ['validate', 'docs/features/7003-fixture/overview-01.md']);
   assert.equal(res.status, 1, `五节旧模板应 validate 不过（缺留痕两节）。输出全文：\n${res.out}`);
   assert.ok(
     res.out.includes('缺必填节：## 问题清单拍板记录'),
@@ -201,9 +208,9 @@ test('overview_gate：留痕总览 draft 拦（exit 非零并指路 /dev-overvie
   }
   const root = makeFixtureRepo('ov-7352-gate-draft');
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  writeSpecAndTickets(root, '0001', ['0001-cart', '0002-promo']);
-  writeOverview(root, '0001-checkout.md', retentionOverview('0001', 'draft'));
-  const res = runCheck(root, ['ticket', '0001-cart']);
+  writeSpecAndTickets(root, '0001', [{ id: '0090', slug: 'cart' }, { id: '0091', slug: 'promo' }]);
+  writeOverview(root, '7004', retentionOverview('7014', 'draft'));
+  const res = runCheck(root, ['ticket', '0090-cart']);
   assert.equal(res.status, 1, `留痕 draft 应拦下开工。输出全文：\n${res.out}`);
   assert.ok(res.out.includes('还是 draft'), `应点名总览还是 draft。输出全文：\n${res.out}`);
   assert.ok(res.out.includes('/dev-overview'), `应指路 /dev-overview。输出全文：\n${res.out}`);
@@ -216,9 +223,9 @@ test('overview_gate：留痕总览 reviewed 放行（同一留痕文件翻态后
   }
   const root = makeFixtureRepo('ov-7352-gate-reviewed');
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  writeSpecAndTickets(root, '0001', ['0001-cart', '0002-promo']);
-  writeOverview(root, '0001-checkout.md', retentionOverview('0001', 'reviewed'));
-  const res = runCheck(root, ['ticket', '0001-cart']);
+  writeSpecAndTickets(root, '0001', [{ id: '0090', slug: 'cart' }, { id: '0091', slug: 'promo' }]);
+  writeOverview(root, '7005', retentionOverview('7015', 'reviewed'));
+  const res = runCheck(root, ['ticket', '0090-cart']);
   assert.equal(res.status, 0, `留痕 reviewed 应放行开工。输出全文：\n${res.out}`);
   assert.ok(res.out.includes('已 reviewed'), `应报总览已 reviewed。输出全文：\n${res.out}`);
 });
@@ -230,8 +237,8 @@ test('overview_gate：单票 spec 免总览门禁（无总览文件照常放行�
   }
   const root = makeFixtureRepo('ov-7352-gate-solo');
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  writeSpecAndTickets(root, '0002', ['0003-solo']);
-  const res = runCheck(root, ['ticket', '0003-solo']);
+  writeSpecAndTickets(root, '0002', [{ id: '0092', slug: 'solo' }]);
+  const res = runCheck(root, ['ticket', '0092-solo']);
   assert.equal(res.status, 0, `单票 spec 应豁免放行。输出全文：\n${res.out}`);
   assert.ok(res.out.includes('单票，免总览门禁'), `应标明单票豁免。输出全文：\n${res.out}`);
 });

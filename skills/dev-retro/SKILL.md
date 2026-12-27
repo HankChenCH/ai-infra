@@ -28,7 +28,7 @@ description: 对一段交付周期做复盘：审计 [trivial] 豁免与门禁�
 ## 2. 装载上下文
 
 按顺序收集：config.sh（BASE_REF，确定区间边界）→ 范围内 `git log --oneline` →
-docs/reviews/ 中"留档供 retro 参考"的 findings → docs/acceptance/ 报告的
+需求文件夹内 review 报告"留档供 retro 参考"的 findings → 需求文件夹内 acceptance 报告的
 残余风险与下一轮建议。然后用三五句话向用户复述：复盘哪个区间、手上有哪几类
 素材。有偏差，用户此刻纠正的成本最低。
 
@@ -64,7 +64,7 @@ docs/reviews/ 中"留档供 retro 参考"的 findings → docs/acceptance/ 报�
    落实形态与载体。
 4. 落盘前用 Skill 工具装载 ref-writing，报告写法以它为准。
 5. 运行 `.sdlc/check.sh claim retro <slug>` 取号（slug 用 ASCII 小写短横线）——返回
-   占位文件路径，号由入口原子分配、全历史唯一（轻产物无父，文件名不带谱系前缀）；
+   占位文件路径，号由入口原子分配、全历史唯一（retro 为横切产物，落顶层 docs/retros/）；
    用下面的固定模板写正文覆盖该占位文件（frontmatter `id` 填文件名的 ID 段，形如
    `YYYYMMDD-4hex`），`status: done`。
 6. 报告与落实的改动分别提交：流程产物与纯文档走 `[trivial]` 并写明豁免理由，

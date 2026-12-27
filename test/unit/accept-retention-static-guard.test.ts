@@ -228,20 +228,23 @@ test('ADR 0002 frontmatter status: superseded，正文含指向 ADR 20261219-76b
 });
 
 // ── 正向：check.sh spec_residue 残留面收窄（票验收标准 FR-2/FR-6 之机械面锚）──
+// 锚随票 20261227-ca89 评审修复 E-1 改写：空壳「for dir in overviews」枚举退役，overview
+// 纳入残留扫描的语义由 scan_type 双形态遍历承载（评审修复批显式拍板，先观察红再收口）。
 
-test('check.sh spec_residue：目录枚举不含 acceptance、名下关系注释收窄、留存档不属残留面注释在场', () => {
+test('check.sh spec_residue：overview 经 scan_type 双形态遍历纳入扫描、名下关系注释收窄、留存档不属残留面注释在场', () => {
   assertAnchored([specResidue], [
-    'for dir in overviews; do',
+    'done < <(scan_type overview)',
     '名下关系：ticket / overview 的 spec 字段指向该 spec',
     '验收报告（acceptance）为验收留存档、收口后留盘，不属残留扫描面（ADR 20261219-76b1）',
   ]);
 });
 
-test('负向：check.sh spec_residue 段旧枚举「for dir in acceptance」与旧名下关系「ticket / acceptance / overview 的 spec 字段」零命中', () => {
-  // 切片内留存档注释行本身含「acceptance」词，裸词负锚不可用；两锚均带枚举 / 关系结构上下文，
-  // 只在旧口径回潮时命中。
+test('负向：check.sh spec_residue 段旧枚举「for dir in acceptance」「for dir in overviews」与旧名下关系「ticket / acceptance / overview 的 spec 字段」零命中', () => {
+  // 切片内留存档注释行本身含「acceptance」词，裸词负锚不可用；各锚均带枚举 / 关系结构
+  // 上下文，只在旧口径回潮时命中（「for dir in overviews」为评审修复 E-1 退役的空壳枚举）。
   assertRetiredAbsent([specResidue], [
     'for dir in acceptance',
+    'for dir in overviews',
     'ticket / acceptance / overview 的 spec 字段',
   ]);
 });
@@ -287,12 +290,14 @@ const checkShEvidenceGate = sliceBetween(
 );
 
 test('dev-accept 证据形态条：按介质分派取材 + 纯叙述不得判过 + 归档契约句在场（spec 20261219-740f FR-1/FR-2 锚）', () => {
+  // 归档落点锚随票 20261227-2c9f 翻转（features 布局：验收证据归需求文件夹 assets/，
+  // spec 实现决策 1「assets/ 子目录沿现状」；机械门兼容 assets/<id>/ 相对形态不变）。
   assertAnchored([devAcceptEvidence], [
     '按介质分派的可复核实物，纯叙述不得判过',
     'Web 界面场景：每条 ≥1 张关键态截图落盘',
     '文件名"场景-<N>-<说明>"前缀绑定该场景行',
-    '证据附件统一归档 `docs/acceptance/assets/<验收报告ID>/`',
-    '报告首行尾缀"证据归档 = `docs/acceptance/assets/<报告ID>`（零资产可省，反引号形态便于机械门校验）"',
+    '证据附件统一归档需求文件夹 `assets/<验收报告ID>/`',
+    '报告首行尾缀"证据归档 = `assets/<报告ID>`（零资产可省，反引号形态便于机械门校验）"',
   ]);
 });
 
@@ -303,8 +308,9 @@ test('负向：dev-accept 全文旧「实操记录原样引用」证据口径零
 });
 
 test('dev-accept 报告模板行：首行证据归档声明与证据列分派口径在场（spec 20261219-740f FR-2 模板锚）', () => {
+  // 首行证据归档锚随票 20261227-2c9f 翻转为需求文件夹 assets/ 相对形态（同上）。
   assertAnchored([devAcceptFormLine], [
-    '；证据归档 = `docs/acceptance/assets/<报告ID>`（零资产可省）',
+    '；证据归档 = `assets/<报告ID>`（零资产可省）',
   ]);
   assertAnchored([devAcceptTemplateRow], [
     '人工场景按介质分派取材、纯叙述不得判过',

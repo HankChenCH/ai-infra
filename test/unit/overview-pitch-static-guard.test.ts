@@ -192,8 +192,8 @@ test('蓝图 §11.26：四段讲述名齐备且一次给全交付（结论先行
 
 test('蓝图 §11.26：留痕降级在场（frontmatter + 问题清单拍板记录 + 归置记录，讲述正文不落盘）', () => {
   assertAnchored([section1126], [
-    // 留痕三件套（spec FR-5 验收场景字面）
-    'docs/overviews/ 只存 frontmatter（id / spec / status / created / reviewed）+ 问题清单拍板记录 + 归置记录',
+    // 留痕三件套（spec FR-5 验收场景字面；features 布局起留痕落需求文件夹 overview-<NN>.md，票 20261227-0f4e 同批改锚）
+    '需求文件夹内 `overview-<NN>.md` 只存 frontmatter（id / spec / status / created / reviewed）+ 问题清单拍板记录 + 归置记录',
     '讲述正文不落盘',
   ]);
 });

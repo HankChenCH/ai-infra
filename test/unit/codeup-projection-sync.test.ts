@@ -236,7 +236,15 @@ test('METHOD §7.1：三腿统一聚合口径受理面，两腿分叉旧表述�
   const method = read(path.join('docs', 'METHOD.md'));
   assert.ok(method.includes('三腿统一聚合口径'), '受理面应含三腿统一聚合口径话术');
   assert.ok(method.includes('时间线不可变'), '受理面应含时间线不可变话术');
-  assert.ok(method.includes('spec 名义归属前缀'), '受理面应含名义归属定位链话术');
+  assert.ok(
+    method.includes('按所在需求文件夹直取 needId → 账本需求单行（spec 名义归属语义不变）'),
+    '受理面应含过程档成员资格直取定位话术（旧 specID→盘上 spec 扫描定位链话术随判定实现追平退役）',
+  );
+  assert.equal(
+    method.includes('经定位链（specID → 盘上需求文件夹内 spec'),
+    false,
+    '受理面不得残留 specID 扫描定位链旧话术',
+  );
   assert.ok(method.includes('触发面仅 need 形态'), '终态关闭应声明仅 need 触发面');
   assert.ok(method.includes('审计留痕 = commit 引用'), '票审计留痕应转 commit 引用');
   assert.equal(
@@ -256,7 +264,7 @@ test('蓝图主册：投影词条三腿聚合口径齐备，「名义归属」�
 test('蓝图 v1.45：聚合口径三腿归一修订记录齐备；头部版本行随最新修订更新', () => {
   const blueprint = read(path.join('docs', 'sdlc-skills-blueprint.md'));
   assert.ok(blueprint.includes('v1.45 修订记录'), '蓝图应含 v1.45 修订记录');
-  assert.ok(blueprint.includes('版本 1.74'), '蓝图版本行应随最新修订升至当前版（v1.74，dev-overview 走查讲标化治理先行——四段讲述形态规格落册与留痕降级，票 20261226-49e3）');
+  assert.ok(blueprint.includes('版本 1.77'), '蓝图版本行应随最新修订升至当前版（v1.77，L4 规则 B 探测面单 glob 口径改述——评审修复 + 重验 fix 票 20261227-05d2 同批对齐实物）');
   assert.ok(blueprint.includes('三腿统一聚合口径受理面'), '蓝图 §5.4 应含三腿统一受理面话术');
 });
 

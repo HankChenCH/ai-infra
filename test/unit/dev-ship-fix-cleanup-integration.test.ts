@@ -47,9 +47,12 @@ function branchExists(cwd: string, branch: string): boolean {
 const TODAY = '2026-12-13';
 
 /** .gitignore 过程档段（ADR 0002 真实装配形态：过程档 gitignore 化——现场物化副本与
- * 评审报告在 docs/reviews 等过程目录内，对 git「干净」，`worktree remove` 无需强制
- * 旗标即可放行；先例：fix-site-materialization-integration.test.ts GITIGNORE_PROCESS）。 */
-const GITIGNORE_PROCESS = 'docs/tickets/\ndocs/reviews/\ndocs/acceptance/\ndocs/overviews/\n';
+ * 评审报告在需求文件夹内，对 git「干净」，`worktree remove` 无需强制旗标即可放行；
+ * 四组文件模式随票 20261227-be7a 收敛，先例：fix-site-materialization-integration）。 */
+const GITIGNORE_PROCESS = 'docs/features/*/ticket-*.md\ndocs/features/*/review-*.md\ndocs/features/*/overview-*.md\ndocs/features/*/acceptance-*.md\n';
+
+/** 物化源 = 归属需求文件夹（features 单形态，先例：fix-site-materialization）。 */
+const NEED_FOLDER = 'docs/features/20261213-455d-fix-session-worktree-isolation';
 
 interface CleanupFixture {
   ws: string;
@@ -70,9 +73,9 @@ function makeCleanupFixture(): CleanupFixture {
   return { ws, proj, runs: path.join(path.dirname(proj), 'proj-runs') };
 }
 
-/** 主工作区写一张 in-progress 的 fix 票（frontmatter 独立来源，非实现推导）。 */
+/** 主工作区写一张 in-progress 的 fix 票（features 形态模式表名，frontmatter 独立来源）。 */
 function writeFixTicket(proj: string, ticketId: string): string {
-  const rel = path.join('docs', 'tickets', `${ticketId}-fix-header.md`);
+  const rel = path.join(...NEED_FOLDER.split('/'), 'ticket-01-fix-header.md');
   fs.mkdirSync(path.dirname(path.join(proj, rel)), { recursive: true });
   fs.writeFileSync(
     path.join(proj, rel),
@@ -99,9 +102,9 @@ function commitFixWork(site: string, ticketId: string): string {
   return fixFile;
 }
 
-/** 现场内评审报告（spec 决策 2：dev-review 在现场内跑，报告落现场的 reviews 目录）。 */
+/** 现场内评审报告（spec 决策 2：dev-review 在现场内跑，报告落现场物化的需求文件夹内）。 */
 function writeReviewReport(site: string, ticketId: string): string {
-  const rel = path.join('docs', 'reviews', `${ticketId}-review.md`);
+  const rel = path.join(...NEED_FOLDER.split('/'), 'review-01.md');
   fs.mkdirSync(path.dirname(path.join(site, rel)), { recursive: true });
   fs.writeFileSync(
     path.join(site, rel),
@@ -112,7 +115,7 @@ function writeReviewReport(site: string, ticketId: string): string {
 
 // ── 演练一：合并后三步收口终态（FR-5 场景一 / 工单验收标准 2）──
 
-test('合并后三步收口：评审报告回主工作区 reviews 可见、票 frontmatter done、worktree list 与目录均无现场痕迹', (t) => {
+test('合并后三步收口：评审报告回主工作区需求文件夹可见、票 frontmatter done、worktree list 与目录均无现场痕迹', (t) => {
   if (!gitAvailable()) {
     t.skip('报因：PATH 无 git——清现场三步收口演练不可跑，集成实证缺失须补环境后重跑');
     return;
@@ -120,7 +123,7 @@ test('合并后三步收口：评审报告回主工作区 reviews 可见、票 f
   const ticketId = '20261213-c0de';
   const { ws, proj, runs } = makeCleanupFixture();
   try {
-    // Given：fix 票 in-progress → 现场 → 修复提交 → 评审报告落现场 reviews；
+    // Given：fix 票 in-progress → 现场 → 修复提交 → 评审报告落现场需求文件夹；
     // 合并已执行（主工作区 merge fix/ 分支——dev-ship §4.2 单向门之后的机械态）。
     // 验收 passed 前置由条文门承载（静态锚），此处 Given 注释声明其成立。
     const ticketRel = writeFixTicket(proj, ticketId);
@@ -130,12 +133,12 @@ test('合并后三步收口：评审报告回主工作区 reviews 可见、票 f
     gitRun(proj, ['merge', '--no-ff', '-m', `Merge branch 'fix/${ticketId}'`, `fix/${ticketId}`]);
     // 前置核对：评审报告此刻只在现场（待同步）；票还是 in-progress；报告内容快照
     // （现场稍后被清，期望值先取独立来源）
-    assert.ok(fs.existsSync(path.join(site, reviewRel)), '前置：评审报告在现场 reviews 目录');
+    assert.ok(fs.existsSync(path.join(site, reviewRel)), '前置：评审报告在现场需求文件夹');
     assert.ok(!fs.existsSync(path.join(proj, reviewRel)), '前置：主工作区尚无评审报告');
     const reportSnapshot = fs.readFileSync(path.join(site, reviewRel), 'utf8');
 
     // When（§4.4 三步，顺序固定）：
-    // ① 同步评审报告回主工作区 docs/reviews/（先于任何现场删除）
+    // ① 同步评审报告回主工作区对应需求文件夹（先于任何现场删除）
     fs.mkdirSync(path.dirname(path.join(proj, reviewRel)), { recursive: true });
     fs.cpSync(path.join(site, reviewRel), path.join(proj, reviewRel));
     // ② 主工作区票置 done（盘上落盘，不走豁免通道提交）
@@ -151,7 +154,7 @@ test('合并后三步收口：评审报告回主工作区 reviews 可见、票 f
     assert.equal(fs.readdirSync(runs).length, 0, '末一个现场清完：runs 目录应为空');
     fs.rmSync(runs, { recursive: true });
 
-    // Then：评审报告在主工作区 reviews 目录可见（与清理前现场报告快照同文）
+    // Then：评审报告在主工作区需求文件夹可见（与清理前现场报告快照同文）
     const synced = fs.readFileSync(path.join(proj, reviewRel), 'utf8');
     assert.ok(
       synced.includes('status: approved') && synced === reportSnapshot,

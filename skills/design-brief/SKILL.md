@@ -16,7 +16,7 @@ description: 从使用者角色与任务产出书面设计约束：逐角色理�
 
 ## 1. 入口门禁（全部通过才继续）
 
-1. **重入判定先行**：docs/designs/ 已有 slug 以 `-brief` 收尾、`spec:` 指向本 spec 的
+1. **重入判定先行**：需求文件夹内已有 slug 以 `-brief` 收尾、`spec:` 指向本 spec 的
    brief 且 `status: draft` → 续接不是重做（见 §5）；`status: approved` 即定稿终态，
    不重开（要改约束另立新 brief）。
 2. **确定输入**：用户给了 spec 编号 → 读 spec（重点 `## 用户故事`、`## 验收场景`
@@ -67,9 +67,10 @@ GLOSSARY.md 项目术语 → 代码现状与既有界面（先查后问的素材
 1. **落盘前用 Skill 工具装载 ref-writing**（一次只载一个），约束清单写法以它为准。
 2. **三要素自查**：逐角色信息优先级 / 密度要求 / 关键操作路径各至少一条，
   缺任一不出口。
-3. 用 brief 模板落盘 `docs/designs/NNNN-<slug>-brief.md`：id 按 docs/designs/ 目录内
-  最大号 +1（与 design 产物同一计数空间，互不重号），slug 以 `-brief` 收尾；
-  跑 `.sdlc/check.sh validate docs/designs/NNNN-<slug>-brief.md` 必须通过，再跑
+3. 用 brief 模板落盘需求文件夹内 `design-<slug>-brief.md`：id 经
+  `.sdlc/check.sh claim design` 原子取号（与 design 产物同一取号体系，互不重号），
+  slug 以 `-brief` 收尾；
+  跑 `.sdlc/check.sh validate <brief 路径>` 必须通过，再跑
   `.sdlc/check.sh publish`。流程产物落盘的提交留痕用 `[trivial]`。
 4. **定稿（决策点，必须问）**：完整念一遍逐角色约束，请求确认。沉默不算确认，
   要改 → 回 §3 改完重念。通过 → `status: approved`、追加 `approved: <今日>`，

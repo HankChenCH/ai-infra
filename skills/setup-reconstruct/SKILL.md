@@ -41,9 +41,10 @@ Read references/scan-protocol.md，按其协议分轮读码。
 
 Read references/artifact-templates.md，按五路落点产出草案，模板从 templates/ 取用：
 
-1. **逆向 need** 落 docs/needs/：七节齐备，「系统能力需求」列逆向业务规则（FR-N），
+1. **逆向 need** 落需求文件夹 `docs/features/<needId>-<slug>/`（claim 取号即建文件夹）：
+   七节齐备，「系统能力需求」列逆向业务规则（FR-N），
    「开放问题」收扫描推断不了、须仓库主人补答的问题；落盘即 status: reconstructed。
-2. **逆向 spec** 落 docs/specs/：八节齐备，need 字段指向对应逆向 need
+2. **逆向 spec** 落同一需求文件夹（`spec-r<N>.md`）：八节齐备，need 字段指向对应逆向 need
    （孤儿 FR 校验照常生效，行为断言须覆盖全部逆向业务规则）；
    落盘即 status: reconstructed。
 3. **逆向 ADR** 落 docs/adr/：记录当前在生效的历史决策候选，status: accepted。

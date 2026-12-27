@@ -1,6 +1,7 @@
 // 验收证据机械门行为测试（spec 20261219-740f 测试决策 seam 3，票 20261219-4c23；
-// 收紧面 = fix 票 20261219-4c9f）：check.sh validate 的 acceptance 证据资产校验三规则——
-// ① 引用即校验：内嵌图 / 反引号路径（相对或完整）引用的文件须在盘，缺失报红；
+// 收紧面 = fix 票 20261219-4c9f；夹具随票 20261227-be7a 收缩收敛为 features 单形态）：
+// check.sh validate 的 acceptance 证据资产校验三规则——
+// ① 引用即校验：内嵌图 / 反引号路径（需求文件夹内相对）引用的文件须在盘，缺失报红；
 // ② 图片必内嵌：图片类归档资产只认 ![…](assets/…) 图片语法，路径文字（裸写 / 反引号 /
 //    Markdown 链接）报红——路径文字不是内嵌，预览不出图；
 // ③ 有图必内嵌：归档目录含图片而场景结果节零内嵌图报红。
@@ -8,7 +9,8 @@
 // fixture 沿 worktree 系手法（临时仓 + 拷贝本仓 .sdlc/check.sh + FIXTURE_CONFIG_SH），
 // 经 runCheck 跑 validate 断言退出码与输出——seam = validate 子命令的外部可观察行为。
 // fixture 归档目录按归档契约形态用报告 ID（20261219-bbbb）造数据；目录名与报告 ID 的绑定
-// 由 dev-accept 纪律承载——规则③按 frontmatter id 定位归档目录，契约形态下二者同值。
+// 由 dev-accept 纪律承载——规则③按 frontmatter id 定位归档目录，契约形态下二者同值；
+// 归档基目录 = 报告所在需求文件夹（assets/ 子目录，形态同构）。
 
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +25,8 @@ const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 
 const REPORT_ID = '20261219-bbbb';
 const SPEC_ID = '20261219-aaaa';
-const REPORT_REL = `docs/acceptance/spec${SPEC_ID}-${REPORT_ID}-accept-evidence-gate.md`;
+const FIXTURE_FOLDER = 'docs/features/20261119-aaaa-fixturespec-need';
+const REPORT_REL = `${FIXTURE_FOLDER}/acceptance-r1.md`;
 
 interface GateCase {
   /** 行名 = 行为（失败直接指路修哪）。 */
@@ -32,7 +35,7 @@ interface GateCase {
   headerTail: string;
   /** 场景行证据列字面（各介质形态的引用写法）。 */
   sceneLine: string;
-  /** 预落盘资产（相对 docs/acceptance/assets/<REPORT_ID>/，契约形态）。 */
+  /** 预落盘资产（相对需求文件夹 assets/<REPORT_ID>/，契约形态）。 */
   assets: string[];
   wantExit: number;
   /** 期望输出子串（缺失红含「证据资产缺失」、须内嵌红含「须内嵌图形态」，两类均带引用路径；
@@ -71,20 +74,11 @@ const gateCases: GateCase[] = [  {
   },
   {
     name: '首行反引号归档目录声明且目录在盘通过',
-    headerTail: '；证据归档 = `docs/acceptance/assets/20261219-bbbb`',
+    headerTail: '；证据归档 = `assets/20261219-bbbb`',
     sceneLine:
       '证据：![场景-2](assets/20261219-bbbb/场景-2-登录成功.png) 操作序列：打开登录页输入凭据提交',
     assets: ['场景-2-登录成功.png'],
     wantExit: 0,
-  },
-  {
-    // 存在性校验以非图片归档件取证：图片类反引号引用归下方「须内嵌图形态」行管辖。
-    name: '反引号完整路径引用非图片归档件缺失报红',
-    headerTail: '',
-    sceneLine: '证据：响应体归档于 `docs/acceptance/assets/20261219-bbbb/场景-3-响应体.json`',
-    assets: [],
-    wantExit: 1,
-    wantOut: ['证据资产缺失', 'docs/acceptance/assets/20261219-bbbb/场景-3-响应体.json'],
   },
   {
     name: '非图片归档件反引号相对路径在盘通过（大体量响应体引用形态合法）',
@@ -95,14 +89,14 @@ const gateCases: GateCase[] = [  {
   },
   {
     name: '零资产报告声明归档目录且目录为空通过（有图必内嵌不误伤零资产）',
-    headerTail: '；证据归档 = `docs/acceptance/assets/20261219-bbbb`',
+    headerTail: '；证据归档 = `assets/20261219-bbbb`',
     sceneLine: '证据：`pnpm test` 真实运行输出 `7/7 pass`，退出码 0',
     assets: [],
     wantExit: 0,
   },
   {
     name: '归档目录仅有隐藏文件（.DS_Store）不算有图片，通过',
-    headerTail: '；证据归档 = `docs/acceptance/assets/20261219-bbbb`',
+    headerTail: '；证据归档 = `assets/20261219-bbbb`',
     sceneLine: '证据：`pnpm test` 真实运行输出 `7/7 pass`，退出码 0',
     assets: ['.DS_Store'],
     wantExit: 0,
@@ -117,7 +111,7 @@ const gateCases: GateCase[] = [  {
   },
   {
     name: '模板占位字面（尖括号占位符与省略号）是说明性引用非真实引用，不误红',
-    headerTail: '；证据归档 = `docs/acceptance/assets/<报告ID>/`',
+    headerTail: '；证据归档 = `assets/<报告ID>/`',
     sceneLine:
       '证据：模板说明字面 ![场景-<N>](assets/<报告ID>/场景-<N>-….png)，按模板替换占位符后取证',
     assets: [],
@@ -126,19 +120,19 @@ const gateCases: GateCase[] = [  {
   // ── 修前放行面（fix 票钉住的缺陷：路径文字代替内嵌，validate 不校验不报红）──
   {
     name: '裸相对路径引用在盘截图报红——路径文字不是内嵌，预览不出图',
-    headerTail: '；证据归档 = `docs/acceptance/assets/20261219-bbbb`',
+    headerTail: '；证据归档 = `assets/20261219-bbbb`',
     sceneLine: '证据：assets/20261219-bbbb/场景-6-登录成功.png，回填后文档串元素数 3',
     assets: ['场景-6-登录成功.png'],
     wantExit: 1,
     wantOut: ['须内嵌图形态', 'assets/20261219-bbbb/场景-6-登录成功.png'],
   },
   {
-    name: '裸完整路径引用未落盘截图报红，不因文件缺失降级为存在性校验',
+    name: '裸相对路径引用未落盘截图报红，不因文件缺失降级为存在性校验',
     headerTail: '',
-    sceneLine: '证据：归档于 docs/acceptance/assets/20261219-bbbb/场景-7-未落盘.png',
+    sceneLine: '证据：归档于 assets/20261219-bbbb/场景-7-未落盘.png',
     assets: [],
     wantExit: 1,
-    wantOut: ['须内嵌图形态', 'docs/acceptance/assets/20261219-bbbb/场景-7-未落盘.png'],
+    wantOut: ['须内嵌图形态', 'assets/20261219-bbbb/场景-7-未落盘.png'],
   },
   {
     name: '反引号相对路径引用在盘截图报红——反引号包裹的路径文字仍不是内嵌',
@@ -147,14 +141,6 @@ const gateCases: GateCase[] = [  {
     assets: ['场景-8-登录成功.png'],
     wantExit: 1,
     wantOut: ['须内嵌图形态', 'assets/20261219-bbbb/场景-8-登录成功.png'],
-  },
-  {
-    name: '反引号完整路径引用在盘截图报红——「存在即过」旧口径对图片退役',
-    headerTail: '',
-    sceneLine: '证据：归档于 `docs/acceptance/assets/20261219-bbbb/场景-9-登录成功.png`',
-    assets: ['场景-9-登录成功.png'],
-    wantExit: 1,
-    wantOut: ['须内嵌图形态', 'docs/acceptance/assets/20261219-bbbb/场景-9-登录成功.png'],
   },
   {
     name: 'Markdown 链接引用在盘截图报红——链接可点不是内嵌图',
@@ -174,7 +160,7 @@ const gateCases: GateCase[] = [  {
   },
   {
     name: '归档目录含图片而场景结果节零内嵌图报红（有图必内嵌）',
-    headerTail: '；证据归档 = `docs/acceptance/assets/20261219-bbbb`',
+    headerTail: '；证据归档 = `assets/20261219-bbbb`',
     sceneLine: '证据：截图已归档，操作序列：打开登录页输入凭据提交',
     assets: ['场景-12-登录成功.png'],
     wantExit: 1,
@@ -244,7 +230,7 @@ const gateCases: GateCase[] = [  {
   },
   {
     name: '归档目录仅有大写扩展名图片而零内嵌图报红',
-    headerTail: '；证据归档 = `docs/acceptance/assets/20261219-bbbb`',
+    headerTail: '；证据归档 = `assets/20261219-bbbb`',
     sceneLine: '证据：截图已归档，操作序列：打开登录页输入凭据提交',
     assets: ['场景-18-登录成功.PNG'],
     wantExit: 1,
@@ -252,19 +238,19 @@ const gateCases: GateCase[] = [  {
   },
 ];
 
-/** 装配最小 fixture 仓：git init（check.sh ROOT 前置）+ check.sh + config.sh 字面 + 占位 spec + 报告与资产。 */
+/** 装配最小 fixture 仓：git init（check.sh ROOT 前置）+ check.sh + config.sh 字面 + 占位 spec + 报告与资产（features 单形态）。 */
 function writeFixture(root: string, c: GateCase): string {
   const init = spawnSync('git', ['init', '-q'], { cwd: root, encoding: 'utf8' });
   assert.equal(init.status, 0, `fixture 仓 git init 失败：${init.stderr}`);
   fs.mkdirSync(path.join(root, '.sdlc'), { recursive: true });
   fs.copyFileSync(path.join(packageRoot, '.sdlc', 'check.sh'), path.join(root, '.sdlc', 'check.sh'));
   fs.writeFileSync(path.join(root, '.sdlc', 'config.sh'), FIXTURE_CONFIG_SH);
-  fs.mkdirSync(path.join(root, 'docs', 'specs'), { recursive: true });
+  fs.mkdirSync(path.join(root, FIXTURE_FOLDER), { recursive: true });
   fs.writeFileSync(
-    path.join(root, 'docs', 'specs', `${SPEC_ID}-fixturespec.md`),
+    path.join(root, FIXTURE_FOLDER, 'spec-r1.md'),
     `---\nid: ${SPEC_ID}\nstatus: draft\nround: 1\ncreated: 2026-12-19\n---\n# fixture 占位 spec（机械门只查本文件存在）\n`,
   );
-  fs.mkdirSync(path.join(root, 'docs', 'acceptance', 'assets', REPORT_ID), { recursive: true });
+  fs.mkdirSync(path.join(root, FIXTURE_FOLDER, 'assets', REPORT_ID), { recursive: true });
   fs.writeFileSync(
     path.join(root, ...REPORT_REL.split('/')),
     [
@@ -295,7 +281,7 @@ function writeFixture(root: string, c: GateCase): string {
     ].join('\n'),
   );
   for (const rel of c.assets) {
-    const abs = path.join(root, 'docs', 'acceptance', 'assets', REPORT_ID, rel);
+    const abs = path.join(root, FIXTURE_FOLDER, 'assets', REPORT_ID, rel);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, 'PNG');
   }

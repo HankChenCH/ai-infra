@@ -1,6 +1,6 @@
 ---
 name: dev-clarify
-description: 把用户的想法澄清成 docs/needs/ 的 need 纪要——开发流程的入口：选方法论、按校准阶梯采集、开放问题清零后经用户定稿。当用户说"我有个想法""我想做 X""帮我把需求理清楚""整理需求""记个需求"时使用。
+description: 把用户的想法澄清成需求文件夹内 `docs/features/<needId>-<slug>/need.md` 纪要——开发流程的入口：选方法论、按校准阶梯采集、开放问题清零后经用户定稿。当用户说"我有个想法""我想做 X""帮我把需求理清楚""整理需求""记个需求"时使用。
 ---
 
 # dev-clarify：把想法澄清成 need
@@ -16,7 +16,7 @@ description: 把用户的想法澄清成 docs/needs/ 的 need 纪要——开发
 
 ## 1. 入口门禁（全部通过才继续）
 
-1. **重入判定先行**：docs/needs/ 已有 `status: draft` 的 need → 澄清进行中：
+1. **重入判定先行**：docs/features/ 需求文件夹内已有 `status: draft` 的 need → 澄清进行中：
    列出候选（编号、标题、开放问题几条）请用户点名续接，禁止代挑、禁止新建（见 §5）。
    使用者点名 confirmed need 编号 + 修订意图 → 修订重入：该 need `status` 改回
    `draft` 续澄清，点名要补正的点记入「开放问题」节，补正后重走 §4 定稿（validate +
@@ -30,7 +30,7 @@ description: 把用户的想法澄清成 docs/needs/ 的 need 纪要——开发
 
 ## 2. 装载上下文
 
-按顺序读：docs/needs/ 与 docs/specs/ 既有产物（防重复立项、校准粒度）→
+按顺序读：docs/features/ 需求文件夹内既有 need / spec 产物（防重复立项、校准粒度）→
 GLOSSARY.md 项目术语 → 粗探相关代码现状。落盘前用 Skill 工具装载 ref-writing，
 一次只载一个。然后用三五句话向用户复述：听到的想法是什么、打算怎么聊。
 有偏差，用户此刻纠正的成本最低。
@@ -63,7 +63,7 @@ GLOSSARY.md 项目术语 → 粗探相关代码现状。落盘前用 Skill 工�
   项目 dev server 运行并主动打开呈现（运行/复核沿 hifi-prototype.md 分册纪律），
   复核过再交用户拍板，拍板照旧写回 need 场景节。need 定稿时对经拍板确认的高保真
   原型执行留档——源码快照（范围沿分册留档物形态）+ 运行说明落
-  `docs/designs/assets/<need-id>/`、路径记入 need 正文；need 修订重入且
+  需求文件夹 `assets/<need-id>/`、路径记入 need 正文；need 修订重入且
   修订涉及原型 → assets 内同步修改并重走确认；未被下游引用的原型按 assets 知识档
   语义保留；澄清级样品不留档（用完即弃不变）。
 - **决策卡**：要在 ≥2 个具体选项间选择、且查证解决不了的才升格；每 need ≤5 张，
@@ -83,9 +83,9 @@ GLOSSARY.md 项目术语 → 粗探相关代码现状。落盘前用 Skill 工�
    节内只允许留拍板记录，一行一条：`D2 → 结论（一句理由；去向 FR-N/假设 An）`。
    "转调研" = 就地触发 dev-research（联动时序：研究问题三要素规整 → 问题清单经用户确认 → 检索出报告 → 结论回填 need → 之后才定稿）；
    报告作 need 正文依据与 spec 输入，不产生工单；结论回填 need 归本技能按三路归置在定稿前承载，注明报告编号；
-   前置 = 触发 dev-research 前 need 已取号在盘（未取号先取号落草稿骨架，供报告取号带 need 谱系前缀）；
+   前置 = 触发 dev-research 前 need 已取号在盘（未取号先取号落草稿骨架，供报告取号落需求文件夹）；
    就地触发的执行机制 = 用 Skill 工具调用 dev-research 就地联动（不自行检索），调用时给出 need 编号；
-   该 need 名下已有带 need 谱系前缀且覆盖该问题清单的报告 → 不重复触发，直接回填；
+   该 need 需求文件夹内已有覆盖该问题清单的调研报告 → 不重复触发，直接回填；
    用户拒绝联动或 dev-research 不可用 → 过查证过滤闸转假设，条目标注「未经系统调研」。
 2. **need 未取号则取号、已取号则在既有文件成稿**（首次落盘前、最迟触发 dev-research 前办）：
    - 未取号 → 运行 `.sdlc/check.sh claim need <slug>` 取号（slug 用 ASCII 小写短横线）——返回
@@ -93,12 +93,13 @@ GLOSSARY.md 项目术语 → 粗探相关代码现状。落盘前用 Skill 工�
      草稿骨架 = 按 need 模板 frontmatter（`id` / `status: draft` / `created`）加七节标题——触发 dev-research 前 need 已取号在盘。
    - 已取号 → 沿用既有文件，不重复取号。
    - 成稿（两态同款）：未取号 = 写入返回的占位路径，已取号 = 在既有文件上补齐、不覆盖已落盘内容；
-     用 need 模板写正文（frontmatter `id` 填文件名的 ID 段，形如 `YYYYMMDD-4hex`），运行
+     用 need 模板写正文（frontmatter `id` 从 claim 占位存根读取，形如 `YYYYMMDD-4hex`——
+     新形态文件名 `need.md` 不含 ID 段），运行
      `.sdlc/check.sh validate <该文件路径>` 必须通过；不过 → 修复后重跑。
 3. **定稿（决策点，必须问）**：完整念一遍七节内容，请求确认。沉默不算确认，
    要改 → 回 §3 改完重念。通过 → `status: confirmed`、追加 `confirmed: <今日>`，
    同批对经拍板确认的高保真原型执行留档（原型调研 × design-ui 联动线，见 §3
-   联动条），重跑 validate 与 `.sdlc/check.sh publish`；need 首次 publish 后补投——对该 need 名下已落盘、带 need 谱系前缀且尚未投影的调研报告逐张补跑 publish（映射账本无该报告行 = 尚未投影；报告产出时 need 尚未投影、被适配器警告跳过；已投影的不重复——重复投影会追加重复评论），补投早于纯调研记账；提交留痕 `[trivial]`。
+   联动条），重跑 validate 与 `.sdlc/check.sh publish`；need 首次 publish 后补投——对该 need 需求文件夹内已落盘、尚未投影的调研报告逐张补跑 publish（映射账本无该报告行 = 尚未投影；报告产出时 need 尚未投影、被适配器警告跳过；已投影的不重复——重复投影会追加重复评论），补投早于纯调研记账；提交留痕 `[trivial]`。
    投影按 METHOD「投影约定」执行：config.sh TRACKER=codeup 且会话有 Codeup MCP 工具走 MCP 路径零 REST 配置，其余一律走 REST 适配器同口径，失败警告跳过 exit 0 不阻断。
 4. **出口（按两态分叉，判据 = 报告之后是否还有实现交付物）**：
    - 常规 need 与实现前调研（报告后还有实现交付物）：抛决策问题："need NNNN 已 confirmed，

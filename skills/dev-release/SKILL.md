@@ -30,7 +30,7 @@ description: 把一段已合入主干的历史变成一次正式发布：按语�
 ## 2. 装载上下文
 
 按顺序读：区间 `git log --oneline` 与 diff 摘要 → 区间内 done 工单及其 spec
-（docs/tickets/、docs/specs/，变更分类的盘上依据）→ 既有 CHANGELOG.md
+（需求文件夹内 ticket / spec 产物，变更分类的盘上依据）→ 既有 CHANGELOG.md
 （不存在则本次懒创建）。
 
 然后用三五句话向用户复述：发布区间覆盖哪些提交与工单、大致是什么性质的变更。

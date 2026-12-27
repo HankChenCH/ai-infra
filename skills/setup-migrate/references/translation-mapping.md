@@ -12,22 +12,28 @@ ticket 带 Progress 节与验收标准条目），**零新增产物类型、零�
 - **不带扫描基线节**：翻译产物非扫描所得，不加「扫描基线」节
   （该节是 setup-reconstruct 逆向产物专属）。
 - 逐件翻译逐件记行：每译一件，对账清单同步一行（来源 → 归宿 → 已翻译；
-  弃置与失败各按其值），编号接目标仓库对应目录内最大号 +1。
+  弃置与失败各按其值），编号经 `.sdlc/check.sh claim` 原子取号（时间戳派生
+  ID、全历史唯一，落盘路径按产物类型照 claim 返回值落需求文件夹或横切目录）。
 
 ## 产物对产物
 
-- **spec issue → 本套件 spec**（docs/specs/NNNN-slug.md，**八节齐备**）：
+- **spec issue → 本套件 spec**（需求文件夹 `docs/features/<needId>-<slug>/` 内
+  `spec-r<N>.md`，**八节齐备**；无谱系锚的落 `docs/features/legacy/` 原文件名保留——
+  原文件名落盘前做规范化：拒绝含 `..` 路径段或路径分隔符的相对名、限定安全字符集
+  白名单。CWE-22 路径穿越防线声明：外来名来自识别协议的可信来源扫描，非可复现
+  阻断场景，故为建议级轻量条款）：
   问题陈述 / 方案 / 用户故事 / 实现决策 / 测试决策 / 验收场景 / 非目标 / 备注
   逐节从外来 spec issue 正文翻译填实，不空节凑数；status 按下节分态规则定。
 - **ticket issue → 正向 ticket 或不产 ticket 产物**：未闭环 → 落
-  docs/tickets/NNNN-slug.md，status: ready，frontmatter `spec:` 字段**指向**
+  需求文件夹内 `ticket-<NN>-<slug>.md`，status: ready，frontmatter `spec:` 字段**指向**
   翻译出的 spec，做什么 / 验收标准 / Progress 节照模板译实；已闭环 →
   **不产 ticket 产物**（过程档不留僵尸），正文耐久内容（决策、约束、验收口径）
   **折进**对应沉淀 spec / ADR 的相应小节，折进处在来源行注明。
-- **questionnaire issue → need**（docs/needs/NNNN-slug.md，七节齐备）：
+- **questionnaire issue → need**（需求文件夹 `docs/features/<needId>-<slug>/`，
+  `need.md` 七节齐备）：
   背景与业务目标 / 干系人与用户 / 系统能力需求 / 场景 / 假设与风险 /
   范围与非目标 / 开放问题；分态同下节（未闭环 → draft，已闭环 → reconstructed）。
-- **ADR 文件 → 本套件 ADR**（docs/adr/NNNN-slug.md，status: accepted）：
+- **ADR 文件 → 本套件 ADR**（docs/adr/，时间戳派生 ID 命名 `YYYYMMDD-4hex-<slug>.md`，status: accepted）：
   判据同逆向 ADR——只把**当前生效的决策**落 accepted；外来 ADR 描述的决策
   已失效时不硬落 accepted，按 E2 交用户（显式弃置或由用户拍板补 superseded 链）。
 - **GLOSSARY 术语 → GLOSSARY 项目术语章**：按既有词条格式
@@ -48,7 +54,7 @@ ticket 带 Progress 节与验收标准条目），**零新增产物类型、零�
 - **已完成的历史产物**（已闭环 issue）→ **沉淀形态**：落盘即
   `status: reconstructed`（复用 need 0006 状态机扩展，need / spec 均为合法值，
   零新增状态），或把耐久内容折进既有沉淀产物；**不产伪过程档**——已闭环的
-  ticket issue 不落 docs/tickets/。
+  ticket issue 不落需求文件夹 ticket 产物。
 - **wontfix** → 对账清单「显式弃置」，理由记「外来套件已拒」，不落任何产物。
 - **沉淀 spec 的 need 字段可空**：外来 spec issue 通常自含行为描述，
   不为凑字段伪造 need；无 need 字段时孤儿 FR 校验不触发（check.sh 既有行为）。

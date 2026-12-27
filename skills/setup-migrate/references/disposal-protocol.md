@@ -24,7 +24,7 @@
 
 - **判据沿蓝图 §10.3**：生命周期类 → 处置；**写作类保留**
   （writing-\* 等内容创作技能不处置、不迁移）。superpower 生命周期清单以
-  调研报告 docs/research/0002-superpower-skills-suite.md 为准——其
+  调研报告 0002 superpower-skills-suite 为准——其
   writing-plans / writing-skills 名带 writing- 前缀但属框架元类，
   **不可用 writing- 前缀作写作类判据**，按调研报告分类处置。
 - **处置动作 = 移出技能发现路径**：仓库专属位置安装的 → 移除，或移入

@@ -44,6 +44,7 @@ test("场景名", async (t) => {
 | node ≥ 24.9 | 带门（`assertGate` 单点 helper，票 20261219-1d10 销项） | `test/e2e/plugin-install.test.ts` |
 | registry 可达、包已发布、官方星座可钉 | 带门（`probeRegistryVersion` / `probePublishedVersion` / `probeConstellation`） | `dsh-plugin-integration.test.ts`、`dsh-mcp-e2e-integration.test.ts`、`dsh-mcp-web-e2e-integration.test.ts` |
 | `expect` 在 PATH | 无门，缺失即红（CI 显式安装，见 `.github/workflows/regression-gate.yml` 头注） | `test/e2e/install.test.ts`、`plugin-install.test.ts` |
+| git 可用（临时仓 fixture 前置） | 带门（内联门形：gitAvailable 门函数返回 boolean + t.skip 只标注 + 测试体内联 return 截断；括注先例 check-sh-engines-selfcheck.test.ts 为同名门形存量、未入册不判） | `test/unit/l4-guard-hook.test.ts` |
 
 好 / 差对照：
 

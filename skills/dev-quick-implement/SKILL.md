@@ -61,13 +61,14 @@ check.sh——门禁自指场景走 [trivial] 既有例外通道）、无既定 
 
 准入全过 → 自产真实产物三件（每次运行立自己的三件套，不设伞形 need；正常状态机流转，
 commit-msg / pre-push 门禁语义不变）。逐张 claim → 按模板写正文覆盖占位文件（frontmatter
-`id` 填文件名的 ID 段）→ `check.sh validate` 必须通过，不过 → 修复重跑：
+`id` 从 claim 占位存根读取——规范父对落需求文件夹、文件名不含 ID 段）→ `check.sh validate`
+必须通过，不过 → 修复重跑：
 
 1. `check.sh claim need <slug>` → need 模板（内容从简，七节齐备）：
 
 ```markdown
 ---
-id: <ID 段，YYYYMMDD-4hex>
+id: <占位存根的 id，YYYYMMDD-4hex>
 status: draft
 created: <date>
 ---
@@ -85,7 +86,7 @@ created: <date>
 
 ```markdown
 ---
-id: <ID 段，YYYYMMDD-4hex>
+id: <占位存根的 id，YYYYMMDD-4hex>
 status: draft
 need: <need-id>
 round: 1
@@ -106,7 +107,7 @@ created: <date>
 
 ```markdown
 ---
-id: <ID 段，YYYYMMDD-4hex>
+id: <占位存根的 id，YYYYMMDD-4hex>
 type: feature
 spec: <spec-id>
 status: ready
@@ -157,7 +158,8 @@ created: <date>
 （CODING_STANDARDS.md 已文档化的标准优先于基线，lint/编译已强制的跳过）+ 随派发文本附上的
 内联坏味道要点（几条核心反模式信号：重复代码、死代码、过深嵌套、过长函数、魔法值、吞错误）——
 精简版，不是 dev-review 三轴全文，也不装载 ref-review / dev-review 技能（纪律内联复用）。产出精简评审报告落
-docs/reviews/（`check.sh claim review <slug>` 取号，frontmatter：id / status /
+docs/arch/（`check.sh claim review <slug>` 2 参无父取号——落 docs/arch/ 独立审查档，
+占位无存根，frontmatter `id` 填文件名的 ID 段；frontmatter：id / status /
 tickets: [<票号>] / branch: quick/<spec-id> / rounds / created；节：标准轴 findings /
 Spec 轴 findings（对照 spec 验收场景查缺失、走样、超范围，精简）/ 汇总）：
 

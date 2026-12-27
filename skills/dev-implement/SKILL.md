@@ -1,6 +1,6 @@
 ---
 name: dev-implement
-description: 按 docs/tickets/ 中的工单实现功能：遵守垂直切片与红绿测试纪律，完成后跑全量检查并逐条勾验收标准。当用户要求实现功能、写代码、继续开发时使用。
+description: 按需求文件夹内的工单实现功能：遵守垂直切片与红绿测试纪律，完成后跑全量检查并逐条勾验收标准。当用户要求实现功能、写代码、继续开发时使用。
 ---
 
 # dev-implement：按工单实现
@@ -46,18 +46,20 @@ description: 按 docs/tickets/ 中的工单实现功能：遵守垂直切片与�
   查重命中即中止建现场——列出现场供选复用 / 清扫 / 换名，不静默覆盖。
   目录 `<repo>-runs/<fix票ID段>-fix/`、分支 `fix/<fix票ID段>`，目录名与分支名
   同构（一侧可机械互推另一侧）。
-- **物化过程档四目录**：建现场后立即把主工作区 docs/tickets、docs/reviews、
-  docs/acceptance、docs/overviews 四目录盘上复制进现场——untracked、不进任何提交
-  （ADR 0003 裁决 1 收编：清单 = 门禁输入目录全集，不新增不改清单；目录不存在则跳过）。
+- **物化过程档**：建现场后立即把主工作区归属 spec 所在需求文件夹
+  （docs/features/<needId>-<slug>/，过程档随文件夹内文件模式一并复制——物化细则
+  与双形态过渡窗口径同 run-mechanics §3/§4 既有成文）盘上复制进现场——untracked、
+  不进任何提交（ADR 0003 裁决 1 收编：清单 = 门禁输入目录全集，不新增不改清单；
+  需求文件夹不存在则跳过）。
 - **现场目录内推进**：实现、测试、提交、`check.sh all` 一律在现场目录内进行，
   主工作区保持零改动；票状态翻转落在物化副本上（commit-msg 门据此放行现场内提交），
   现场内提交带 `[#<fix票ID段>]` 过物化 commit-msg 门（门禁与 hooks 零改动）。
-  dev-review 在现场内跑，评审报告落现场的 reviews 目录。
+  dev-review 在现场内跑，评审报告落现场物化的需求文件夹内 review-<NN>.md。
 
 ## 2. 装载上下文
 
 按顺序读：工单全文 → 关联 spec 的对应章节 → 该 spec 关联的 design 产物
-（docs/designs/ 中 frontmatter `spec` 或 `need` 指向本 spec 及其 need 时装载，
+（需求文件夹内 frontmatter `spec` 或 `need` 指向本 spec 及其 need 时装载，
 重点方案段 seam 清单——测试落点的锚；缺省跳过）→ docs/adr/ 中与改动区域相关的
 ADR → GLOSSARY.md → CODING_STANDARDS.md。
 再用 Skill 工具装载三个参考：ref-implementation、ref-testing、ref-git-commit；

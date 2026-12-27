@@ -9,18 +9,19 @@
 // 都是被验证的真实协作者（stub-fidelity-integration 判据 1）；受控外部替身 =
 // os.tmpdir() 临时仓（可重建、零污染真实仓库），取舍留票 Progress。
 //
-// 期望值全部来自 spec 实现决策与验收场景字面：物化四目录 docs/tickets、
-// docs/reviews、docs/acceptance、docs/overviews（实现决策 3 = ADR 0003 裁决 1
-// 「清单 = 门禁输入目录全集」）、现场命名 `<repo>-runs/<fix票ID段>-fix/` +
+// 期望值全部来自 spec 实现决策与验收场景字面 + dev-implement/dev-fix 物化契约
+// （features 单形态：物化 = 主工作区归属需求文件夹 docs/features/<needId>-<slug>/ 盘上
+// 复制进现场——票 20261227-be7a 收缩后 ADR 0003 清单即门禁输入目录全集的需求文件夹
+// 形态；老四目录 docs/tickets 等已随存量迁移清空移除）、现场命名 `<repo>-runs/<fix票ID段>-fix/` +
 // 分支 `fix/<fix票ID段>`（实现决策 4 = worktree-lifecycle.md 命名表 fix/ 行）、
 // 放行面「现场内提交带 [#<fix票ID段>] 过物化 commit-msg 门」（实现决策 2/3）、
 // 拦截面「未物化对照组被 commit-msg 门拦截」（ADR 0003 背景节 fail-loud 实证
 // 语义——commit-msg 门读当前工作目录盘上过程档）、隔离面「主工作区与对方现场
 // 零波及、提交各在各的分支」（FR-1 验收场景第四条 need 痛点四项核销）。
 //
-// 门禁与 hooks 零改动（spec 实现决策 9）：本测试是既有机制在 fix 现场场景下的
-// 实证与回归面，不是新机械面的开发——写时即绿是预期形态（fixture 复刻真实装配：
-// .gitignore 过程档四目录忽略 + commit-msg hook 一行转发）。
+// 门禁与 hooks 零改动：本测试是既有机制在 fix 现场场景下的实证与回归面，不是新机械
+// 面的开发——写时即绿是预期形态（fixture 复刻真实装配：.gitignore 过程档四组文件
+// 模式忽略 + commit-msg hook 一行转发）。
 //
 // git 前置门按 docs/standards/node-test-skip-gate.md：门返回 boolean + 测试体内联
 // return（t.skip 只标注不截断）。共享 helper 复用 test/unit/worktree-fixture.ts
@@ -48,11 +49,11 @@ const LIVE_CHECK = path.join(packageRoot, '.sdlc', 'check.sh');
 const GIT_ENV = makeGitEnv({ name: 'fix-4b7b', email: 'fix-4b7b@example.com' });
 const gitRun = makeGitRun(GIT_ENV);
 
-/** 过程档四目录全集（ADR 0003 裁决 1 字面：清单 = 门禁输入目录全集）。 */
-const PROCESS_DIRS = ['tickets', 'reviews', 'acceptance', 'overviews'] as const;
+/** 物化源 = 归属需求文件夹（features 单形态；ADR 0003 裁决 1 收编的需求文件夹形态）。 */
+const NEED_FOLDER = 'docs/features/20261213-455d-fix-session-worktree-isolation';
 
-/** .gitignore 过程档段（仓库根 .gitignore 忽略清单同款语义——过程档不进 git）。 */
-const GITIGNORE_PROCESS = 'docs/tickets/\ndocs/reviews/\ndocs/acceptance/\ndocs/overviews/\n';
+/** .gitignore 过程档段（仓库根 .gitignore 四组文件模式同款语义——过程档不进 git）。 */
+const GITIGNORE_PROCESS = 'docs/features/*/ticket-*.md\ndocs/features/*/review-*.md\ndocs/features/*/overview-*.md\ndocs/features/*/acceptance-*.md\n';
 
 /** commit-msg hook 一行转发模板（setup-workspace references/generation.md 字面，
  * sdlc-managed 标记保留；git worktree 共享主仓 hooks——装一次全现场生效）。 */
@@ -91,9 +92,10 @@ function makeFixFixture(): FixFixture {
   return { ws, proj, runs: path.join(path.dirname(proj), 'proj-runs') };
 }
 
-/** 主工作区写一张 in-progress 的 fix 票（新格式无前缀文件名，frontmatter 独立来源）。 */
-function writeFixTicket(proj: string, ticketId: string): string {
-  const rel = path.join('docs', 'tickets', `${ticketId}-fix-header.md`);
+/** 主工作区写一张 in-progress 的 fix 票（features 形态模式表名，NN = 文件夹内同族序号，
+ * frontmatter 独立来源；同文件夹多票序号必须互异——模式表 NN 是唯一性载体）。 */
+function writeFixTicket(proj: string, ticketId: string, seq: string): string {
+  const rel = path.join(...NEED_FOLDER.split('/'), `ticket-${seq}-fix-header.md`);
   fs.mkdirSync(path.dirname(path.join(proj, rel)), { recursive: true });
   fs.writeFileSync(
     path.join(proj, rel),
@@ -111,15 +113,14 @@ function addFixWorktree(proj: string, runs: string, ticketId: string): string {
   return site;
 }
 
-/** 物化过程档四目录：主工作区盘上复制进现场，目录不存在则跳过（ADR 0003 裁决 1）。 */
+/** 物化需求文件夹：主工作区盘上复制进现场，文件夹不存在则跳过（ADR 0003 裁决 1 的
+ * features 形态——清单 = 门禁输入目录全集的需求文件夹收口）。 */
 function materialize(proj: string, site: string): void {
-  for (const dir of PROCESS_DIRS) {
-    const src = path.join(proj, 'docs', dir);
-    const dst = path.join(site, 'docs', dir);
-    if (!fs.existsSync(src)) continue;
-    fs.mkdirSync(path.dirname(dst), { recursive: true });
-    fs.cpSync(src, dst, { recursive: true });
-  }
+  const src = path.join(proj, ...NEED_FOLDER.split('/'));
+  const dst = path.join(site, ...NEED_FOLDER.split('/'));
+  if (!fs.existsSync(src)) return;
+  fs.mkdirSync(path.dirname(dst), { recursive: true });
+  fs.cpSync(src, dst, { recursive: true });
 }
 
 // ── 物化过门演练（放行组）：物化后现场内提交带 [#<fix票ID段>] 过 commit-msg 门 ──
@@ -132,12 +133,12 @@ test('物化后现场内提交带 [#<fix票ID段>] 放行、提交落 fix/ 分�
   const ticketId = '20261213-c0de';
   const { ws, proj, runs } = makeFixFixture();
   try {
-    // Given：主工作区 fix 票翻 in-progress（四目录全集在盘）→ 建现场 → 物化
-    writeFixTicket(proj, ticketId);
-    for (const dir of ['reviews', 'acceptance', 'overviews'] as const) {
-      fs.mkdirSync(path.join(proj, 'docs', dir), { recursive: true });
-      fs.writeFileSync(path.join(proj, 'docs', dir, 'placeholder.md'), `# ${dir} 占位\n`);
-    }
+    // Given：主工作区 fix 票翻 in-progress（需求文件夹在盘）→ 建现场 → 物化
+    writeFixTicket(proj, ticketId, '01');
+    fs.writeFileSync(
+      path.join(proj, ...NEED_FOLDER.split('/'), 'review-01.md'),
+      '# 评审占位（文件夹内其他过程档与票同文件夹物化）\n',
+    );
     const site = addFixWorktree(proj, runs, ticketId);
     materialize(proj, site);
     // 命名同构核对（FR-2：目录名与分支名机械互推）——期望值钉真实 git 状态：
@@ -151,13 +152,15 @@ test('物化后现场内提交带 [#<fix票ID段>] 放行、提交落 fix/ 分�
       path.basename(site),
       `分支第二段 ↔ 目录基名须机械互推（翻转形同构）：分支 ${headBranch} vs 目录 ${path.basename(site)}`,
     );
-    // 物化面核对：四目录副本在盘；副本被 .gitignore 忽略（untracked 语义——git status 干净）
-    for (const dir of PROCESS_DIRS) {
-      assert.ok(fs.existsSync(path.join(site, 'docs', dir)), `现场须已物化 docs/${dir}`);
-    }
+    // 物化面核对：需求文件夹副本在盘；副本被 .gitignore 四组模式忽略（untracked 语义——git status 干净）
+    assert.ok(fs.existsSync(path.join(site, ...NEED_FOLDER.split('/'))), `现场须已物化 ${NEED_FOLDER}`);
     assert.ok(
-      fs.existsSync(path.join(site, 'docs', 'tickets', `${ticketId}-fix-header.md`)),
+      fs.existsSync(path.join(site, ...NEED_FOLDER.split('/'), 'ticket-01-fix-header.md')),
       '现场物化副本须含 fix 票文件',
+    );
+    assert.ok(
+      fs.existsSync(path.join(site, ...NEED_FOLDER.split('/'), 'review-01.md')),
+      '现场物化副本须含文件夹内其余过程档',
     );
     assert.equal(
       gitRun(site, ['status', '--porcelain']).trim(),
@@ -195,11 +198,11 @@ test('未物化对照组：现场内提交被 commit-msg 门拦截并点名工�
   const ticketId = '20261213-dead';
   const { ws, proj, runs } = makeFixFixture();
   try {
-    // Given：主工作区票在盘（in-progress）但现场未物化——docs/tickets 不在现场
-    writeFixTicket(proj, ticketId);
+    // Given：主工作区票在盘（in-progress）但现场未物化——需求文件夹不在现场
+    writeFixTicket(proj, ticketId, '01');
     const site = addFixWorktree(proj, runs, ticketId);
-    assert.ok(!fs.existsSync(path.join(site, 'docs', 'tickets')), '对照组前置：现场未物化');
-    // When：现场内提交（hook 调现场内 check.sh——现场无 tickets 目录可读）
+    assert.ok(!fs.existsSync(path.join(site, ...NEED_FOLDER.split('/'))), '对照组前置：现场未物化');
+    // When：现场内提交（hook 调现场内 check.sh——现场无物化文件夹可读）
     fs.writeFileSync(path.join(site, 'fix.txt'), 'fixed\n');
     gitRun(site, ['add', '-A']);
     const res = spawnSync('git', ['commit', '-m', `[#${ticketId}] 修复 fix.txt 缺失`], {
@@ -233,8 +236,8 @@ test('并发隔离：双 fix 现场各自提交各自过门，主工作区与对
   const { ws, proj, runs } = makeFixFixture();
   try {
     // Given：两张 fix 票各翻 in-progress，双现场各自建场各自物化（真实并发形态）
-    writeFixTicket(proj, ticketA);
-    writeFixTicket(proj, ticketB);
+    writeFixTicket(proj, ticketA, '01');
+    writeFixTicket(proj, ticketB, '02');
     const siteA = addFixWorktree(proj, runs, ticketA);
     const siteB = addFixWorktree(proj, runs, ticketB);
     materialize(proj, siteA);
