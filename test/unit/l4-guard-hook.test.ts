@@ -87,7 +87,10 @@ function makeFixture(t: TestContext, tickets: Array<{ file: string; status: stri
   return root;
 }
 
-function runHook(root: string, tool: 'Edit' | 'Write'): { status: number; stdout: string; stderr: string } {
+function runHook(
+  root: string,
+  tool: 'Edit' | 'Write',
+): { status: number | null; stdout: string; stderr: string } {
   const payload = JSON.stringify({
     tool_name: tool,
     tool_input: { file_path: path.join(root, 'src', 'a.ts') },
@@ -102,12 +105,15 @@ function runHook(root: string, tool: 'Edit' | 'Write'): { status: number; stdout
 
 // 期望形态（hook 头注契约字面）：放行 = 无输出 exit 0；deny = stdout 单行 JSON
 // permissionDecision=deny + stderr 同步一行；两种判定退出码均为 0（平台契约）。
-function assertAllowed(where: string, res: { status: number; stdout: string }): void {
+function assertAllowed(where: string, res: { status: number | null; stdout: string }): void {
   assert.equal(res.status, 0, `${where}：hook 退出码应为 0`);
   assert.equal(res.stdout, '', `${where}：放行 = 无输出（实际 stdout：${JSON.stringify(res.stdout)}）`);
 }
 
-function assertDenied(where: string, res: { status: number; stdout: string; stderr: string }): void {
+function assertDenied(
+  where: string,
+  res: { status: number | null; stdout: string; stderr: string },
+): void {
   assert.equal(res.status, 0, `${where}：hook 退出码应为 0`);
   const lines = res.stdout.trim().split('\n');
   assert.equal(lines.length, 1, `${where}：deny 应为 stdout 单行 JSON（实际 ${lines.length} 行）`);
