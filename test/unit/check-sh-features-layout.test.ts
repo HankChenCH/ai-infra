@@ -234,6 +234,9 @@ test('claim 谱系型 2 参与非规范父对 fail-loud，横切三型 2 参维�
   assert.match(claim(root, ['adr', 'cache-note']), /^docs\/adr\/[0-9]{8}-[0-9a-f]{4}-cache-note\.md$/, 'adr 落点不变');
   assert.match(claim(root, ['retro', 'session-42']), /^docs\/retros\/[0-9]{8}-[0-9a-f]{4}-session-42\.md$/, 'retro 落点不变');
   assert.match(claim(root, ['research', 'solo-probe']), /^docs\/research\/[0-9]{8}-[0-9a-f]{4}-solo-probe\.md$/, '无父调研维持顶层 ID 名');
+  // 修复 C（票 20261227-be7a）：2 参 review 落 docs/arch/（arch 独立审查档）、2 参 spec 落 legacy
+  assert.match(claim(root, ['review', 'arch-probe']), /^docs\/arch\/[0-9]{8}-[0-9a-f]{4}-arch-probe\.md$/, '2 参 review 落 docs/arch/');
+  assert.match(claim(root, ['spec', 'legacy-probe']), /^docs\/features\/legacy\/[0-9]{8}-[0-9a-f]{4}-legacy-probe\.md$/, '2 参 spec 落 legacy');
 });
 
 // ── 验收标准 3：validate / publish / phase / frontier 在新路径通过、语义与输出格式不变 ──

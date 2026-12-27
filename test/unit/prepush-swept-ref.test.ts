@@ -217,3 +217,36 @@ test('features 形态票引用只在本次推送提交（基准侧无交付凭�
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('裸子串提交消息不放行（安全轴修复 A：grep [#ID] 形态锚定——主干消息含裸 0002 子串，分支提交 [#0002] 幽灵引用 + 空 map → 拒绝）', () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'prepush-bare-sub-')));
+  try {
+    const g = (...a: string[]) => git(root, ...a);
+    g('init', '-q', '-b', 'main');
+    g('config', 'user.email', 'test@example.com');
+    g('config', 'user.name', 'tester');
+    fs.mkdirSync(path.join(root, '.sdlc', 'trackers'), { recursive: true });
+    fs.copyFileSync(CHECK, path.join(root, '.sdlc', 'check.sh'));
+    fs.chmodSync(path.join(root, '.sdlc', 'check.sh'), 0o755);
+    fs.writeFileSync(path.join(root, '.sdlc', 'config.sh'), 'BASE_REF=main\nTRACKER=local\n');
+    fs.writeFileSync(path.join(root, '.sdlc', 'trackers', 'github.map'), '');
+    fs.writeFileSync(path.join(root, 'README.md'), '# fixture\n');
+    g('add', '-A');
+    g('commit', '-qm', 'init');
+    // 基准侧交付：提交消息含裸 0002 子串（无 [#] 括号形态）
+    fs.writeFileSync(path.join(root, 'base.txt'), 'base with bare 0002 substring\n');
+    g('add', '-A');
+    g('commit', '-qm', 'update 0002 substring in config');
+    const baseRev = g('rev-parse', 'HEAD');
+    // 本次推送提交：[#0002] 幽灵引用（空 map + 基准侧只有裸子串非 [#ID] 形态）
+    fs.writeFileSync(path.join(root, 'ghost.txt'), 'x\n');
+    g('add', '-A');
+    g('commit', '-qm', '[#0002] 幽灵引用（基准侧仅裸子串）');
+    g('update-ref', 'refs/remotes/origin/main', baseRev);
+    const r = runPrePush(root);
+    assert.equal(r.status, 1, `裸子串不能放行幽灵引用，rc 应 1，实际：${r.output}`);
+    assert.ok(r.output.includes('不存在'), `应报不存在，实际：${r.output}`);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

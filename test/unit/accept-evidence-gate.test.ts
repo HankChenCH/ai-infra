@@ -35,7 +35,7 @@ interface GateCase {
   headerTail: string;
   /** 场景行证据列字面（各介质形态的引用写法）。 */
   sceneLine: string;
-  /** 预落盘资产（相对 docs/acceptance/assets/<REPORT_ID>/，契约形态）。 */
+  /** 预落盘资产（相对需求文件夹 assets/<REPORT_ID>/，契约形态）。 */
   assets: string[];
   wantExit: number;
   /** 期望输出子串（缺失红含「证据资产缺失」、须内嵌红含「须内嵌图形态」，两类均带引用路径；

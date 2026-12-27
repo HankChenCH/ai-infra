@@ -1,7 +1,7 @@
 # setup-workspace pytest 套件（迁移批 1 基建 + 批 2 全量迁移 + 批 3 收口）
 
 旧套件 `run-tests.sh`（bash，529 条断言）向 pytest + uv 迁移的落地。spec：
-`docs/specs/need20261110-a98b-20261110-d145-pytest-test-suite-migration.md`。
+`docs/features/20261110-a98b-test-suite-framework-research/spec-r2.md`。
 迁移全程旧套件保持 canonical；批 1 交付工具链、骨架、等价索引、oseq 黄金样本
 与双跑对照管线（claim 试点已由批 2 数据面取代）；批 2 交付全量迁移、逐参数
 等价对号签收、注故障检测与集成测试；批 3 收口：门禁 `CHECK_TEST` 切

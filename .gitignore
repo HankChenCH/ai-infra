@@ -9,6 +9,9 @@ docs/features/*/acceptance-*.md
 # 按谱系前缀名与显式文件名排除——与模板四行并存，setup 幂等追加零冲突）
 docs/features/legacy/spec*-*.md
 docs/features/legacy/20261221-3169-retro-f6b7-adoption-skills.md
+# acceptance 证据资产归档目录（按报告 ID 子目录锚定；8hex 起始区别于 design 原型 4 位序号——
+# ADR 76b1 归置同过程档语义：不进库、留盘）
+docs/features/*/assets/2[0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]/
 
 # pytest+uv 工具链本地产物（工票 20261110-cf8f：不入库，不污染工作树状态）
 .venv/

@@ -944,7 +944,7 @@ cmd_pre_push() {
       if [ -n "$origin_base" ] && [ "$(git rev-parse HEAD 2>/dev/null)" = "$base" ]; then
         delivered="$origin_base"
       fi
-      if [ -n "$(git log --fixed-strings --format=%h --grep="$d" -1 "$delivered" 2>/dev/null)" ]; then
+      if [ -n "$(git log --fixed-strings --format=%h --grep="[#${d}]" -1 "$delivered" 2>/dev/null)" ]; then
         info "✓ [$d] 已交付已清扫（基准侧历史记账放行）"
         continue
       fi
@@ -1042,6 +1042,10 @@ cmd_claim() {
     case "$type" in
       adr|research|retro)
         mkdir -p "$DOCS/$dir" ;;   # 横切目录 ID 名永久形态（独立调研留顶层，FR-5）
+      review)
+        dir="arch"; mkdir -p "$DOCS/$dir" ;;  # arch 独立审查 + 快评报告同族无谱系独立档（docs/arch/ spec 拍板目录）
+      spec)
+        dir="legacy"; mkdir -p "$FEATURES/$dir" ;;  # 无 need 锚 spec 统归 legacy 面（FR-6 无谱系存量语义）
       *)
         die "谱系产物 $type 须带规范谱系父对取号（claim $type <slug> <父类型> <父ID>）——独立目录取号已随 features 布局收缩移除" ;;
     esac
@@ -1058,7 +1062,11 @@ cmd_claim() {
         || die "未知谱系产物类型：${type}"
       path="$folder/$name"
     else
-      path="$DOCS/$dir/${id}-${slug}.md"
+      if [ "$dir" = "legacy" ]; then
+        path="$FEATURES/legacy/${id}-${slug}.md"
+      else
+        path="$DOCS/$dir/${id}-${slug}.md"
+      fi
     fi
     # 唯一键是 ID 段而非全路径：产物面任意位置已有同 ID 产物即重掷
     if ! claim_id_free "$id"; then continue; fi
@@ -1086,7 +1094,7 @@ cmd_claim() {
         while IFS= read -r g; do
           [ "$g" = "$path" ] && continue
           dup=1; break
-        done < <(id_hits "$DOCS/$dir" "$id")
+        done < <(id_hits "$([ "$dir" = "legacy" ] && echo "$FEATURES/legacy" || echo "$DOCS/$dir")" "$id")
         if [ "$dup" = 1 ]; then rm "$path"; continue; fi
       fi
       printf '%s\n' "${path#"$ROOT"/}"

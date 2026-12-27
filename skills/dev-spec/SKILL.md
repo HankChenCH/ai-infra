@@ -47,7 +47,7 @@ docs/adr/ 中相关 ADR → GLOSSARY.md → 一张同类既有 spec（校准粒�
   [need <need-ID>]` 取号（slug 用 ASCII 小写短横线）——返回占位文件路径，号由入口
   原子分配、全历史唯一；有对应 need 时带父参数，spec 落该 need 需求文件夹内
   （`spec-r<N>.md`，多轮 `-r<N>` 短后缀，文件名不含 ID 段，谱系归属锚 = 需求文件夹成员资格），
-  对话综合无 need 时不带父参数、维持 `docs/specs/` 老命名。用模板写正文覆盖占位文件
+  对话综合无 need 时不带父参数、落 `docs/features/legacy/`（无 need 锚 spec 归 legacy 面）。用模板写正文覆盖占位文件
   （frontmatter `id` 从 claim 占位存根读取）：
 
 ```markdown

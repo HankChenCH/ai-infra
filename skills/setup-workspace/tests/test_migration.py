@@ -19,13 +19,9 @@ import os
 
 import pytest
 
-# features 布局收缩（票 20261227-be7a）：本模块 529 条 legacy bash 等价断言记录按
-# 旧双形态 check.sh 行为回放——收缩移除老路径兼容分支后，夹具路径、取号形态、
-# ID 引用与展示格式全面失效。等价记录原样保留（历史档案），条目级新形态适配
-# 归专项 followup 票（非本迁移票范围）。skip = 从活动测试面移除已退役行为断言。
-pytestmark = pytest.mark.skip(
-    reason='features 布局收缩（票 20261227-be7a）：legacy 等价记录待专项适配票'
-)
+# features 布局收缩（票 20261227-be7a）：legacy bash 等价记录 skip 标记挂在唯一测试
+# 函数级（非模块级）——新加测试函数须先重审本标记是否适用，防静默吞未来测试。
+SKIP_REASON = 'features 布局收缩（票 20261227-be7a）：legacy 等价记录待专项适配票'
 
 
 from legacy_harness import LegacySession, apply_fault
@@ -53,6 +49,7 @@ def legacy(tmp_path_factory) -> LegacySession:
 
 
 @pytest.mark.parametrize("case", STREAM, ids=[c["id"] for c in STREAM])
+@pytest.mark.skip(reason=SKIP_REASON)
 def test_legacy_suite_case(case, legacy: LegacySession):
     """旧套件断言逐条等价迁移：夹缝块逐字回放 + 参数字面直译断言。"""
     fault = FAULTS.get(case["id"])
