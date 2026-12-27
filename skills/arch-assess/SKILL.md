@@ -87,7 +87,7 @@ description: 既有代码库架构现状分析：扫描模块清单与依赖方�
    （frontmatter `id` 填文件名的 ID 段），然后把文件移入顶层横切目录
    `docs/arch/` 并重命名为
    `arch-<ID>-<slug>.md`——arch- 独立前缀、无 need 谱系的独立审查档
-   （不入需求文件夹，落顶层横切目录 docs/arch/；
+   （不入需求文件夹；
    ID 段取自带回的占位文件名，重命名不改变 ID 段）。
 3. **报告无脚本化机械门（自查口径）**：架构现状报告不跑 `.sdlc/check.sh
    validate`——review 类型的校验按 dev-review 评审语义设计（评审三节、

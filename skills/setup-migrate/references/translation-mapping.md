@@ -18,7 +18,10 @@ ticket 带 Progress 节与验收标准条目），**零新增产物类型、零�
 ## 产物对产物
 
 - **spec issue → 本套件 spec**（需求文件夹 `docs/features/<needId>-<slug>/` 内
-  `spec-r<N>.md`，**八节齐备**；无谱系锚的落 `docs/features/legacy/` 原文件名保留）：
+  `spec-r<N>.md`，**八节齐备**；无谱系锚的落 `docs/features/legacy/` 原文件名保留——
+  原文件名落盘前做规范化：拒绝含 `..` 路径段或路径分隔符的相对名、限定安全字符集
+  白名单。CWE-22 路径穿越防线声明：外来名来自识别协议的可信来源扫描，非可复现
+  阻断场景，故为建议级轻量条款）：
   问题陈述 / 方案 / 用户故事 / 实现决策 / 测试决策 / 验收场景 / 非目标 / 备注
   逐节从外来 spec issue 正文翻译填实，不空节凑数；status 按下节分态规则定。
 - **ticket issue → 正向 ticket 或不产 ticket 产物**：未闭环 → 落

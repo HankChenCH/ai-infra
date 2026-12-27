@@ -125,10 +125,13 @@ test('命名同构句在场（FR-2）：目录 <fix票ID段>-fix/ ↔ 分支 fix
 });
 
 test('物化四目录全集句与副本 untracked 语义在场（FR-1 过门前提，ADR 0003 收编）', () => {
+  // 物化落点随票 20261227-2c9f 评审修复批翻转为需求文件夹口径（features 布局；物化细则
+  // 引 run-mechanics §3/§4 既有成文），锚同批翻转。
   assertAnchored(read(skillRel), skillLabel, [
-    // spec 实现决策 3 字面：四目录全集枚举
-    '物化过程档四目录',
-    'docs/tickets、docs/reviews、docs/acceptance、docs/overviews',
+    // spec 实现决策 3 字面（features 口径）：物化动作与落点
+    '物化过程档',
+    '归属 spec 所在需求文件夹',
+    'docs/features/<needId>-<slug>/',
     // spec 实现决策 3 字面：盘上复制进现场 + untracked 不进任何提交
     '盘上复制进现场',
     'untracked、不进任何提交',
@@ -146,8 +149,9 @@ test('现场推进句在场（FR-1）：改码测试提交全量门禁一律在�
     '票状态翻转落在物化副本上',
     // spec 实现决策 3 字面：提交形态过物化 commit-msg 门
     '现场内提交带 `[#<fix票ID段>]` 过物化 commit-msg 门',
-    // spec 实现决策 2 字面：dev-review 在现场内跑
-    'dev-review 在现场内跑，评审报告落现场的 reviews 目录',
+    // spec 实现决策 2 字面：dev-review 在现场内跑（评审报告落点随评审修复批翻转为
+    // 现场物化需求文件夹口径，票 20261227-2c9f）
+    'dev-review 在现场内跑，评审报告落现场物化的需求文件夹内 review-<NN>.md',
   ]);
 });
 

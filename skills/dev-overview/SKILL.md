@@ -21,8 +21,8 @@ description: 开工前把一张 approved spec 名下的 need、design 与全部�
    用户给了编号或路径 → 用它；没给 → 运行 `.sdlc/check.sh phase`，
    列出 `approved` 的 spec 及各自名下 ready 票数，请用户点名。禁止自行挑一张没被点名的 spec。
 2. spec 的 `status` 不是 `approved` → **停止**："spec NNNN 还是 draft，先 /dev-spec 完成批准。"
-3. **名下一张 ready 票都没有**（需求文件夹内没有 `spec: NNNN` 且 `status: ready` 的工单
-   （`ticket-*.md`））→
+3. **名下一张 ready 票都没有**（需求文件夹内没有 `spec: NNNN` 且 `status: ready` 的
+   `ticket-*.md` 工单）→
    **停止**："spec NNNN 的票还没拆完，先 /dev-plan——讲述的票号定位依赖票在盘上。"
 4. **重入（三支，都不重新合成）**：需求文件夹内已有 `spec: NNNN` 指向它的总览留痕
    （`overview-*.md`），按状态分三支：

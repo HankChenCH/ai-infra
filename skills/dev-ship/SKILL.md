@@ -162,8 +162,8 @@ conclusion），**结论写入收口留痕**（PR Evidence 或工单 Progress）
 dev-ship 对 fix 票执行合并（用户确认的单向门）后，收口序列加三步惯例延伸，顺序固定：
 
 1. 同步评审报告回主工作区对应需求文件夹（ADR 0003 裁决 4 同款，先于任何现场删除）
-   ——dev-review 在现场内跑，评审报告落现场的 reviews 目录，合并后同步回主工作区供
-   门禁与审计读取。
+   ——dev-review 在现场内跑，评审报告落现场物化的需求文件夹内 review-<NN>.md，合并后
+   同步回主工作区供门禁与审计读取。
 2. 主工作区票置 done（盘上落盘不提交，ADR 0003 裁决 3 同款）：主工作区盘上的工单
    frontmatter `status` 改 `done` 并追加 `done: <今日>`，validate 必须过——无
    `[trivial]` 提交（过程档无可提交内容）。

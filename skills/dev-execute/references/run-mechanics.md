@@ -376,8 +376,8 @@ git worktree add "<repo>-runs/<spec-id>-t<NNNN>" -b "run/<spec-id>-t<NNNN>" "run
    - 无本 spec 报告且 spec 仍 approved 且票全 implemented → 从 §8.1 起走收口
      （§8.2 五条件所需"预演绿"证据 = §8.1 fresh 收口门禁输出），启动合并候选
      验收。
-   已合回票的评审不重做：评审报告经合回前同步在运行 worktree 盘上（docs/
-   reviews/），pre-push 按覆盖面机械核对，缺了才补（SKILL.md §8 收口 pre-push
+   已合回票的评审不重做：评审报告经合回前同步在运行 worktree 盘上（需求文件夹
+   内 review-<NN>.md），pre-push 按覆盖面机械核对，缺了才补（SKILL.md §8 收口 pre-push
    异常）。
 7. 档 1（整图单运行）中断续接：在上述盘上推导（第 1–6 条）之上**结合工作流运行
    记录恢复**续跑——运行记录（journal）可读 → 重放已完成步、缓存复用，已合回票
