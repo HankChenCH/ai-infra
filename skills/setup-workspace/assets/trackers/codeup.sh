@@ -2,10 +2,15 @@
 # codeup tracker 适配器：publish 的 REST 投影路径。MCP 路径判定以 METHOD §7.1 投影约定为
 # 单点——TRACKER=codeup 且会话检测到 Codeup MCP 工具才走 MCP 路径（零 REST 配置），
 # 无 MCP 时走本适配器（REST 腿），两路径同口径。
-# 投影受理面（spec 20261119-20b1）：
+# 投影受理面（spec 20261119-20b1；识别基础 = 需求文件夹成员资格 + 文件名模式）：
 #   need → 新建需求单（category=Req，标题 = 产物一级标题）；
-#   带 need 谱系前缀（need<父ID>-）的 spec/design/adr/research → 对应需求单下追加 MARKDOWN 评论；
-#   票与过程档（tickets/reviews/acceptance/overviews）、无 need 谱系的独立知识档 → 不投。
+#   需求文件夹内 spec-*/design-*/research-* 与横切 adr（文件名 need<父ID>- 谱系前缀）
+#     → 对应需求单下追加 MARKDOWN 评论（needId 取所在文件夹 ID 段）；
+#   票与过程档（ticket-*/review-*/overview-*/acceptance-*）、无 need 谱系的独立知识档 → 不投。
+# 迁移过渡兼容：老谱系目录（docs/needs|specs|designs|tickets|reviews|acceptance|overviews）
+#   照旧按目录模式判定，行为零变化；横切 adr / 独立调研 research / 独立审查档 arch 永久走旧形态。
+# 时间线不可变：同产物重复投影一律追加评论不新建（产物换盘上路径重投影亦不新建需求单——
+#   映射需求单行按 needId 兜底定位）。
 # 终态关闭：产物 frontmatter status ∈ GLOSSARY 终态集合时同步置状态——
 #   done/fulfilled/passed/accepted/superseded/approved/reviewed/reconstructed → 已完成（内置 100014）；
 #   rejected → 已取消（141230）。REST 直接用内置状态 ID，不做运行时工作流查询（端点未核验）。
@@ -44,33 +49,72 @@ warn_skip() { echo "codeup: $*，投影跳过（产物已在盘上，docs/ 是�
 
 [ "$cmd" = "publish" ] || { echo "codeup: 未知子命令 ${cmd:-（空）}（支持 publish <file>）" >&2; exit 1; }
 [ -f "$file" ] || { echo "codeup: 找不到产物文件 ${file:-（空）}" >&2; exit 1; }
-# 文件名校验（spec 0017 决策 7）：投影只收产物名——旧四位或新时间戳 ID（可带谱系前缀），
-# 畸形名是调用错误 exit 1，不进投影与映射
+# 文件名校验（spec 0017 决策 7 沿革）：投影只收产物名——features 布局去 ID 化文件名
+# （need.md / spec-rN / design-slug 等，METHOD §4.2 模式表）、横切独立产物旧 ID 名
+# （可带谱系前缀）与 arch- 独立审查档名，畸形名是调用错误 exit 1，不进投影与映射
 base="$(basename "$file")"
-printf '%s\n' "$base" | grep -qE '^((need|spec|design|adr|research)([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}|[0-9]{8}-[0-9a-f]{4}|[0-9]{4})-[a-z0-9]+(-[a-z0-9]+)*\.md$' \
-  || { echo "codeup: 文件名不符合产物命名（NNNN-slug.md 或 [父类型父ID-]YYYYMMDD-4hex-slug.md）：$base" >&2; exit 1; }
+printf '%s\n' "$base" | grep -qE '^(need\.md|spec-r[0-9]+\.md|design-([0-9]+-)?[a-z0-9]+(-[a-z0-9]+)*\.md|ticket-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*\.md|review-[0-9]+\.md|overview-[0-9]+\.md|acceptance-r[0-9]+\.md|research-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*\.md|arch-[0-9]{8}-[0-9a-f]{4}-[a-z0-9]+(-[a-z0-9]+)*\.md|((need|spec|design|adr|research)([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}|[0-9]{8}-[0-9a-f]{4}|[0-9]{4})-[a-z0-9]+(-[a-z0-9]+)*\.md)$' \
+  || { echo "codeup: 文件名不符合产物命名（去 ID 化产物名或旧谱系 ID 名）：$base" >&2; exit 1; }
 
 rel="${file#"$REPO_ROOT"/}"
 
-# ── 受理面判定（METHOD §7.1，按 docs/ 产物目录定类型，与环境配置无关先判定） ──
+# ── 受理面判定（METHOD §7.1，与环境配置无关先判定）：kind 按文件名模式判定（features
+#    新契约主判定面），needId 取所在需求文件夹 ID 段（成员资格）；老谱系目录迁移过渡兼容
+#    照旧按目录模式判定，横切 adr / 独立调研 research / 独立审查档 arch 永久走旧形态 ──
+kind=""
+need_id=""
 case "$rel" in
-  docs/needs/*) kind="need" ;;
-  docs/specs/*|docs/designs/*|docs/adr/*|docs/research/*) kind="knowledge" ;;
+  docs/features/*)
+    need_id="$(printf '%s\n' "$rel" | grep -oE '^docs/features/([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-' || true)"
+    need_id="${need_id#docs/features/}"; need_id="${need_id%-}"
+    [ -n "$need_id" ] || warn_skip "无 need 谱系（文件夹名无 ID 段：legacy 归置产物不入云效）"
+    case "$base" in
+      need.md) kind="need" ;;
+      spec-*.md|design-*.md|research-*.md) kind="knowledge" ;;
+      ticket-*.md|review-*.md|overview-*.md|acceptance-*.md)
+        warn_skip "过程档不入云效（票/review/acceptance/overview 为过程产物）" ;;
+      *) warn_skip "需求文件夹内文件不符合产物文件名模式（assets 附属等不投影）" ;;
+    esac
+    ;;
+  docs/adr/*|docs/arch/*|docs/research/*) kind="knowledge" ;;
+  docs/needs/*)
+    kind="need"
+    need_id="$(printf '%s\n' "$base" | grep -oE '^([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-' || true)"
+    need_id="${need_id%-}"
+    ;;
+  docs/specs/*|docs/designs/*) kind="knowledge" ;;
   docs/tickets/*|docs/reviews/*|docs/acceptance/*|docs/overviews/*)
     warn_skip "过程档不入云效（票/review/acceptance/overview 为过程产物）" ;;
   *) warn_skip "产物不在 docs/ 产物目录，无法判定类型" ;;
 esac
 
-# need 谱系前缀解析（need<父ID>-<本产物ID>- 形态，spec 0017 谱系命名）：父ID 为旧四位或新时间戳 ID
-need_id=""
-need_prefix="$(printf '%s\n' "$base" | grep -oE '^need([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}-' || true)"
-if [ -n "$need_prefix" ]; then
-  need_id="${need_prefix#need}"
-  need_id="${need_id%-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-}"
-fi
+# 谱系解析：需求文件夹成员资格已在受理面判定段直取 needId（features 形态）；余下知识档
+# 形态从文件名 need<父ID>-<本产物ID>- 前缀上溯（父ID 为旧四位或新时间戳 ID）
 if [ "$kind" = "knowledge" ] && [ -z "$need_id" ]; then
-  warn_skip "无 need 谱系（文件名无 need<父ID>- 前缀，独立知识档不入云效）"
+  need_prefix="$(printf '%s\n' "$base" | grep -oE '^need([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}-' || true)"
+  if [ -n "$need_prefix" ]; then
+    need_id="${need_prefix#need}"
+    need_id="${need_id%-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-}"
+    need_id="${need_id%-}"
+  fi
+  [ -n "$need_id" ] || warn_skip "无 need 谱系（文件名无 need<父ID>- 前缀，独立知识档不入云效）"
 fi
+
+# ledger_need_num <needId>：映射需求单行定位（旧 docs/needs/ 行与新 features need.md 行
+# 双形态，恒走需求单行——评论形态行不作定位依据；文件序首个命中）
+ledger_need_num() {
+  awk -F'\t' -v id="$1" '
+    $1 ~ /^docs\/needs\// {
+      key = substr($1, length("docs/needs/") + 1)
+      sub(/^need/, "", key)
+      if (index(key, id "-") == 1) { print $2; exit }
+    }
+    $1 ~ /^docs\/features\// && $1 ~ /\/need\.md$/ {
+      key = substr($1, length("docs/features/") + 1)
+      sub(/\/need\.md$/, "", key)
+      if (index(key, id "-") == 1) { print $2; exit }
+    }' "$MAP" 2>/dev/null
+}
 
 [ -n "$TRACKER_REPO" ] || warn_skip "TRACKER_REPO 未配置（config.sh，格式 organizationId/spaceIdentifier；bash 无法调 MCP，空间自动匹配只在 MCP 路径成立）"
 case "$TRACKER_REPO" in
@@ -149,6 +193,12 @@ comment_of() {  # <workitemIdentifier> <contentJson> → 评论请求体
 }
 
 existing="$(awk -F'\t' -v k="$rel" '$1 == k { print $2 "\t" $3; exit }' "$MAP" 2>/dev/null)"
+# 迁移改路兜底：该 need 已在旧路径键下记账（历史行不回改不迁移）而精确行缺失时，按
+# needId 定位既有需求单行——同产物换路径重投影恒走既有需求单追加评论，映射零改动
+if [ "$kind" = "need" ] && [ -z "$existing" ] && [ -n "$need_id" ]; then
+  prev_wid="$(ledger_need_num "$need_id")"
+  [ -n "$prev_wid" ] && existing="${prev_wid}"$'\t'
+fi
 status="$(grep -m1 '^status:' "$file" | awk '{print $2}')"
 
 if [ "$kind" = "knowledge" ]; then
@@ -156,12 +206,7 @@ if [ "$kind" = "knowledge" ]; then
   if [ -n "$existing" ]; then
     wid="${existing%%$'\t'*}"
   else
-    wid="$(awk -F'\t' -v id="$need_id" '
-      $1 ~ /^docs\/needs\// {
-        key = substr($1, length("docs/needs/") + 1)
-        sub(/^need/, "", key)
-        if (index(key, id "-") == 1) { print $2; exit }
-      }' "$MAP" 2>/dev/null)"
+    wid="$(ledger_need_num "$need_id")"
     [ -n "$wid" ] || warn_skip "映射文件无其 need（need${need_id}-）记录，先投影对应 need 再发布本产物"
   fi
   call_api "$CODEUP_ENDPOINT/organization/$org/workitems/comment" \
