@@ -22,6 +22,7 @@
 - [worktree-lifecycle.md](docs/standards/worktree-lifecycle.md) —— worktree 全生命周期约定：凡建 worktree 必落仓库同级 `<repo>-runs/`、分支前缀按使用路径分段且目录名与分支名同构，建 / 用 / 清 / 扫四步流程含建前查重与撞名拦截，清扫按白名单安全集合零误删（need 20261205-4410 / spec 20261205-f264）。
 - [architecture.md](docs/standards/architecture.md) —— 项目架构基线：主风格模块化单体、依赖方向三规则、目录结构约定、七模块边界清单、ADR 索引与反例；架构决策与实施审查先读此册，偏离逐条声明理由（ADR 20261206-762b / 20261206-b93a）。
 - [security-review.md](docs/standards/security-review.md) —— 安全审查基线：八面命中判据 + 八类判定类别（CWE/OWASP 对账锚点、可判定坏味道形态、适用面判据句）+ 裁剪判据 + 两段式评审程序与核验义务；dev-review 安全轴主判断依据。
+- [ignore-removal-migration-coupling.md](docs/standards/ignore-removal-migration-coupling.md) —— gitignore 目录级排除移除 × 存量 git mv 迁移解耦执行的组合失防：排除规则保护面含 untracked 过程档、迁移只迁 tracked，解耦执行使残留从 ignored 退化 untracked 可被 add -A 误入库；纪律 = 移除排除前 `--ignored=matching` 清点归置完成，或新老规则并存过渡（源自验收 20261227-1b19 F1 阻断实录，spec 20261227-9c0f）。
 
 ## 兜底基线
 

@@ -154,6 +154,8 @@
 
 - v0.28 / 2026-12-27 / features 布局契约改述批 + 评审修复（spec 20261227-9c0f / 票 20261227-0f4e，蓝图 v1.75 同批）：R2 治理链首环文档批（c74a675）——本册 docs/ 行（模块地图）改述 features 契约（`docs/features/<needId>-<slug>/` 一需求一文件夹、谱系产物平铺、文件名去 ID 化），skills 入口册 claim 决策条 1 处随批；本修复批增量 = 架构审查词条 arch- 独立审查档四处一致标注「落点待拍板」（GLOSSARY 双份 / 本册词条 / skill-description 好例 / 蓝图 §10.1·§11.29·§11.30——spec 拍板项：arch 报告落点，落点与 gitignore 适配归门禁/技能层票）、docs/ 行 research 分组口径与 METHOD 统一（独立调研 research/ 列横切目录之外）、蓝图活规格段全部改述与守护锚同批翻转见蓝图 v1.75 修订记录。
 
+- v0.29 / 2026-12-27 / features 布局落地批 round 1 蒸馏回写（need 20261227-e538 / spec 20261227-9c0f，验收 20261227-a459 passed——round 1 两轮验收，前轮 20261227-1b19 rejected 重验环一轮闭合；8 票运行）：本轮耐久变化已随治理先行批（本册 v0.28 + 蓝图 v1.75）与实现批落盘——features 契约全量切换（163 存量迁移 + 门禁五命令 + 4 tracker 适配器判定改文件名模式 + gitignore 文件模式级四组与老四行并存过渡），本册词条与规格面零改动；模式学习新增分册 docs/standards/ignore-removal-migration-coupling.md（ignore 移除 × tracked 迁移解耦执行组合失防，验收 F1 阻断实录）+ CODING_STANDARDS.md 索引行同批；蒸馏五路折回 = need 假设 A1–A4 验证通过标注（A4 边界 1 例）+ 残余风险 6 条瑕疵级与下一轮建议 5 条折回 need「假设与风险」节；ADR 判定无新增未承载决策不立册（features 布局与 arch 落 docs/arch/ 已由本册 v0.28 + spec 实现决策承载）。
+
 ## 待回写漂移
 
 标记行区（元数据区，非蓝图内容）：

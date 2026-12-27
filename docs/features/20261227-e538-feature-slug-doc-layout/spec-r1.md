@@ -1,10 +1,11 @@
 ---
 id: 20261227-9c0f
-status: approved
+status: done
 need: 20261227-e538
 round: 1
 created: 2026-12-27
 approved: 2026-12-27
+done: 2026-12-27
 ---
 
 # 流程产物目录按需求聚合落地（features 布局全量切换）
@@ -57,7 +58,7 @@ seam 清单与既有同类测试先例：
 - [FR-3 | 工单级] Given 迁移完成的存量 spec，When 读 frontmatter，Then `id:` / `need:` 锚点与状态机字段原样未动，`check.sh validate` 通过。
 - [FR-4 | 工单级] Given dev-clarify 会话取号，When claim 返回，Then 需求文件夹与 `need.md` 占位已在盘（时机断言，区别于 FR-1 形态断言）。
 - [FR-5 | 工单级] Given 迁移完成，When 查顶层目录，Then retros / adr / sessions / standards 原地未动；挂 need 谱系的调研报告在需求文件夹内、独立调研留顶层 `research/`（need 异常流：无主产物归置）。
-- [FR-6 | 集成级 | 人工：迁移完整性须迁移执行后全仓实操核验——163 文件零残留 + 全仓相对链接零断链，静态单测无法背书全仓状态] Given 迁移批执行完毕，When 扫描全仓，Then 老谱系目录（needs / tickets / reviews / acceptance / overviews / designs）清空移除、specs/ 仅余无谱系 9 张（3 序号代 + 6 时间戳代）的 legacy 归置、全部引用指向新路径。
+- [FR-6 | 集成级 | 人工：迁移完整性须迁移执行后全仓实操核验——163 文件零残留 + 全仓相对链接零断链，静态单测无法背书全仓状态] Given 迁移批执行完毕，When 扫描全仓，Then 老谱系目录（needs / tickets / reviews / acceptance / overviews / designs）清空移除、specs/ 仅余无谱系 9 张（3 序号代 + 6 时间戳代）的 legacy 归置、全部引用指向新路径（验收 20261227-a459 实测补注——边界行为：「库内零残留」达成，tracked 扫描空输出；盘上 4 老目录 untracked 过程档残留清扫归归档批，.gitignore 老四行恢复并存已防误入库）。
 - [FR-7 | 集成级 | 人工：门禁五命令须新结构下逐命令实操——frontier 出待办、phase 显示、validate/publish 通过，自动化断言不覆盖命令编排链] Given 机制切换完成，When 依次运行 claim / validate / publish / phase / frontier，Then 五命令语义与输出格式不变、在新路径上正常工作。
 - [FR-8 | 工单级] Given 投影新产物，When 适配器按新路径判定，Then 映射账本新增行用新路径、历史行未改写，票级 → 聚合单绑定行照旧落。
 - [FR-9 | 工单级] Given 需求文件夹内过程档与知识档混居，When `git check-ignore`，Then `ticket-*.md` / `review-*.md` / `overview-*.md` / `acceptance-*.md` 四组命中排除、`need.md` / `spec-*.md` / `design-*.md` 不命中。
