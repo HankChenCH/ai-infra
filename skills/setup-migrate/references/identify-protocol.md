@@ -25,7 +25,7 @@
 - **GLOSSARY-MAP.md**（仓库根或 docs/ 下）。
 - **docs/agents/ 配置目录**。
 
-## superpower 特征清单（来源：docs/research/0002-superpower-skills-suite.md，检索 2026-10-29；结论对 v7.0.1 快照负责）
+## superpower 特征清单（来源：调研报告 0002 superpower-skills-suite（独立调研，docs/research/），检索 2026-10-29；结论对 v7.0.1 快照负责）
 
 按配置 / 磁盘 / 目标仓库三层识别；插件名**精确匹配** `superpowers`
 （及 `superpowers@<marketplace>` 完整键）——同一 marketplace 的 `superpowers-*`

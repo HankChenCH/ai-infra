@@ -1,6 +1,6 @@
 ---
 name: dev-spec
-description: 把 need 或对话中的需求整理成 docs/specs/ 的规格文档：固定模板、带 FR 追溯的验收场景、与用户定 MVP 分轮范围，经用户批准后生效。当用户要求写 spec、起草规格、把需求定成规格、开下一轮时使用。
+description: 把 need 或对话中的需求整理成需求文件夹内 `spec-r<N>.md` 规格文档：固定模板、带 FR 追溯的验收场景、与用户定 MVP 分轮范围，经用户批准后生效。当用户要求写 spec、起草规格、把需求定成规格、开下一轮时使用。
 ---
 
 # dev-spec：把需求定成规格
@@ -16,7 +16,7 @@ description: 把 need 或对话中的需求整理成 docs/specs/ 的规格文档
 
 ## 1. 入口门禁（全部通过才继续）
 
-1. **重入**：docs/specs/ 已有 `status: draft` 的 spec 且用户要继续（含 approved 的 spec
+1. **重入**：docs/features/ 需求文件夹内已有 `status: draft` 的 spec 且用户要继续（含 approved 的 spec
    被实现退回修订的情形）→ 直接从 §3 续作，不重新起草（见 §5）。
 2. **确定输入**：
    - 用户给了 need 编号 → 读其全文，读不到就停下与用户确认编号。
@@ -27,15 +27,15 @@ description: 把 need 或对话中的需求整理成 docs/specs/ 的规格文档
      但须在 spec `## 备注` 注明来源（"本 spec 由对话综合，无对应 need"）。
 3. **确定轮次**：同一 need 名下已有 spec → 本次是新的一轮，`round` = 已有最大轮次 + 1，
    范围只覆盖上一轮验收后的残余风险；全新需求 round = 1。
-4. **设计产物缺口节读取**：该 need 名下存在含「缺口与矛盾」节的 analyzed design
-   （docs/designs/ 中 frontmatter `need` 指向本 need）→ 读其分析段，缺口逐条与用户
+4. **设计产物缺口节读取**：该 need 需求文件夹内存在含「缺口与矛盾」节的 analyzed design
+   （design 产物 frontmatter `need` 指向本 need）→ 读其分析段，缺口逐条与用户
    确认后归置：落本 spec / 列下一轮建议 / 判非目标（与 dev-design 出口三路同口径）；
    归置结论逐条留痕 spec「## 备注」（缺口 → 归宿 + 一句理由）。无该 design 或缺口节
    为空 → 跳过本条。
 
 ## 2. 装载上下文
 
-按顺序读：need 全文（若有）→ need 名下带 need 谱系前缀的调研报告（存在时装载）→
+按顺序读：need 全文（若有）→ need 需求文件夹内的调研报告（`research-<NN>-<slug>.md`，存在时装载）→
 docs/adr/ 中相关 ADR → GLOSSARY.md → 一张同类既有 spec（校准粒度）。落盘前用 Skill 工具装载 ref-writing，一次只载一个。
 然后用三五句话向用户复述：要解决什么问题、本轮打算覆盖什么、打算怎么验证。
 有偏差，用户此刻纠正的成本最低。
@@ -45,8 +45,9 @@ docs/adr/ 中相关 ADR → GLOSSARY.md → 一张同类既有 spec（校准粒�
 - **探索先行**：动笔前探索代码库，摸清现状与方案的落点；写进 spec 的是结论，不是漫游记录。
 - **固定模板**：一律用下面的模板落盘。先运行 `.sdlc/check.sh claim spec <slug>
   [need <need-ID>]` 取号（slug 用 ASCII 小写短横线）——返回占位文件路径，号由入口
-  原子分配、全历史唯一；有对应 need 时带父参数，文件名自动带 `need<父ID>-` 谱系前缀，
-  对话综合无 need 时不带。用模板写正文覆盖占位文件（frontmatter `id` 填文件名的
+  原子分配、全历史唯一；有对应 need 时带父参数，spec 落该 need 需求文件夹内
+  （`spec-r<N>.md`，多轮 `-r<N>` 短后缀，谱系归属锚 = 需求文件夹成员资格），
+  对话综合无 need 时不带父参数。用模板写正文覆盖占位文件（frontmatter `id` 填取号的
   ID 段）：
 
 ```markdown

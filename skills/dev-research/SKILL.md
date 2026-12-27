@@ -1,6 +1,6 @@
 ---
 name: dev-research
-description: 把技术调研问题变成 docs/research/ 的带一手来源引用的调研报告：规整研究问题、派后台代理并行检索，每条结论带引用与检索日期。当用户要求调研、选型、技术对比、查"X 支不支持 Y""该用 A 还是 B"时使用。
+description: 把技术调研问题变成带一手来源引用的调研报告（挂 need 谱系的落需求文件夹，独立调研落顶层 docs/research/）：规整研究问题、派后台代理并行检索，每条结论带引用与检索日期。当用户要求调研、选型、技术对比、查"X 支不支持 Y""该用 A 还是 B"时使用。
 ---
 
 # dev-research：技术调研与来源引用报告
@@ -27,7 +27,7 @@ description: 把技术调研问题变成 docs/research/ 的带一手来源引用
    不相干的问题各立各的。
 4. **对应 need 确认**：入口确认本次调研对应的 need 编号并读其全文——dev-clarify 就地联动时取 dev-clarify 给出的编号；
    need 已 confirmed → 手动形态，走本技能出口（纯调研支的记账在此）；need 仍为 draft（就地联动，或 need 尚为 draft 的手动触发）→ 只交付报告、不记账，拍板与记账归 dev-clarify 定稿后的出口；
-   该 need 名下已有带前缀且覆盖本次问题清单的报告 → 按 §5 重入规则处理，不另立；
+   该 need 需求文件夹内已有覆盖本次问题清单的调研报告 → 按 §5 重入规则处理，不另立；
    不在澄清中且 need 未 confirmed → 停止并指路 /dev-clarify；不可唯一确定 → 列出候选请用户点名，禁止代挑。
    无对应 need 的独立调研照常进行（取号不带父参数）。
 
@@ -55,9 +55,9 @@ description: 把技术调研问题变成 docs/research/ 的带一手来源引用
 
 1. 落盘前用 Skill 工具装载 ref-writing，一次只载一个。
 2. 运行 `.sdlc/check.sh claim research <slug> need <need-ID>` 取号（slug 用 ASCII 小写短横线）——
-   有对应 need 时带父参数 `need <need-ID>`，文件名带 need 谱系前缀（随 publish 挂对应聚合单评论）；
-   纯调研需求可按主题多张，文件名带 need 谱系前缀；无对应 need 的独立调研沿用
-   `.sdlc/check.sh claim research <slug>` 无前缀取号。返回占位文件路径，号由入口原子分配、全历史唯一；
+   有对应 need 时带父参数 `need <need-ID>`，报告落需求文件夹 `research-<NN>-<slug>.md`（随 publish 挂对应聚合单评论）；
+   纯调研需求可按主题多张，同落需求文件夹；无对应 need 的独立调研沿用
+   `.sdlc/check.sh claim research <slug>` 无父参数取号（落顶层 docs/research/）。返回占位文件路径，号由入口原子分配、全历史唯一；
    用下面的模板写正文覆盖占位文件（frontmatter `id` 填文件名的 ID 段），运行 `.sdlc/check.sh validate <占位路径>`
    必须通过；不过 → 修复后重跑。再跑 `.sdlc/check.sh publish <占位路径>`——
    need 尚未投影时（就地联动形态与 need 尚为 draft 的手动触发）报告首次 publish 会被适配器警告跳过，属预期，由 dev-clarify 在定稿、need 首次 publish 后补投；
@@ -84,7 +84,7 @@ description: 把技术调研问题变成 docs/research/ 的带一手来源引用
 未落盘即未发生——没有盘上中间态，也没有半成品报告。
 报告已落盘后的重入分两形态——
 need 已 confirmed 的手动形态：报告已落盘而通读拍板或记账未完成 → 不重跑检索、不另立报告，读既有报告请用户通读拍板后记账；
-就地联动形态与 need 尚为 draft 时：该 need 名下已有带 need 谱系前缀且覆盖该问题清单的报告 → 读既有报告、把结论交回 dev-clarify 回填，不重跑检索、不另立报告。
+就地联动形态与 need 尚为 draft 时：该 need 需求文件夹内已有覆盖该问题清单的调研报告 → 读既有报告、把结论交回 dev-clarify 回填，不重跑检索、不另立报告。
 状态在盘上，不在对话里。
 
 ## 报告模板（固定）

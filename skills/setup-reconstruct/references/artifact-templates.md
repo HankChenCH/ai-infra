@@ -14,11 +14,14 @@
 
 ## 五路落点
 
-1. **逆向 need** → docs/needs/。编号接目录内最大号 +1（空目录从 0001 起）；
+1. **逆向 need** → 需求文件夹 `docs/features/<needId>-<slug>/`。经
+   `.sdlc/check.sh claim need <slug>` 原子取号（时间戳派生 ID、全历史唯一，
+   claim 即建文件夹并落 `need.md` 占位）；
    need 模板七节齐备；「系统能力需求」列逆向业务规则，每条 FR-N 句末带证据；
    「开放问题」收扫描推断不了、须仓库主人补答的问题；
    落盘即 status: reconstructed。
-2. **逆向 spec** → docs/specs/。编号同理；spec 模板八节齐备；frontmatter
+2. **逆向 spec** → 同一需求文件夹（`spec-r<N>.md`）。编号经 claim 同款原子取号；
+   spec 模板八节齐备；frontmatter
    `need:` 指向对应逆向 need——孤儿 FR 校验照常生效，验收场景必须覆盖
    need 全部 FR-N；`[FR-N | 工单级]` 语义 = 单模块内可对照证据核验，
    `[FR-N | 集成级]` 语义 = 跨模块协作行为；落盘即 status: reconstructed。

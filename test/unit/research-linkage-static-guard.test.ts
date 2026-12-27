@@ -216,13 +216,13 @@ test('dev-clarify §4 第 2 步：草稿骨架按 need 模板 frontmatter（stat
 
 test('该 need 名下已有覆盖该问题清单的调研报告 → 不重复触发，直接回填（蓝图 §11.13 / dev-clarify / research.md）', () => {
   // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹成员资格口径（同批改锚）；
-  // dev-clarify / research.md 技能面仍持文件名谱系前缀旧话术，归技能层票翻转——读取面拆分钉法，
-  // 两面各钉各的，删任一面锚都红。
+  // dev-clarify / research.md 技能面锚随票 20261227-2c9f 翻转为需求文件夹口径（技能文本
+  // features 同步批），两面锚字面归一、仍各钉各的读取面，删任一面锚都红。
   assertAnchored([blueprintSpec], [
     '该 need 需求文件夹内已有覆盖该问题清单的调研报告 → 不重复触发，直接回填',
   ]);
   assertAnchored([devClarify, researchRef], [
-    '带 need 谱系前缀且覆盖该问题清单的报告 → 不重复触发，直接回填',
+    '该 need 需求文件夹内已有覆盖该问题清单的调研报告 → 不重复触发，直接回填',
   ]);
 });
 
@@ -361,13 +361,13 @@ test('need 不可唯一确定 → 列出候选请用户点名，禁止代挑（�
 test('报告已落盘后重入（就地联动形态或 need 尚为 draft）：该 need 名下已有覆盖该问题清单的调研报告 → 读既有报告、把结论交回 dev-clarify 回填，不重跑检索、不另立报告（蓝图 §11.14 / dev-research §5）', () => {
   // 条件与后果钉成跨箭头整句：条件半句在蓝图 §11.13「不重复触发」句里另有一份，后果半句在
   // 手动形态分句里也出现——各钉碎片时，把后果反转成「重跑检索、另立报告」不会变红。
-  // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹口径，dev-research 技能面
-  // 旧锚保留待技能层票翻转（读取面拆分钉法）。
+  // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹口径；dev-research 技能面
+  // 锚随票 20261227-2c9f 翻转为需求文件夹口径，两面锚字面归一、各钉各的读取面。
   assertAnchored([blueprintSpec], [
     '该 need 需求文件夹内已有覆盖该问题清单的调研报告 → 读既有报告、把结论交回 dev-clarify 回填，不重跑检索、不另立报告',
   ]);
   assertAnchored([devResearch], [
-    '该 need 名下已有带 need 谱系前缀且覆盖该问题清单的报告 → 读既有报告、把结论交回 dev-clarify 回填，不重跑检索、不另立报告',
+    '该 need 需求文件夹内已有覆盖该问题清单的调研报告 → 读既有报告、把结论交回 dev-clarify 回填，不重跑检索、不另立报告',
   ]);
 });
 
@@ -378,15 +378,15 @@ test('手动形态重入：报告已落盘而通读拍板或记账未完成 → 
 // ── 正向：need 谱系前缀与报告投影时序 ──
 
 test('取号带父参数 need <need-ID>，报告落需求文件夹 research-<NN>-<slug>.md（蓝图 §11.14 产物行 / dev-research §4 第 2 步）', () => {
-  // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹落盘口径，dev-research
-  // 技能面文件名前缀旧锚保留待技能层票翻转（读取面拆分钉法）。
+  // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹落盘口径；dev-research
+  // 技能面锚随票 20261227-2c9f 翻转为需求文件夹落盘口径（读取面拆分钉法保持，各钉各的）。
   assertAnchored([blueprintSpec], ['取号带父参数 `need <need-ID>`，谱系归属锚 = 需求文件夹成员资格']);
-  assertAnchored([devResearch], ['带父参数 `need <need-ID>`，文件名带 need 谱系前缀']);
+  assertAnchored([devResearch], ['带父参数 `need <need-ID>`，报告落需求文件夹 `research-<NN>-<slug>.md`']);
 });
 
 test('纯调研需求可按主题多张，报告落需求文件夹（蓝图 §11.14 产物行 / dev-research）', () => {
   assertAnchored([blueprintSpec], ['纯调研需求可按主题多张，同落需求文件夹']);
-  assertAnchored([devResearch], ['可按主题多张，文件名带 need 谱系前缀']);
+  assertAnchored([devResearch], ['可按主题多张，同落需求文件夹']);
 });
 
 test('need 未投影时报告首次 publish 被适配器警告跳过，属预期，由 dev-clarify 在定稿、need 首次 publish 后补投；遇此警告先重发 need 再重发报告（蓝图 §11.14 产物行 / dev-research §4 第 2 步）', () => {
@@ -397,10 +397,10 @@ test('need 未投影时报告首次 publish 被适配器警告跳过，属预期
 });
 
 test('need 首次 publish 后补投需求文件夹内尚未投影的调研报告，判据 = 映射账本无该报告行（蓝图 §11.13 出口门禁 / dev-clarify §4 第 3 步）', () => {
-  // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹口径，dev-clarify 技能面
-  // 旧锚保留待技能层票翻转（读取面拆分钉法）。
+  // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹口径；dev-clarify 技能面
+  // 锚随票 20261227-2c9f 翻转为需求文件夹口径，两面锚字面归一、各钉各的读取面。
   assertAnchored([blueprintSpec], ['对该 need 需求文件夹内已落盘、尚未投影的调研报告逐张补跑 publish', '映射账本无该报告行 = 尚未投影']);
-  assertAnchored([devClarify], ['带 need 谱系前缀且尚未投影的调研报告逐张补跑 publish', '映射账本无该报告行 = 尚未投影']);
+  assertAnchored([devClarify], ['对该 need 需求文件夹内已落盘、尚未投影的调研报告逐张补跑 publish', '映射账本无该报告行 = 尚未投影']);
 });
 
 // ── 正向：dev-spec 提示与调研引用（FR-4 与调研引用链）──
@@ -410,14 +410,14 @@ test('dev-spec 入口门禁：假设带「未经系统调研」标注 → 起草
 });
 
 test('调研引用：装载 need 需求文件夹内的调研报告，实现决策依据报告结论时在该条注明报告编号（dev-spec / 蓝图 §11.4）', () => {
-  // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹口径，dev-spec 技能面旧锚
-  // 保留待技能层票翻转（读取面拆分钉法）。
+  // features 布局改述批（票 20261227-0f4e）：蓝图面锚改述为需求文件夹口径；dev-spec 技能面锚
+  // 随票 20261227-2c9f 翻转为需求文件夹口径，两面锚字面归一、各钉各的读取面。
   assertAnchored([blueprintSpec], [
     'need 需求文件夹内的调研报告（`research-<NN>-<slug>.md`，存在时装载）',
     '实现决策依据调研报告结论时在该条注明报告编号',
   ]);
   assertAnchored([devSpec], [
-    'need 名下带 need 谱系前缀的调研报告（存在时装载）',
+    'need 需求文件夹内的调研报告（`research-<NN>-<slug>.md`，存在时装载）',
     '实现决策依据调研报告结论时在该条注明报告编号',
   ]);
 });
