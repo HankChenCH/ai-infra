@@ -9,11 +9,13 @@ file="${2:-}"
 case "$cmd" in
   publish)
     [ -f "$file" ] || { echo "local: 找不到产物文件 $file" >&2; exit 1; }
-    # 文件名校验（spec 0017 决策 7）：与其他适配器同判——旧四位或新时间戳 ID（可带谱系
-    # 前缀）才认产物；畸形名是调用错误 exit 1，不因 TRACKER=local 而放宽
+    # 文件名校验（spec 0017 决策 7 沿革）：与其他适配器同判——features 布局去 ID 化产物名
+    # （need.md / spec-rN / design-slug 等，METHOD §4.2 模式表）、旧谱系 ID 名（可带谱系
+    # 前缀，过渡兼容）与 arch- 独立审查档名才认产物；畸形名是调用错误 exit 1，不因
+    # TRACKER=local 而放宽
     base="$(basename "$file")"
-    printf '%s\n' "$base" | grep -qE '^((need|spec|design|adr|research)([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}|[0-9]{8}-[0-9a-f]{4}|[0-9]{4})-[a-z0-9]+(-[a-z0-9]+)*\.md$' \
-      || { echo "local: 文件名不符合产物命名（NNNN-slug.md 或 [父类型父ID-]YYYYMMDD-4hex-slug.md）：$base" >&2; exit 1; }
+    printf '%s\n' "$base" | grep -qE '^(need\.md|spec-r[0-9]+\.md|design-([0-9]+-)?[a-z0-9]+(-[a-z0-9]+)*\.md|ticket-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*\.md|review-[0-9]+\.md|overview-[0-9]+\.md|acceptance-r[0-9]+\.md|research-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*\.md|arch-[0-9]{8}-[0-9a-f]{4}-[a-z0-9]+(-[a-z0-9]+)*\.md|((need|spec|design|adr|research)([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}|[0-9]{8}-[0-9a-f]{4}|[0-9]{4})-[a-z0-9]+(-[a-z0-9]+)*\.md)$' \
+      || { echo "local: 文件名不符合产物命名（去 ID 化产物名或旧谱系 ID 名）：$base" >&2; exit 1; }
     echo "local: $(basename "$file") 已在盘上（docs/ 是真相源，无需外发）"
     ;;
   *)
