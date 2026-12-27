@@ -1,4 +1,5 @@
-// l4-guard.sh 规则 B in-progress 探测双形态实测 + 双份副本逐字一致守护（票 20261227-2ad6）。
+// l4-guard.sh 规则 B in-progress 探测实测（features 单形态）+ 双份副本逐字一致守护
+// （票 20261227-2ad6 实现，票 20261227-be7a 收缩收敛为单一 features 形态）。
 //
 // seam：hook 脚本外部行为——stdin 收平台载荷（snake_case JSON），放行 = 无输出 exit 0、
 // deny = stdout 单行 JSON permissionDecision=deny + stderr 同步一行（hook 头注契约字面，
@@ -8,7 +9,7 @@
 // fixture：临时 git 仓 + 票 worktree 正源 hook 装配（先例 check-sh-engines-selfcheck.test.ts
 // 的 mkdtemp + realpathSync 手法）；CODE_DIRS="src" 驱动规则 B——本仓 config.sh CODE_DIRS
 // 留空（规则 B 作用域仅在消费项目生效），fixture 必须显式给值。
-// 期望值全部来自 hook 头注契约与工票验收标准字面（老/新路径 in-progress 放行、两处均无
+// 期望值全部来自 hook 头注契约与工票验收标准字面（features 形态 in-progress 放行、无在办
 // deny、非 in-progress 状态不触发放行），零实现推导。
 // git 前置门按 docs/standards/node-test-skip-gate.md（t.skip 只标注 + 测试体内联 return）。
 
@@ -49,10 +50,9 @@ CHECK_TYPE=""
 CHECK_TEST=""
 `;
 
-// 双形态探测路径字面（期望来源：工票验收标准——老路径 docs/tickets/*.md、
-// 新路径 docs/features/*/ticket-*.md；新路径文件名沿 ticket-<NN>-<slug> 模式表）。
-const OLD_TICKET = 'docs/tickets/spec20261227-9c0f-20261227-aaaa-old-path-ticket.md';
-const NEW_TICKET = 'docs/features/20261227-e538-need-slug/ticket-01-need-slug.md';
+// 探测路径字面（期望来源：工票验收标准——docs/features/<needId>-<slug>/ticket-<NN>-<slug>.md
+// 单形态，METHOD §4.2 模式表）。
+const TICKET = 'docs/features/20261227-e538-need-slug/ticket-01-need-slug.md';
 
 function ticketBody(status: string): string {
   return `---
@@ -143,65 +143,32 @@ test('l4-guard.sh 双份副本逐字一致（.sdlc/hooks 正源 = setup-workspac
   );
 });
 
-test('老路径 docs/tickets in-progress 票使规则 B 放行（双形态不破老形态）', (t: TestContext) => {
+test('features 形态 in-progress 票使规则 B 放行', (t: TestContext) => {
   if (!gitAvailable()) {
     t.skip('报因：git 不可用，fixture 仓建不起来（环境问题，非回归）');
     return;
   }
-  const root = makeFixture(t, [{ file: OLD_TICKET, status: 'in-progress' }]);
-  assertAllowed('老路径 in-progress', runHook(root, 'Edit'));
+  const root = makeFixture(t, [{ file: TICKET, status: 'in-progress' }]);
+  assertAllowed('features in-progress', runHook(root, 'Edit'));
 });
 
-test('新路径 docs/features ticket in-progress 票使规则 B 放行（老目录缺席时新形态独立生效）', (t: TestContext) => {
-  if (!gitAvailable()) {
-    t.skip('报因：git 不可用，fixture 仓建不起来（环境问题，非回归）');
-    return;
-  }
-  const root = makeFixture(t, [{ file: NEW_TICKET, status: 'in-progress' }]);
-  assertAllowed('新路径 in-progress', runHook(root, 'Edit'));
-});
-
-test('两处均无 in-progress 票时规则 B 照旧 deny', (t: TestContext) => {
+test('无 in-progress 票时规则 B 照旧 deny', (t: TestContext) => {
   if (!gitAvailable()) {
     t.skip('报因：git 不可用，fixture 仓建不起来（环境问题，非回归）');
     return;
   }
   const root = makeFixture(t, []);
-  assertDenied('两处均无票', runHook(root, 'Edit'));
+  assertDenied('无票', runHook(root, 'Edit'));
 });
 
-test('两处均只有非 in-progress 状态票时 deny（探测读 status 而非仅文件存在）', (t: TestContext) => {
+test('只有非 in-progress 状态票时 deny（探测读 status 而非仅文件存在）', (t: TestContext) => {
   if (!gitAvailable()) {
     t.skip('报因：git 不可用，fixture 仓建不起来（环境问题，非回归）');
     return;
   }
   const root = makeFixture(t, [
-    { file: OLD_TICKET, status: 'ready' },
-    { file: NEW_TICKET, status: 'implemented' },
+    { file: TICKET, status: 'ready' },
+    { file: 'docs/features/20261227-b7c1-other-slug/ticket-02-other-slug.md', status: 'implemented' },
   ]);
-  assertDenied('两处均非在办', runHook(root, 'Edit'));
-});
-
-test('过渡窗混合形态：老路径非在办 + 新路径 in-progress 仍放行（非在办老票不遮蔽新票）', (t: TestContext) => {
-  if (!gitAvailable()) {
-    t.skip('报因：git 不可用，fixture 仓建不起来（环境问题，非回归）');
-    return;
-  }
-  const root = makeFixture(t, [
-    { file: OLD_TICKET, status: 'ready' },
-    { file: NEW_TICKET, status: 'in-progress' },
-  ]);
-  assertAllowed('混合形态', runHook(root, 'Edit'));
-});
-
-test('过渡窗混合形态：老路径 in-progress + 新路径非在办仍放行（非在办新票不遮蔽老票）', (t: TestContext) => {
-  if (!gitAvailable()) {
-    t.skip('报因：git 不可用，fixture 仓建不起来（环境问题，非回归）');
-    return;
-  }
-  const root = makeFixture(t, [
-    { file: OLD_TICKET, status: 'in-progress' },
-    { file: NEW_TICKET, status: 'implemented' },
-  ]);
-  assertAllowed('对称混合形态', runHook(root, 'Edit'));
+  assertDenied('均非在办', runHook(root, 'Edit'));
 });

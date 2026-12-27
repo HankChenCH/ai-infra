@@ -158,8 +158,8 @@ created: <date>
 （CODING_STANDARDS.md 已文档化的标准优先于基线，lint/编译已强制的跳过）+ 随派发文本附上的
 内联坏味道要点（几条核心反模式信号：重复代码、死代码、过深嵌套、过长函数、魔法值、吞错误）——
 精简版，不是 dev-review 三轴全文，也不装载 ref-review / dev-review 技能（纪律内联复用）。产出精简评审报告落
-docs/reviews/（`check.sh claim review <slug>` 2 参无父取号——维持 `docs/reviews/` 老目录
-老命名，占位无存根，frontmatter `id` 填文件名的 ID 段；frontmatter：id / status /
+docs/arch/（`check.sh claim review <slug>` 2 参无父取号——落 docs/arch/ 独立审查档，
+占位无存根，frontmatter `id` 填文件名的 ID 段；frontmatter：id / status /
 tickets: [<票号>] / branch: quick/<spec-id> / rounds / created；节：标准轴 findings /
 Spec 轴 findings（对照 spec 验收场景查缺失、走样、超范围，精简）/ 汇总）：
 

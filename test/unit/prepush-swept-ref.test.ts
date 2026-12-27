@@ -92,13 +92,13 @@ test('已清扫票的引用（tracker 记账在场）：pre-push 放行并留痕
   }
 });
 
-test('幽灵引用（tracker 记账不在）：pre-push 维持拒绝', () => {
+test('幽灵引用（tracker 记账与基准侧历史均不在）：pre-push 维持拒绝', () => {
   const fx = makeFixture({ mapWithTicket: false });
   try {
     const r = runPrePush(fx.root);
     assert.equal(r.status, 1, `幽灵引用应 rc=1 拒绝，实际 ${r.status}：${r.output}`);
-    assert.ok(r.output.includes('不存在') && r.output.includes('tracker 记账亦未命中'),
-      `应报不存在且记账未命中，实际：${r.output}`);
+    assert.ok(r.output.includes('不存在') && r.output.includes('tracker 记账与基准侧历史均未命中'),
+      `应报不存在且两腿记账均未命中，实际：${r.output}`);
   } finally {
     fx.cleanup();
   }
@@ -134,5 +134,119 @@ test('无 *.map 记账文件：维持拒绝（fail-closed）', () => {
     assert.ok(r.output.includes('不存在'), `应报不存在，实际：${r.output}`);
   } finally {
     fx.cleanup();
+  }
+});
+
+// ── features 形态票的已清扫引用放行（票 20261227-be7a 收缩适配：新形态票不入投影、
+// ID 仅在 frontmatter，账本结构性无行——放行判定补基准侧已交付历史腿）──
+
+/** features 形态夹具：交付提交（引用 features 形态票 ID）在基准侧历史，票文件已清扫不在盘。 */
+function makeFeaturesFixture(): Fixture {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'prepush-features-')));
+  const g = (...a: string[]) => git(root, ...a);
+  g('init', '-q', '-b', 'main');
+  g('config', 'user.email', 'test@example.com');
+  g('config', 'user.name', 'tester');
+  fs.mkdirSync(path.join(root, '.sdlc', 'trackers'), { recursive: true });
+  fs.copyFileSync(CHECK, path.join(root, '.sdlc', 'check.sh'));
+  fs.chmodSync(path.join(root, '.sdlc', 'check.sh'), 0o755);
+  fs.writeFileSync(path.join(root, '.sdlc', 'config.sh'), 'BASE_REF=main\nTRACKER=local\n');
+  fs.writeFileSync(path.join(root, '.sdlc', 'trackers', 'github.map'), '');
+  fs.writeFileSync(path.join(root, 'README.md'), '# fixture\n');
+  g('add', '-A');
+  g('commit', '-qm', 'init');
+  // 基准侧交付提交（origin/main 落在此）：[#features 形态票 ID]
+  fs.writeFileSync(path.join(root, 'delivered.txt'), '交付改动\n');
+  g('add', '-A');
+  g('commit', '-qm', '[#20261227-c7d9] 交付已完成并验收清扫的改动（features 形态票）');
+  const deliveredRev = g('rev-parse', 'HEAD');
+  // 本次推送新增提交：再次引用该已清扫票（合法场景：后续提交回指已交付票）
+  fs.writeFileSync(path.join(root, 'notes.txt'), '后续引用\n');
+  g('add', '-A');
+  g('commit', '-qm', '[#20261227-c7d9] 后续提交回指已交付票');
+  g('update-ref', 'refs/remotes/origin/main', deliveredRev);
+  return {
+    root,
+    cleanup() {
+      fs.rmSync(root, { recursive: true, force: true });
+    },
+  };
+}
+
+test('features 形态票已清扫且交付提交在基准侧历史：pre-push 经历史记账腿放行', () => {
+  const fx = makeFeaturesFixture();
+  try {
+    const r = runPrePush(fx.root);
+    assert.equal(r.status, 0, `应放行 rc=0，实际输出：${r.output}`);
+    assert.ok(
+      r.output.includes('20261227-c7d9') && r.output.includes('已交付已清扫'),
+      `应留痕放行该票，实际输出：${r.output}`,
+    );
+    assert.ok(r.output.includes('基准侧历史'), `应点名历史记账腿，实际输出：${r.output}`);
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('features 形态票引用只在本次推送提交（基准侧无交付凭证）：拒绝（历史腿防同义反复）', () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'prepush-features-ghost-')));
+  try {
+    const g = (...a: string[]) => git(root, ...a);
+    g('init', '-q', '-b', 'main');
+    g('config', 'user.email', 'test@example.com');
+    g('config', 'user.name', 'tester');
+    fs.mkdirSync(path.join(root, '.sdlc', 'trackers'), { recursive: true });
+    fs.copyFileSync(CHECK, path.join(root, '.sdlc', 'check.sh'));
+    fs.chmodSync(path.join(root, '.sdlc', 'check.sh'), 0o755);
+    fs.writeFileSync(path.join(root, '.sdlc', 'config.sh'), 'BASE_REF=main\nTRACKER=local\n');
+    fs.writeFileSync(path.join(root, '.sdlc', 'trackers', 'github.map'), '');
+    fs.writeFileSync(path.join(root, 'README.md'), '# fixture\n');
+    g('add', '-A');
+    g('commit', '-qm', 'init');
+    const baseRev = g('rev-parse', 'HEAD');
+    // 幽灵引用只出现在本次推送提交（基准侧历史无交付凭证——历史腿若锚 mb 自身，
+    // trunk 直推形态会同义反复放行，本格钉住必须拒绝）
+    fs.writeFileSync(path.join(root, 'ghost.txt'), 'x\n');
+    g('add', '-A');
+    g('commit', '-qm', '[#20261227-dead] 幽灵引用（基准侧无交付历史）');
+    g('update-ref', 'refs/remotes/origin/main', baseRev);
+    const r = runPrePush(root);
+    assert.equal(r.status, 1, `幽灵引用应 rc=1 拒绝，实际：${r.output}`);
+    assert.ok(r.output.includes('不存在'), `应报不存在，实际：${r.output}`);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('裸子串提交消息不放行（安全轴修复 A：grep [#ID] 形态锚定——主干消息含裸 0002 子串，分支提交 [#0002] 幽灵引用 + 空 map → 拒绝）', () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'prepush-bare-sub-')));
+  try {
+    const g = (...a: string[]) => git(root, ...a);
+    g('init', '-q', '-b', 'main');
+    g('config', 'user.email', 'test@example.com');
+    g('config', 'user.name', 'tester');
+    fs.mkdirSync(path.join(root, '.sdlc', 'trackers'), { recursive: true });
+    fs.copyFileSync(CHECK, path.join(root, '.sdlc', 'check.sh'));
+    fs.chmodSync(path.join(root, '.sdlc', 'check.sh'), 0o755);
+    fs.writeFileSync(path.join(root, '.sdlc', 'config.sh'), 'BASE_REF=main\nTRACKER=local\n');
+    fs.writeFileSync(path.join(root, '.sdlc', 'trackers', 'github.map'), '');
+    fs.writeFileSync(path.join(root, 'README.md'), '# fixture\n');
+    g('add', '-A');
+    g('commit', '-qm', 'init');
+    // 基准侧交付：提交消息含裸 0002 子串（无 [#] 括号形态）
+    fs.writeFileSync(path.join(root, 'base.txt'), 'base with bare 0002 substring\n');
+    g('add', '-A');
+    g('commit', '-qm', 'update 0002 substring in config');
+    const baseRev = g('rev-parse', 'HEAD');
+    // 本次推送提交：[#0002] 幽灵引用（空 map + 基准侧只有裸子串非 [#ID] 形态）
+    fs.writeFileSync(path.join(root, 'ghost.txt'), 'x\n');
+    g('add', '-A');
+    g('commit', '-qm', '[#0002] 幽灵引用（基准侧仅裸子串）');
+    g('update-ref', 'refs/remotes/origin/main', baseRev);
+    const r = runPrePush(root);
+    assert.equal(r.status, 1, `裸子串不能放行幽灵引用，rc 应 1，实际：${r.output}`);
+    assert.ok(r.output.includes('不存在'), `应报不存在，实际：${r.output}`);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });

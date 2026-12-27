@@ -1,10 +1,11 @@
-// local 适配器进程级替身测试（features 布局投影适配：spec 20261227-9c0f 票 20261227-0001）。
+// local 适配器进程级替身测试（features 布局投影适配：spec 20261227-9c0f 票 20261227-0001
+// 实现，票 20261227-be7a 收缩摘除老谱系 ID 名过渡兼容段）。
 //
 // seam = 适配器外部可观察行为：文件名受理门与 exit 码、stdout 文案。期望值独立来源 =
-// METHOD §4.2 文件名模式表与 spec 20261227-9c0f 实现决策 5（受理判定换文件名模式、投影
+// METHOD §4.2 文件名模式表与 spec 20261227-9c0f 实现决策 5（受理判定按文件名模式、投影
 // 语义不变），不由实现推导。local 腿无外发动作（docs/ 即真相源），适配器只做受理确认；
-// 与其余三腿同批次放行去 ID 化产物名 + 旧谱系 ID 名过渡兼容 + arch- 独立审查档名，
-// 畸形名调用错误 exit 1 不因 TRACKER=local 放宽（spec 0017 决策 7 沿革）。
+// 放行去 ID 化产物名 + 横切独立产物旧 ID 名（adr / 独立调研，永久形态）+ arch- 独立审查
+// 档名，畸形名调用错误 exit 1 不因 TRACKER=local 放宽（spec 0017 决策 7 沿革）。
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,16 +59,27 @@ test('新契约八形态文件名逐一放行：exit 0 并确认在盘（去 ID 
   }
 });
 
-test('旧谱系 ID 名过渡兼容放行（横切 adr / 独立调研 / 迁移过渡窗口）', () => {
+test('横切独立产物旧 ID 名放行（adr / 独立调研 / arch- 独立审查档，永久形态）', () => {
   for (const base of [
     '0001-tracker.md',
     '20261029-a1b2-tracker.md',
-    'need20261227-f5fc-20261219-76b1-process-tier-gitignore.md',
+    'adr20261227-f5fc-20261219-76b1-cache-note.md',
     'arch-20261221-ab12-arch-baseline-audit.md',
   ]) {
     const r = publishFixture(base);
     assert.equal(r.status, 0, `${base} 应放行 exit 0，实际 ${r.status}，stderr：${r.stderr}`);
     assert.ok(r.stdout.includes('已在盘上'), `${base} stdout 应确认产物在盘，实际：${r.stdout}`);
+  }
+});
+
+test('老谱系 ID 名（need/spec/design 谱系前缀）拒绝受理（老目录兼容随收缩摘除）', () => {
+  for (const base of [
+    'spec20261219-740f-20261219-4c9f-accept-evidence-inline-embed.md',
+    'need20261227-f5fc-20261219-76b1-process-tier-gitignore.md',
+  ]) {
+    const r = publishFixture(base);
+    assert.equal(r.status, 1, `${base} 应拒绝 exit 1，实际 ${r.status}，stdout：${r.stdout}`);
+    assert.ok(r.stderr.includes('文件名不符合产物命名'), `${base} stderr 应点名畸形名，实际：${r.stderr}`);
   }
 });
 
