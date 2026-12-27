@@ -59,7 +59,7 @@ type Kind =
   | 'need' | 'spec' | 'design' | 'research'
   | 'ticket' | 'review' | 'overview' | 'acceptance'
   // 永久旧形态（横切 / 独立产物不迁入需求文件夹，谱系靠文件名前缀）
-  | 'adr' | 'independentResearch' | 'legacyFolder'
+  | 'adr' | 'independentResearch' | 'legacyFolder' | 'archIndependent'
   // 迁移过渡旧目录形态（expand–contract 并存窗口）
   | 'oldNeed' | 'oldSpec' | 'oldTicket';
 
@@ -92,6 +92,7 @@ const FIXTURES: Record<Kind, { dir: string; base: string }> = {
   adr: { dir: 'docs/adr', base: 'need20261119-f5fc-20261119-20b1-codeup-mcp-projection.md' },
   independentResearch: { dir: 'docs/research', base: '20261110-36c4-independent-note.md' },
   legacyFolder: { dir: 'docs/features/legacy', base: '0002-tracker-platform-adapters.md' },
+  archIndependent: { dir: 'docs/arch', base: 'arch-20261221-ab12-arch-baseline-audit.md' },
   oldNeed: { dir: 'docs/needs', base: '20261119-f5fc-codeup-mcp-projection.md' },
   oldSpec: { dir: 'docs/specs', base: 'need20261119-f5fc-20261119-20b1-codeup-mcp-projection.md' },
   oldTicket: { dir: 'docs/tickets', base: 'spec20261119-20b1-20261119-2521-codeup-mcp-projection.md' },
@@ -312,6 +313,14 @@ test('publish legacy 归置产物（需求文件夹无 ID 段）：跳过并说�
   assert.equal(r.status, 0, `应 exit 0，实际 ${r.status}`);
   assert.ok(r.stderr.includes('无 need 谱系'), `stderr 应说明无谱系跳过，实际：${r.stderr}`);
   assert.equal(r.log.length, 0, `不得有任何 HTTP 调用，实际：${JSON.stringify(r.log)}`);
+});
+
+test('publish arch 独立审查档（docs/arch/ 过受理门、无谱系）：按独立知识档跳过，零 HTTP 调用零记账', () => {
+  const r = runAdapter({ kind: 'archIndependent', frontmatterStatus: 'accepted', mapSeed: [NEED_ROW_NEW] });
+  assert.equal(r.status, 0, `应 exit 0，实际 ${r.status}，stderr：${r.stderr}`);
+  assert.ok(r.stderr.includes('无 need 谱系'), `stderr 应说明无谱系跳过，实际：${r.stderr}`);
+  assert.equal(r.log.length, 0, `不得有任何 HTTP 调用，实际：${JSON.stringify(r.log)}`);
+  assert.deepEqual(r.mapLines, [NEED_ROW_NEW], '映射除种子需求单行外零新增');
 });
 
 // ── 迁移过渡旧目录形态（expand–contract 并存窗口，行为零变化）──
