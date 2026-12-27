@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # gitlab tracker 适配器：publish 的投影路径（聚合口径，spec 20261122-cda7，与 github.sh 同构）。
-# 投影受理面（三腿统一聚合口径，METHOD §7.1）：
+# 投影受理面（三腿统一聚合口径，METHOD §7.1；识别基础 = 需求文件夹成员资格 + 文件名模式）：
 #   need → 新建聚合单（一个 need 一个 issue，标题 = 产物一级标题，描述 = 指针行 + 全文）；
-#   带 need 谱系前缀（need<父ID>-）的 spec/design/adr/research → 对应聚合单下追加评论；
-#   带 spec 名义归属前缀（spec<父ID>-）的 review/acceptance/overview → 经定位链
-#     （specID → 盘上 spec 文件名 need 前缀 → 账本需求单行）解析后追加评论；
-#   票（docs/tickets/）与无 need 谱系的独立知识档 → 不投（票审计留痕 = 源码提交 [#NNNN] 引用）。
-# 时间线不可变：投影对象一经创建不再编辑（edit-in-place 废止），同产物重复投影一律追加评论。
+#   需求文件夹内 spec-*/design-*/research-* 与横切 adr（文件名 need<父ID>- 谱系前缀）
+#     → 对应聚合单下追加评论（needId 取所在文件夹 ID 段）；
+#   需求文件夹内 review-*/overview-*/acceptance-* → 按文件夹成员资格直取 needId 解析后
+#     对应聚合单下追加评论（spec 名义归属语义不变）；
+#   票（ticket-*.md）与无 need 谱系的独立知识档 → 不投（票审计留痕 = 源码提交 [#NNNN] 引用）。
+# 迁移过渡兼容：老谱系目录（docs/needs|specs|designs|tickets|reviews|acceptance|overviews）
+#   照旧按目录模式判定，行为零变化；横切 adr / 独立调研 research / 独立审查档 arch 永久走旧形态。
+# 时间线不可变：投影对象一经创建不再编辑（edit-in-place 废止），同产物重复投影一律追加评论
+#   （产物换盘上路径重投影亦不新建聚合单——账本需求单行按 needId 兜底定位）。
 # 终态关闭：仅 need 形态触发，GLOSSARY 终态集合统一关闭（GitLab 无 close reason 概念，
 # rejected 与其余终态同款关闭，v1.40 既有口径）。
 # 契约：调用错误（未知子命令/缺文件/畸形名）exit 1；一切投影/关闭失败（配置缺失/glab 缺失/
@@ -32,66 +36,106 @@ warn_skip() { echo "gitlab: $*，投影跳过（产物已在盘上，docs/ 是�
 
 [ "$cmd" = "publish" ] || { echo "gitlab: 未知子命令 ${cmd:-（空）}（支持 publish <file>）" >&2; exit 1; }
 [ -f "$file" ] || { echo "gitlab: 找不到产物文件 ${file:-（空）}" >&2; exit 1; }
-# 文件名校验（spec 0017 决策 7）：投影只收产物名——旧四位或新时间戳 ID（可带谱系前缀），
-# 畸形名是调用错误 exit 1，不进投影与映射
+# 文件名校验（spec 0017 决策 7 沿革）：投影只收产物名——features 布局去 ID 化文件名
+# （need.md / spec-rN / design-slug 等，METHOD §4.2 模式表）、横切独立产物旧 ID 名
+# （可带谱系前缀）与 arch- 独立审查档名，畸形名是调用错误 exit 1，不进投影与映射
 base="$(basename "$file")"
-printf '%s\n' "$base" | grep -qE '^((need|spec|design|adr|research)([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}|[0-9]{8}-[0-9a-f]{4}|[0-9]{4})-[a-z0-9]+(-[a-z0-9]+)*\.md$' \
-  || { echo "gitlab: 文件名不符合产物命名（NNNN-slug.md 或 [父类型父ID-]YYYYMMDD-4hex-slug.md）：$base" >&2; exit 1; }
+# 控制字符拒入先于白名单：含 [[:cntrl:]] 的名字会撕裂映射账本行与 stderr 日志（LF 注入面）。
+# 用 case 全串匹配而非 grep——grep 逐行处理、LF 永远只是行分隔符抓不到；不回显原名直接拒
+case "$base" in
+  *[[:cntrl:]]*) echo "gitlab: 文件名含控制字符，拒绝受理" >&2; exit 1 ;;
+esac
+printf '%s\n' "$base" | grep -qE '^(need\.md|spec-r[0-9]+\.md|design-([0-9]+-)?[a-z0-9]+(-[a-z0-9]+)*\.md|ticket-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*\.md|review-[0-9]+\.md|overview-[0-9]+\.md|acceptance-r[0-9]+\.md|research-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*\.md|arch-[0-9]{8}-[0-9a-f]{4}-[a-z0-9]+(-[a-z0-9]+)*\.md|((need|spec|design|adr|research)([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}|[0-9]{8}-[0-9a-f]{4}|[0-9]{4})-[a-z0-9]+(-[a-z0-9]+)*\.md)$' \
+  || { echo "gitlab: 文件名不符合产物命名（去 ID 化产物名或旧谱系 ID 名）：$base" >&2; exit 1; }
 
 rel="${file#"$REPO_ROOT"/}"
 
-# ── 受理面判定（METHOD §7.1，按 docs/ 产物目录定类型，与环境配置无关先判定）──
+# ── 受理面判定（METHOD §7.1，与环境配置无关先判定）：kind 按文件名模式判定（features
+#    新契约主判定面），needId 取所在需求文件夹 ID 段（成员资格）；老谱系目录迁移过渡兼容
+#    照旧按目录模式判定，横切 adr / 独立调研 research / 独立审查档 arch 永久走旧形态 ──
+kind=""
+need_id=""
 case "$rel" in
-  docs/needs/*) kind="need" ;;
-  docs/specs/*|docs/designs/*|docs/adr/*|docs/research/*) kind="knowledge" ;;
+  docs/features/*)
+    need_id="$(printf '%s\n' "$rel" | grep -oE '^docs/features/([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-' || true)"
+    need_id="${need_id#docs/features/}"; need_id="${need_id%-}"
+    [ -n "$need_id" ] || warn_skip "无 need 谱系（文件夹名无 ID 段：legacy 归置产物不入聚合投影）"
+    case "$base" in
+      need.md) kind="need" ;;
+      spec-*.md|design-*.md|research-*.md) kind="knowledge" ;;
+      ticket-*.md) warn_skip "票不入聚合投影，审计留痕 = commit 引用（源码提交 [#NNNN]）" ;;
+      review-*.md|overview-*.md|acceptance-*.md) kind="process" ;;
+      *) warn_skip "需求文件夹内文件不符合产物文件名模式（assets 附属等不投影）" ;;
+    esac
+    ;;
+  docs/adr/*|docs/arch/*|docs/research/*) kind="knowledge" ;;
+  docs/needs/*)
+    kind="need"
+    need_id="$(printf '%s\n' "$base" | grep -oE '^([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-' || true)"
+    need_id="${need_id%-}"
+    ;;
+  docs/specs/*|docs/designs/*) kind="knowledge" ;;
   docs/tickets/*) warn_skip "票不入聚合投影，审计留痕 = commit 引用（源码提交 [#NNNN]）" ;;
   docs/reviews/*|docs/acceptance/*|docs/overviews/*) kind="process" ;;
   *) warn_skip "产物不在 docs/ 产物目录，无法判定类型" ;;
 esac
 
-# ── 谱系解析（spec 20261122-cda7 实现决策 2）：知识档从自身前缀取 needID；过程档从
-#    spec<父ID>- 前缀取 specID，经盘上 spec 文件名上溯 needID；链上任一环缺失即警告跳过 ──
-need_id=""
-case "$kind" in
-  knowledge)
-    need_prefix="$(printf '%s\n' "$base" | grep -oE '^need([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}-' || true)"
-    if [ -n "$need_prefix" ]; then
-      need_id="${need_prefix#need}"
-      need_id="${need_id%-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-}"
+# ── 谱系解析：需求文件夹成员资格已在受理面判定段直取 needId（features 形态）；余下形态
+#    从文件名前缀上溯——知识档 need<父ID>- 前缀，旧目录过程档 spec<父ID>- 前缀经盘上
+#    spec 文件名转接；链上任一环缺失即警告跳过 ──
+if [ -z "$need_id" ]; then
+  case "$kind" in
+    knowledge)
+      need_prefix="$(printf '%s\n' "$base" | grep -oE '^need([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}-' || true)"
+      if [ -n "$need_prefix" ]; then
+        need_id="${need_prefix#need}"
+        need_id="${need_id%-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-}"
+        need_id="${need_id%-}"
+      fi
+      [ -n "$need_id" ] || warn_skip "无 need 谱系（文件名无 need<父ID>- 前缀，独立知识档不入聚合投影）"
+      ;;
+    process)
+      spec_prefix="$(printf '%s\n' "$base" | grep -oE '^spec([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}-' || true)"
+      [ -n "$spec_prefix" ] || warn_skip "无 spec 名义归属前缀（评审/验收/总览定位链缺环——旧取号产物不带谱系，重走 /dev-review 取号后才可投影）"
+      spec_id="${spec_prefix#spec}"
+      spec_id="${spec_id%-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-}"
+      spec_id="${spec_id%-}"
+      spec_base=""
+      for cand in "$REPO_ROOT"/docs/specs/*.md; do
+        [ -e "$cand" ] || continue
+        cb="$(basename "$cand")"
+        case "$cb" in
+          "$spec_id"-*|need*"-$spec_id"-*) spec_base="$cb"; break ;;
+        esac
+      done
+      [ -n "$spec_base" ] || warn_skip "定位链缺环：docs/specs/ 找不到 spec ${spec_id} 产物文件（spec 是知识档永不清扫，缺失即未落盘）"
+      need_id="$(printf '%s\n' "$spec_base" | grep -oE '^need([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-' || true)"
+      [ -n "$need_id" ] || warn_skip "定位链缺环：spec 文件名无 need 前缀（legacy 产物链不解析）：${spec_base}"
+      need_id="${need_id#need}"
       need_id="${need_id%-}"
-    fi
-    [ -n "$need_id" ] || warn_skip "无 need 谱系（文件名无 need<父ID>- 前缀，独立知识档不入聚合投影）"
-    ;;
-  process)
-    spec_prefix="$(printf '%s\n' "$base" | grep -oE '^spec([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-[0-9]{8}-[0-9a-f]{4}-' || true)"
-    [ -n "$spec_prefix" ] || warn_skip "无 spec 名义归属前缀（评审/验收/总览定位链缺环——旧取号产物不带谱系，重走 /dev-review 取号后才可投影）"
-    spec_id="${spec_prefix#spec}"
-    spec_id="${spec_id%-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-}"
-    spec_id="${spec_id%-}"
-    spec_base=""
-    for cand in "$REPO_ROOT"/docs/specs/*.md; do
-      [ -e "$cand" ] || continue
-      cb="$(basename "$cand")"
-      case "$cb" in
-        "$spec_id"-*|need*"-$spec_id"-*) spec_base="$cb"; break ;;
-      esac
-    done
-    [ -n "$spec_base" ] || warn_skip "定位链缺环：docs/specs/ 找不到 spec ${spec_id} 产物文件（spec 是知识档永不清扫，缺失即未落盘）"
-    need_id="$(printf '%s\n' "$spec_base" | grep -oE '^need([0-9]{4}|[0-9]{8}-[0-9a-f]{4})-' || true)"
-    [ -n "$need_id" ] || warn_skip "定位链缺环：spec 文件名无 need 前缀（legacy 产物链不解析）：${spec_base}"
-    need_id="${need_id#need}"
-    need_id="${need_id%-}"
-    ;;
-esac
+      ;;
+  esac
+fi
+
+# ledger_need_num <needId>：账本需求单行定位（旧 docs/needs/ 行与新 features need.md 行
+# 双形态，恒走需求单行——评论形态行不作定位依据；文件序首个命中）
+ledger_need_num() {
+  awk -F'\t' -v id="$1" '
+    $1 ~ /^docs\/needs\// {
+      key = substr($1, length("docs/needs/") + 1)
+      if (index(key, id "-") == 1) { print $2; exit }
+    }
+    $1 ~ /^docs\/features\// && $1 ~ /\/need\.md$/ {
+      key = substr($1, length("docs/features/") + 1)
+      sub(/\/need\.md$/, "", key)
+      if (index(key, id "-") == 1) { print $2; exit }
+    }' "$MAP" 2>/dev/null
+}
 
 # 评论形态的聚合单定位（纯本地账本读取，先于环境检查——缺行即零调用退出）
 issue_num=""
 if [ "$kind" != "need" ]; then
-  issue_num="$(awk -F'\t' -v id="$need_id" '
-    $1 ~ /^docs\/needs\// {
-      key = substr($1, length("docs/needs/") + 1)
-      if (index(key, id "-") == 1) { print $2; exit }
-    }' "$MAP" 2>/dev/null)"
+  issue_num="$(ledger_need_num "$need_id")"
   [ -n "$issue_num" ] || warn_skip "映射账本无其需求单行（need ${need_id}），先投影对应 need 再发布本产物"
 fi
 
@@ -116,6 +160,12 @@ trap 'rm -f "$body_file"' EXIT
 desc="$(cat "$body_file")"
 
 existing="$(awk -F'\t' -v k="$rel" '$1 == k { print $2 "\t" $3; exit }' "$MAP" 2>/dev/null)"
+# 迁移改路兜底：该 need 已在旧路径键下记账（历史行不回改不迁移）而精确行缺失时，按
+# needId 定位既有需求单行——同产物换路径重投影恒走既有聚合单追加评论，账本零改动
+if [ "$kind" = "need" ] && [ -z "$existing" ] && [ -n "$need_id" ]; then
+  prev_num="$(ledger_need_num "$need_id")"
+  [ -n "$prev_num" ] && existing="${prev_num}"$'\t'
+fi
 
 if [ "$kind" = "need" ]; then
   if [ -n "$existing" ]; then

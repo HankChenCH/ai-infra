@@ -145,7 +145,7 @@ publish 的投影路径与受理面全在此节定义；各技能 publish 步骤
 |---|---|
 | need | 新建聚合单（Codeup 需求单 category=Req；GitHub/GitLab issue），标题 = 产物一级标题 |
 | spec / design / adr / research（need 谱系知识档） | 对应聚合单下追加评论（正文首行盘上指针行 + 产物全文，超 60000 字节截断并注记；Codeup 为 MARKDOWN 评论） |
-| review / acceptance / overview（需求文件夹内过程档，spec 名义归属不变） | 经定位链（specID → 盘上需求文件夹内 spec → 账本需求单行）解析后对应聚合单下追加评论；仅 GitHub/GitLab 腿受理，Codeup 腿过程档不入云效 |
+| review / acceptance / overview（需求文件夹内过程档） | 按所在需求文件夹直取 needId → 账本需求单行（spec 名义归属语义不变），解析后对应聚合单下追加评论；仅 GitHub/GitLab 腿受理，Codeup 腿过程档不入云效 |
 | 票（ticket-<NN>-<slug>.md）与无 need 谱系的独立知识档 | 不投，stderr 说明——票审计留痕 = commit 引用（源码提交 `[#NNNN]`）；Codeup 腿说明「过程档不入云效」「无 need 谱系」 |
 
 **幂等共账**：两路径共用映射文件（`.sdlc/trackers/<tracker>.map` 三字段：盘上相对路径 / 对象标识 / 对象 URL）；need 行第二列恒记自身对象标识（两代语义同构），评论形态行（知识档与 GitHub/GitLab 腿的过程档）第二列记其承载需求单的对象标识、第三列留空；同产物重复投影一律追加评论不新建；行已存在不重复记账、旧代际行不回改不迁移，评论定位恒走账本需求单行（spec 20261122-cda7）。
