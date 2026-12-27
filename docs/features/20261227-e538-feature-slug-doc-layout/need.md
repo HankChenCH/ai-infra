@@ -1,7 +1,8 @@
 ---
 id: 20261227-e538
-status: confirmed
+status: fulfilled
 created: 2026-12-27
+fulfilled: 2026-12-27
 confirmed: 2026-12-27
 ---
 
