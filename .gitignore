@@ -5,14 +5,14 @@ docs/tickets/
 docs/reviews/
 docs/acceptance/
 docs/overviews/
-# 过程档文件模式级排除（features 布局四组；setup-workspace 模板同款四行——
+# 过程档文件模式级排除（features 布局四组；setup-workspace 模板同款八行（含此四组）——
 # 需求文件夹内过程档不进库，知识档 need/spec/design 不命中）
 docs/features/*/ticket-*.md
 docs/features/*/review-*.md
 docs/features/*/overview-*.md
 docs/features/*/acceptance-*.md
 # legacy 归置目录内原名保留的存量过程档（谱系断链冻结区；同名形不入四组模式，
-# 按谱系前缀名与显式文件名排除——与模板四行并存，setup 幂等追加零冲突）
+# 按谱系前缀名与显式文件名排除——与模板八行并存，setup 幂等追加零冲突）
 docs/features/legacy/spec*-*.md
 docs/features/legacy/20261221-3169-retro-f6b7-adoption-skills.md
 # acceptance 证据资产归档目录（按报告 ID 子目录锚定；8hex 起始区别于 design 原型 4 位序号——

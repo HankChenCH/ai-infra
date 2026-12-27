@@ -112,7 +112,7 @@ references/generation.md 与 references/agent-adapters/ 为准。
 
 ## 禁止事项（任何时候）
 
-- 触碰源码与用户自有文件；往 .gitignore 写过程档忽略四行以外的任何内容（唯一例外：多仓工作区模式的成员登记标记段，见 references/generation.md「多仓工作区模式」）。
+- 触碰源码与用户自有文件；往 .gitignore 写过程档忽略八行以外的任何内容（唯一例外：多仓工作区模式的成员登记标记段，见 references/generation.md「多仓工作区模式」）。
 - 覆盖 config.sh、自定义 tracker、外来 hooks、docs/standards/ 同名文件、GLOSSARY 项目术语。
 - 凭据/MCP 验证失败时静默降级。
 - 在仓库之外写入任何文件；初始化后顺手建产物目录或示例产物。
